@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.machembe_09.twa",
+    "sha256_cert_fingerprints": ["A0:26:BD:8A:14:5F:C3:E8:14:EE:A4:74:C5:8C:7D:37:3C:A8:F7:C8:C5:CF:7C:CB:F5:6F:97:1B:F0:1A:05:FC"]
+  }
+}]
