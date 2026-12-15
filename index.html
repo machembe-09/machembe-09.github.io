@@ -67,7 +67,8 @@ pre{white-space:pre-wrap;background:var(--card);border-radius:12px;padding:14px;
 <script>
 (function(){var K='machembe_pos_v1',F='mb_boot',errs=[],ov=null;
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
-var prev=ls(F);try{if(!prev)localStorage.setItem(F,String(Date.now()))}catch(e){}
+var prev=ls(F),nf=prev?(+prev>1e6?1:+prev||0):0;
+window.__boot=function(){try{localStorage.setItem(F,String(nf+1))}catch(e){}window.__wd=setTimeout(function(){ui('Mfumo haukukamilisha kufunguka ndani ya sekunde 8.')},8000)};
 window.__okBoot=function(){try{localStorage.removeItem(F)}catch(e){}clearTimeout(window.__wd);window.__booted=1;if(ov){ov.remove();ov=null}};
 addEventListener('error',function(e){var m=(e.message||'')+' @'+(e.lineno||'');if(m.indexOf('rescue')<0)errs.push(m)});
 function clr(all){try{localStorage.removeItem(F)}catch(e){}var p=[];try{if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}))}catch(e){}try{if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}))}catch(e){}if(all){try{localStorage.removeItem(K);localStorage.removeItem(K+'_sy')}catch(e){}}return Promise.all(p).then(function(){location.reload()},function(){location.reload()})}
@@ -82,12 +83,13 @@ ov.querySelector('#rs2').onclick=function(){clr(0)};
 ov.querySelector('#rs3').onclick=function(){try{localStorage.removeItem(F)}catch(e){}location.reload()};
 ov.querySelector('#rs4').onclick=function(){if(confirm('Data ambayo haijatumwa kwenye seva kutoka simu hii itapotea. Endelea?'))clr(1)}}
 window.__rescueUI=ui;
-if(prev){window.__RESCUE=1;ui('Mara ya mwisho mfumo ulikwama wakati wa kufunguka.')}
-else window.__wd=setTimeout(function(){ui('Mfumo haukukamilisha kufunguka ndani ya sekunde 5.')},5000);
+if(nf>=2){window.__RESCUE=1;ui('Mfumo umekwama mara '+nf+' mfululizo wakati wa kufunguka.')}
+else{var mn=document.getElementById('mn'),sl=setTimeout(function(){if(mn&&!window.__booted&&!mn.innerHTML)mn.innerHTML='<p style="padding:28px 18px;text-align:center">Mtandao ni wa polepole. Mfumo unapakuliwa, subiri kidogo...</p>'},3000);
+document.addEventListener('DOMContentLoaded',function(){clearTimeout(sl);if(!window.__booted)ui('Mfumo haukupakuliwa wote au una hitilafu. Angalia mtandao, kisha bonyeza namba 3.')})}
 })();
 </script>
 <script>
-if(window.__RESCUE)throw new Error('rescue');
+if(window.__RESCUE)throw new Error('rescue');window.__boot&&window.__boot();
 addEventListener('error',e=>{try{const d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px;font:12px monospace;max-height:40vh;overflow:auto';d.textContent='Hitilafu: '+(e.message||'')+' @'+(e.lineno||'');d.onclick=()=>d.remove();document.body.appendChild(d)}catch(x){}});
 const K='machembe_pos_v1',SK='machembe_pos_ses';let SES=0;
 const H=s=>{let h1=0xdeadbeef,h2=0x41c6ce57,c;s='mcp|'+s;for(let i=0;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
@@ -100,7 +102,7 @@ const SBU='https://tajxjovqsagjxdxrdjrm.supabase.co',SBK='sb_publishable_2g_gKeX
 let SY={},SS=null,syT=0,syB=0,syM='';
 try{SY=JSON.parse(localStorage.getItem(K+'_sy')||'{}');SS=JSON.parse(localStorage.getItem(K+'_ss')||'null')}catch(e){}
 SY.snap=SY.snap||{};if(SY.bad){SY.snap={};SY.last='';delete SY.bad;try{localStorage.setItem(K+'_sy',JSON.stringify(SY))}catch(e){}}if(SY.prof&&SY.prof.id&&Array.isArray(D.users)){const pu=D.users.find(x=>x.id===SY.prof.id);if(pu)Object.assign(pu,SY.prof);else D.users.push({...SY.prof,sl:0,al:0,fq:'m',pd:0})}
-const VER='v15.4',sv=()=>{CDC={};CDS={};try{localStorage.setItem(K,JSON.stringify(D));if(SY.bad){delete SY.bad;ssy()}}catch(e){try{[...D.ann].sort((a,b)=>b.ts-a.ts).forEach((a,i)=>{if(a.m&&i>0){a.m='';a.gone=1}});localStorage.setItem(K,JSON.stringify(D))}catch(e2){SY.bad=1;ssy()}}clearTimeout(syT);syT=setTimeout(sync,1500)},ssy=()=>{try{localStorage.setItem(K+'_sy',JSON.stringify(SY))}catch(e){}},sses=()=>{try{SS?localStorage.setItem(K+'_ss',JSON.stringify(SS)):localStorage.removeItem(K+'_ss')}catch(e){}};
+const VER='v15.5',sv=()=>{CDC={};CDS={};try{localStorage.setItem(K,JSON.stringify(D));if(SY.bad){delete SY.bad;ssy()}}catch(e){try{[...D.ann].sort((a,b)=>b.ts-a.ts).forEach((a,i)=>{if(a.m&&i>0){a.m='';a.gone=1}});localStorage.setItem(K,JSON.stringify(D))}catch(e2){SY.bad=1;ssy()}}clearTimeout(syT);syT=setTimeout(sync,1500)},ssy=()=>{try{localStorage.setItem(K+'_sy',JSON.stringify(SY))}catch(e){}},sses=()=>{try{SS?localStorage.setItem(K+'_ss',JSON.stringify(SS)):localStorage.removeItem(K+'_ss')}catch(e){}};
 const COLS=['shops','products','customers','suppliers','sales','orders','expenses','purchases','cp','wd','ln','sp','tr','moves','adj','bad','alerts','pord','notes','acx','plans','ann','annrd','sal','staffpay','staffimg'],SPECIAL={staffpay:'sx',staffimg:'si'};
 const items=c=>c==='co'?[{id:'co',...D.co}]:SPECIAL[c]?Object.values(D[SPECIAL[c]]):D[c],wipe=()=>{COLS.forEach(c=>{if(!SPECIAL[c])D[c]=[]});D.sx={};D.si={}};
 const ser=(c,x)=>{if(c==='products'){const{st,...y}=x;return JSON.stringify(y)}if(c==='co'){const{lang,...y}=x;return JSON.stringify(y)}return JSON.stringify(x)};
