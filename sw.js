@@ -1,4 +1,4 @@
-const V='machembe-v15.5',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const V='machembe-v15.6',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 // Ukurasa: pakua wote kwanza; mtandao ukichelewa sekunde 4, fungua toleo lililohifadhiwa na endelea kupakua jipya nyuma
