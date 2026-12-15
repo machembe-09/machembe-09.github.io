@@ -1,0 +1,17 @@
+{
+  "id": "/mikopo/",
+  "name": "Machembe Mikopo",
+  "short_name": "Mac Mikopo",
+  "description": "Mfumo wa mikopo wa Machembe",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "lang": "sw",
+  "background_color": "#ffffff",
+  "theme_color": "#123B70",
+  "icons": [
+    { "src": "../icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "../icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "../icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
