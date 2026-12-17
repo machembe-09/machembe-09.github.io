@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="sw"><head><meta charset="utf-8">
-<title>Machembe Mikopo</title>
+<title>Mac Pesa</title>
 <meta name="claude:search" content="App ya Kiswahili ya kusimamia biashara ya mikopo (loan management, microfinance tracker). Mtumiaji anasajili wateja, anatoa mikopo, anapokea marejesho na kuona riba, faini, waliochelewa, mtiririko wa fedha na ripoti za faida. Ina kikokotoo cha mkopo, mkataba, risiti na vikumbusho. Muonekano wa bluu, nyekundu na nyeupe, umetengenezwa kwa simu.">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="theme-color" content="#123B70">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#123B70">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap">
 <style>
@@ -67,7 +67,7 @@ dialog .body{overflow-y:auto;padding:14px 16px;flex:1}dialog footer{padding:12px
 #toast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;font-weight:600;z-index:9;text-align:center}
 #toast[hidden],#note[hidden]{display:none}
 </style>
-<div class="top"><div class="wrap"><button id="back" hidden aria-label="Rudi nyuma">‹ Rudi</button><b id="ttl">Machembe Mikopo</b><button id="sy" hidden style="padding:0;text-align:right;font-size:14px"></button></div></div>
+<div class="top"><div class="wrap"><button id="back" hidden aria-label="Rudi nyuma">‹ Rudi</button><b id="ttl">Mac Pesa</b><button id="sy" hidden style="padding:0;text-align:right;font-size:14px"></button></div></div>
 <div id="note" hidden><div class="wrap"></div></div>
 <main id="view"><div class="wrap empty"><h1>Inafungua daftari la mikopo…</h1></div></main>
 <nav aria-label="Menyu kuu"><div id="nav"></div></nav>
@@ -91,7 +91,7 @@ const addM=(s,k)=>{const[a,b,c]=s.split('-').map(Number),last=new Date(Date.UTC(
 const COL=['customers','loans','payments','cash','config'],D={};COL.forEach(c=>D[c]={});
 const srv=!window.claude?.use;let db=null,local=srv,dl=null,ready=false,cache=new Map();
 const ACC=['Taslimu','M-Pesa','Mixx by Yas','Airtel Money','HaloPesa','Benki'];
-const DEF={id:'main',name:'Machembe Mikopo',phone:'',addr:'',officers:'',rate:'',unit:'month',method:'reducing',penType:'none',penVal:'',grace:0,penCap:20,order:'last',
+const DEF={id:'main',name:'Mac Pesa',phone:'',addr:'',officers:'',rate:'',unit:'month',method:'reducing',penType:'none',penVal:'',grace:0,penCap:20,order:'last',
  m1:'Habari {jina}, tunakukumbusha rejesho lako la {kiasi} linatakiwa kulipwa {tarehe}. Asante. {biashara} {simu}',
  autoR:false,autoL:false,
  m3:'Habari {jina}, tumepokea {kiasi} tarehe {tarehe}. Risiti {risiti}. Deni lililobaki ni {deni}. Asante. {biashara}',
@@ -137,7 +137,7 @@ async function sync(full){if(!srv||!SS||syncing)return;syncing=true;try{
  catch(e){offline=true;if(!ready)e.status==404||e.code=='PGRST202'?stop('Faili la mikopo.sql bado halijaendeshwa kwenye Supabase. Mkurugenzi aliendeshe kwanza, kisha fungua app tena.'):stop(e.msg||'Jaribu tena.')}
  finally{syncing=false;dot()}}
 const dot=()=>{const b=$('#sy');b.hidden=!srv||!SS;b.textContent=OUT.length?'Bado '+OUT.length+' ⟳':offline?'Nje ya mtandao ⟳':'⟳';b.setAttribute('aria-label','Sawazisha data')};
-function login(m){document.querySelector('nav').hidden=true;$('#back').hidden=true;$('#ttl').textContent='Machembe Mikopo';dot();if(dlg.open)dlg.close();
+function login(m){document.querySelector('nav').hidden=true;$('#back').hidden=true;$('#ttl').textContent='Mac Pesa';dot();if(dlg.open)dlg.close();
  $('#view').innerHTML=`<div class="hero"><div class="wrap" style="padding-top:18px"><h1>Ingia kwenye mikopo</h1><p style="padding-top:8px">Tumia username na password yako ya Machembe POS.</p></div></div><div class="wrap"><form id="lg" class="f" style="padding-top:20px"><label>Username<input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Password<input id="lp" type="password" autocomplete="current-password"></label><button class="b blue" id="lb" style="grid-column:1/-1">Ingia</button></form><p class="late" id="le" role="alert" style="padding-top:12px;font-weight:600">${esc(m||'')}</p></div>`;
  $('#lg').onsubmit=async e=>{e.preventDefault();const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value;if(!u||!p)return $('#le').textContent='Weka username na password.';$('#lb').disabled=true;$('#le').textContent='';
   try{const j=await api('/auth/v1/token?grant_type=password',{m:'POST',anon:1,b:{email:u+EM,password:p}});if(ME.uid&&ME.uid!=j.user.id){if(OUT.length){$('#le').textContent='Simu hii ina kumbukumbu '+OUT.length+' za '+ME.name+' ambazo hazijasawazishwa. Aingie yeye kwanza.';$('#lb').disabled=false;return}wipe()}
@@ -446,7 +446,7 @@ const go=h=>{if(location.hash.slice(1)==h)render();else location.hash=h};
 let last='';
 function route(){const h=location.hash.slice(1),k=h.indexOf('-'),a=k<0?h:h.slice(0,k);return TT[a]!==undefined?[a,k<0?'':h.slice(k+1)]:['nyumbani','']}
 function render(soft){if(!ready)return;cache.clear();let[p,id]=route();if(MG.includes(p)&&!mgr()||p=='watumishi'&&!ceo()||p=='sms'&&!srv)p='nyumbani';document.querySelector('nav').hidden=false;const key=p+id,v=$('#view'),act=document.activeElement;
- $('#ttl').textContent=TT[p]||cfg().name;$('#back').hidden=!UP[p];
+ $('#ttl').textContent=TT[p]||'Mac Pesa';$('#back').hidden=!UP[p];
  $('#nav').innerHTML=NAV.filter(x=>mgr()||x[0]!='ripoti').map(([h,t,d])=>`<a href="#${h}" class="${h==(UP[p]||p)?'on':''}" ${h==(UP[p]||p)?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${t}</a>`).join('');
  if(soft&&key==last){if(p=='kikokotoo'||p=='watumishi')return;if(v.contains(act)&&/INPUT|SELECT/.test(act.tagName)){if($('#list')&&V[p+'_'])$('#list').innerHTML=V[p+'_']();return}}
  if(p=='kikokotoo'&&K.rate==='')Object.assign(K,{rate:cfg().rate,unit:cfg().unit,method:cfg().method});
