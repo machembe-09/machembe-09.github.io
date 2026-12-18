@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="sw"><head><meta charset="utf-8">
+<title>Mac Ofisi</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#23262B">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17191c);--ink:light-dark(#16181b,#eef0f3);--mut:light-dark(#5d636c,#9aa1ab);--line:light-dark(#e1e3e7,#2c3036);--pan:light-dark(#f3f4f6,#22252a);--top:#23262B;--y:#F5C518;--g:#3DBE5A;--r:#E5484D;--bub:light-dark(#fff3c4,#3a3317)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input{font:inherit;color:inherit}a{color:inherit}:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--top);color:#fff;padding:env(safe-area-inset-top,0px) 16px 0}
+.bar{display:flex;align-items:center;gap:8px;min-height:56px;max-width:900px;margin:auto}
+.bar h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{background:none;border:0;color:#fff;min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:22px;cursor:pointer}
+.ib svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dev{max-width:900px;margin:auto;font-size:13px;color:#c9ccd1;padding:0 0 10px;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--g);flex:none}.dot.off{background:var(--r)}
+.wrap{max-width:900px;margin:auto;padding:0 16px}
+.tools{position:sticky;top:calc(88px + env(safe-area-inset-top,0px));z-index:4;background:var(--bg);padding:10px 0 4px}
+.find{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:23px;background:var(--pan);padding:0 16px;font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px}.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:none;font-weight:600;cursor:pointer}
+.chips .on{background:var(--top);border-color:var(--top);color:var(--y)}
+.day{font-size:13px;font-weight:700;color:var(--mut);padding:16px 0 4px}
+.it{display:flex;gap:12px;align-items:center;width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;color:inherit}
+.av{width:42px;height:42px;border-radius:21px;flex:none;display:grid;place-items:center;background:var(--pan)}
+.av svg{width:21px;height:21px;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke:var(--mut)}
+.av.in svg{stroke:var(--g)}.av.miss svg{stroke:var(--r)}.av.sms svg{stroke:#b38900}:root[data-theme=dark] .av.sms svg{stroke:var(--y)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .av.sms svg{stroke:var(--y)}}
+.it .tx{flex:1}.it b{display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it b.miss{color:var(--r)}
+.it .sn{display:block;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it time{font-size:13px;color:var(--mut);flex:none;align-self:flex-start;padding-top:2px}
+.empty{padding:36px 8px;text-align:center;color:var(--mut)}.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.more{display:block;margin:16px auto 28px;min-height:44px;padding:0 20px;border-radius:22px;border:1.5px solid var(--line);background:none;font-weight:600;cursor:pointer}
+.th{padding:12px 0 24px;display:flex;flex-direction:column;gap:8px}
+.bb{max-width:82%;padding:9px 12px;border-radius:14px;background:var(--pan);white-space:pre-wrap;overflow-wrap:anywhere}
+.bb.out{align-self:flex-end;background:var(--bub)}.bb small{display:block;font-size:12px;color:var(--mut);margin-top:4px}
+.cl{align-self:center;font-size:13px;color:var(--mut);background:var(--pan);border-radius:12px;padding:5px 12px}.cl.miss{color:var(--r)}
+.dd{align-self:center;font-size:12px;font-weight:700;color:var(--mut);padding-top:8px}
+.acts{display:flex;gap:8px;padding:12px 0}.acts a{flex:1;min-height:46px;display:grid;place-items:center;border-radius:12px;background:var(--top);color:var(--y);font-weight:700;text-decoration:none}
+.acts a+a{background:var(--pan);color:var(--ink)}
+.sheet{padding-top:18px;padding-bottom:18px}.sheet p{color:var(--mut)}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.b{min-height:46px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:none;font-weight:650;cursor:pointer}.b.y{background:var(--top);border-color:var(--top);color:var(--y)}
+.f{display:grid;gap:12px;padding:20px 0}.f label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.f input{min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:0 14px;font-size:16px}
+.err{color:var(--r);font-weight:600}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:600;text-align:center;z-index:9}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header class="top"><div class="bar"><button class="ib" id="back" hidden aria-label="Rudi"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><h1 id="ttl">Mac Ofisi</h1><button class="ib" id="bell" hidden aria-label="Mipangilio"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button></div>
+<div class="dev" id="dev" hidden><span class="dot" id="dot"></span><span id="devt"></span></div></header>
+<main id="view"><div class="wrap empty"><b>Inafungua…</b></div></main>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const SB='https://tajxjovqsagjxdxrdjrm.supabase.co',KEY='sb_publishable_2g_gKeXCe6QpETo6jmi4Uw_ti7vnrTO',EM='@machembe.app';
+const VAPID='BLlPBu4soUJQBylS1XcyLjLLfpxaJmMmOKkAKZCayhNSY4ovudu0oHMmiD_BnHvhkLrLeK5r4uVGdoecSBQ9Quw';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let SS=jget('ofisi.ses',null),L=jget('ofisi.log',[]),DEV=jget('ofisi.dev',[]),flt='all',q='',full=false,busy=false,tt;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)};
+
+/* ---------- Seva ---------- */
+let rf=null;
+async function api(path,o={}){const h={apikey:KEY,'Content-Type':'application/json',...(o.h||{})};if(SS&&!o.anon)h.Authorization='Bearer '+SS.at;
+ let r,t;try{r=await fetch(SB+path,{method:o.m||'GET',headers:h,body:o.b?JSON.stringify(o.b):undefined});t=await r.text()}catch{throw{net:1,msg:'Hakuna mtandao.'}}
+ if(r.status==401&&SS&&!o.anon&&!o.again&&await refresh())return api(path,{...o,again:1});
+ let j=null;try{j=t?JSON.parse(t):null}catch{}if(!r.ok)throw{status:r.status,msg:j?.msg||j?.message||'Hitilafu ya seva '+r.status};return j}
+const ses=j=>{SS={at:j.access_token,rt:j.refresh_token,uid:j.user.id};jset('ofisi.ses',SS)};
+function refresh(){return rf??=(async()=>{try{ses(await api('/auth/v1/token?grant_type=refresh_token',{m:'POST',anon:1,b:{refresh_token:SS.rt}}));return true}catch(e){if(!e.net){SS=null;jset('ofisi.ses',null);login('Muda wa kuingia umeisha. Ingia tena.')}return false}finally{rf=null}})()}
+const norm=n=>{const d=String(n||'').replace(/\D/g,'');return d.length>=9?d.slice(-9):String(n||'')};
+function merge(a){const m=new Map(L.map(x=>[x.id,x]));for(const x of a)m.set(x.id,x);L=[...m.values()].sort((x,y)=>x.at<y.at?1:x.at>y.at?-1:0).slice(0,3000);jset('ofisi.log',L)}
+async function pull(){if(busy||!SS)return;busy=true;try{
+  const last=L.reduce((m,x)=>x.created_at>m?x.created_at:m,'');
+  const a=await api('/rest/v1/office_log?select=*&order=created_at.asc&limit=1000'+(last?'&created_at=gt.'+encodeURIComponent(last):'&created_at=gt.'+encodeURIComponent(new Date(Date.now()-30*864e5).toISOString())));
+  DEV=await api('/rest/v1/office_device?select=*&order=seen.desc');jset('ofisi.dev',DEV);
+  if(a.length)merge(a);devBar();if(a.length||!drawn)render(true)}
+ catch(e){if(e.status==403||e.status==404)stop('Mfumo wa Mac Ofisi bado haujawekwa kwenye seva.');else devBar(true)}finally{busy=false}}
+async function older(){const o=L.at(-1);if(!o)return;try{const a=await api('/rest/v1/office_log?select=*&order=at.desc&limit=300&at=lt.'+encodeURIComponent(o.at));if(!a.length){full=true;toast('Hakuna za zamani zaidi')}merge(a);render(true)}catch(e){toast(e.msg)}}
+
+/* ---------- Muonekano ---------- */
+const IC={sms:'<path d="M4 5h16v11H8l-4 4z"/>',in:'<path d="M17 7L7 17M7 9v8h8"/>',out:'<path d="M7 17L17 7M9 7h8v8"/>',miss:'<path d="M3 7l7 7 4-4 7 7"/><path d="M15 17h6v-6"/>'};
+const icon=x=>{const k=x.kind=='sms'?'sms':x.dir=='out'?'out':x.dir=='in'?'in':'miss';return`<span class="av ${x.kind=='sms'?'sms':k=='miss'?'miss':k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></span>`};
+const D2=n=>String(n).padStart(2,'0'),day=d=>{const t=new Date(),y=new Date(Date.now()-864e5),s=d.toDateString();return s==t.toDateString()?'Leo':s==y.toDateString()?'Jana':d.getDate()+' '+['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ago','Sep','Okt','Nov','Des'][d.getMonth()]+' '+d.getFullYear()};
+const hm=d=>D2(d.getHours())+':'+D2(d.getMinutes());
+const dur=s=>s<60?s+' sek':Math.floor(s/60)+' dak '+(s%60?s%60+' sek':'');
+const what=x=>x.kind=='sms'?(x.dir=='out'?'Wewe: ':'')+x.body:{in:'Simu imepokelewa · '+dur(x.dur),out:(x.dur?'Simu imepigwa · '+dur(x.dur):'Simu imepigwa · haikupokelewa'),missed:'Simu imekosekana',rejected:'Simu ilikataliwa',blocked:'Simu imezuiwa'}[x.dir];
+const who=x=>x.name||x.num||'Namba haijulikani';
+const pick=x=>flt=='all'||flt=='sms'&&x.kind=='sms'||flt=='call'&&x.kind=='call'||flt=='miss'&&x.kind=='call'&&/missed|rejected/.test(x.dir);
+const hit=x=>!q||(x.name+' '+x.num+' '+x.body).toLowerCase().includes(q.toLowerCase())||norm(q).length>3&&norm(x.num).includes(norm(q));
+let drawn=false;
+function list(){const a=L.filter(x=>pick(x)&&hit(x));if(!a.length)return`<div class="empty"><b>${L.length?'Hakuna kinacholingana':'Bado hakuna kumbukumbu'}</b>${L.length?'Badilisha utafutaji au kichujio.':'Washa "Mac Ofisi" ndani ya Mac-SMS kwenye simu ya ofisi. SMS na simu mpya zitaanza kuonekana hapa.'}</div>`;
+ let h='',dl='';for(const x of a.slice(0,400)){const d=new Date(x.at),k=day(d);if(k!=dl){h+=`<div class="day">${k}</div>`;dl=k}
+  h+=`<button class="it" data-n="${esc(x.num)}">${icon(x)}<span class="tx"><b class="${x.kind=='call'&&/missed|rejected/.test(x.dir)?'miss':''}">${esc(who(x))}</b><span class="sn">${esc(what(x))}</span></span><time>${hm(d)}</time></button>`}
+ return h+(full?'':'<button class="more" data-a="older">Pakia za zamani zaidi</button>')}
+function home(){return`<div class="wrap"><div class="tools"><input class="find" id="q" placeholder="Tafuta jina, namba au ujumbe" aria-label="Tafuta" value="${esc(q)}"><div class="chips">${[['all','Zote'],['sms','SMS'],['call','Simu'],['miss','Zilizokosekana']].map(([k,t])=>`<button data-f="${k}" class="${flt==k?'on':''}">${t}</button>`).join('')}</div></div><div id="list">${list()}</div></div>`}
+function thread(n){const k=norm(n),a=L.filter(x=>norm(x.num)==k).slice().reverse(),nm=a.find(x=>x.name)?.name;$('#ttl').textContent=nm||n||'Namba haijulikani';
+ let h='',dl='';for(const x of a){const d=new Date(x.at),dd=day(d);if(dd!=dl){h+=`<div class="dd">${dd}</div>`;dl=dd}
+  h+=x.kind=='sms'?`<div class="bb ${x.dir=='out'?'out':''}">${esc(x.body)}<small>${hm(d)}</small></div>`:`<div class="cl ${/missed|rejected/.test(x.dir)?'miss':''}">${esc(what(x))} · ${hm(d)}</div>`}
+ const t=String(n).replace(/[^\d+]/g,'');return`<div class="wrap">${n?`<div class="acts"><a href="tel:${esc(t)}">Piga ${esc(n)}</a><a href="sms:${esc(t)}">SMS</a></div>`:''}<div class="th">${h||'<div class="empty">Hakuna kumbukumbu</div>'}</div></div>`}
+function settings(){const ok='Notification'in window&&Notification.permission=='granted';return`<div class="wrap sheet"><h2>Arifa</h2><p>Pata arifa kila SMS inapoingia au simu inapoingia kwenye simu ya ofisi.</p><div class="row"><button class="b y" data-a="push">${ok?'Washa upya arifa':'Washa arifa'}</button></div><h2>Simu za ofisi</h2>${DEV.map(d=>`<p>${esc(d.info?.model||d.id)}: imeonekana ${esc(ago(d.seen))}${d.info?.calls===false?'. <span class="err">Haijapewa ruhusa ya kumbukumbu za simu.</span>':''}</p>`).join('')||'<p>Hakuna simu iliyounganishwa bado.</p>'}<h2>Akaunti</h2><div class="row"><button class="b" data-a="out">Toka</button></div><p style="font-size:13px">Kumbukumbu hizi ni za simu ya kampuni na zinaonekana kwa Mkurugenzi tu.</p></div>`}
+const ago=s=>{const m=Math.round((Date.now()-Date.parse(s))/6e4);return m<1?'sasa hivi':m<60?'dakika '+m+' zilizopita':m<1440?'saa '+Math.round(m/60)+' zilizopita':day(new Date(s))}
+function devBar(off){const d=DEV[0],e=$('#dev');if(!d&&!off){e.hidden=true;return}e.hidden=false;const late=!d||Date.now()-Date.parse(d.seen)>10*6e4;$('#dot').classList.toggle('off',late||!!off);
+ $('#devt').textContent=off?'Hakuna mtandao. Inaonyesha zilizohifadhiwa.':late?'Simu ya ofisi haijaonekana tangu '+(d?ago(d.seen):'—')+'. Huenda imezimwa au haina mtandao.':'Simu ya ofisi iko hewani ('+ago(d.seen)+')'}
+function render(soft){if(!SS)return;const h=location.hash.slice(1),v=$('#view');drawn=true;$('#bell').hidden=false;
+ if(h.startsWith('n-')){$('#back').hidden=false;const at=scrollY,bottom=innerHeight+scrollY>=document.body.scrollHeight-40;v.innerHTML=thread(decodeURIComponent(h.slice(2)));if(!soft||bottom)scrollTo(0,document.body.scrollHeight);else scrollTo(0,at);return}
+ if(h=='mipangilio'){$('#back').hidden=false;$('#ttl').textContent='Mipangilio';v.innerHTML=settings();return}
+ $('#back').hidden=true;$('#ttl').textContent='Mac Ofisi';
+ if(soft&&$('#list')){$('#list').innerHTML=list();return}v.innerHTML=home()}
+const stop=m=>{$('#view').innerHTML=`<div class="wrap empty"><b>${esc(m)}</b></div>`};
+function login(m){$('#bell').hidden=true;$('#back').hidden=true;$('#dev').hidden=true;$('#ttl').textContent='Mac Ofisi';
+ $('#view').innerHTML=`<div class="wrap"><form class="f" id="lg"><p style="margin:0">Ingia kwa akaunti ya Mkurugenzi ya Machembe POS.</p><label>Username<input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Password<input id="lp" type="password" autocomplete="current-password"></label><button class="b y" id="lb">Ingia</button><p class="err" id="le" role="alert">${esc(m||'')}</p></form></div>`;
+ $('#lg').onsubmit=async e=>{e.preventDefault();const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value;if(!u||!p)return $('#le').textContent='Weka username na password.';$('#lb').disabled=true;
+  try{const j=await api('/auth/v1/token?grant_type=password',{m:'POST',anon:1,b:{email:u+EM,password:p}});ses(j);
+   const me=await api('/rest/v1/profiles?select=role&id=eq.'+j.user.id);if(me?.[0]?.role!='ceo'){SS=null;jset('ofisi.ses',null);$('#le').textContent='Mac Ofisi ni ya Mkurugenzi tu.';$('#lb').disabled=false;return}
+   if(jget('ofisi.uid','')!=j.user.id){L=[];jset('ofisi.log',[]);jset('ofisi.uid',j.user.id)}
+   $('#view').innerHTML='<div class="wrap empty"><b>Inapakua…</b></div>';await pull();render()}
+  catch(x){$('#le').textContent=x.net?x.msg:'Username au password si sahihi.';$('#lb').disabled=false}}}
+function out(){SS=null;L=[];DEV=[];for(const k of['ses','log','dev','uid'])localStorage.removeItem('ofisi.'+k);navigator.serviceWorker?.ready.then(r=>r.pushManager.getSubscription()).then(s=>s&&s.unsubscribe()).catch(()=>{});location.hash='';login()}
+
+/* ---------- Arifa ---------- */
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function push(){try{if(!('serviceWorker'in navigator)||!('PushManager'in window))return toast('Simu hii haiwezi kupokea arifa za Mac Ofisi');
+ if(await Notification.requestPermission()!='granted')return toast('Ruhusu arifa kwenye mipangilio ya simu');
+ const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+ const j=s.toJSON();await api('/rest/v1/office_push?on_conflict=endpoint',{m:'POST',h:{Prefer:'resolution=merge-duplicates,return=minimal'},b:{endpoint:j.endpoint,user_id:SS.uid,p256dh:j.keys.p256dh,auth:j.keys.auth}});toast('Arifa zimewashwa');render()}
+ catch(e){toast('Arifa hazijawashwa: '+(e.msg||e.message||''))}}
+
+/* ---------- Matukio ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
+ if(t.dataset.n!==undefined)location.hash='n-'+encodeURIComponent(t.dataset.n);
+ else if(t.dataset.f){flt=t.dataset.f;render()}
+ else if(t.dataset.a=='older')older();else if(t.dataset.a=='push')push();else if(t.dataset.a=='out')out()});
+document.addEventListener('input',e=>{if(e.target.id=='q'){q=e.target.value;$('#list').innerHTML=list()}});
+$('#back').onclick=()=>history.length>1?history.back():location.hash='';
+$('#bell').onclick=()=>location.hash='mipangilio';
+addEventListener('hashchange',()=>render());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+setInterval(()=>{if(!document.hidden)pull()},15000);
+if(location.protocol=='https:'&&navigator.serviceWorker)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!SS)login();else{if(L.length){devBar();render()}pull()}
+}
+</script></body></html>

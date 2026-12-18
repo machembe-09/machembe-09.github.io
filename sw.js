@@ -6,7 +6,7 @@ async function nav(e,r){const hit=()=>caches.match('./index.html');
  const net=fetch(r);e.waitUntil(net.then(n=>{if(n.ok&&!n.redirected){const c=n.clone();return caches.open(V).then(x=>x.put('./index.html',c))}}).catch(()=>{}));
  const w=await Promise.race([net.catch(()=>null),new Promise(k=>setTimeout(()=>k(null),4000))]);
  return w||await hit().catch(()=>null)||net}
-self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin||u.pathname.includes('/mikopo/'))return;
+self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin||/\/(mikopo|ofisi)\//.test(u.pathname))return;
  if(r.mode==='navigate'){e.respondWith(nav(e,r));return}
  e.respondWith(fetch(r).then(n=>{if(n.ok){const c=n.clone();caches.open(V).then(x=>x.put(r,c))}return n}).catch(()=>caches.match(r,{ignoreSearch:true}).then(h=>h||caches.match('./index.html'))))});
 const FN='https://tajxjovqsagjxdxrdjrm.supabase.co/functions/v1/notify';
