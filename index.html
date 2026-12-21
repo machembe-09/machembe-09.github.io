@@ -102,7 +102,7 @@ const SBU='https://tajxjovqsagjxdxrdjrm.supabase.co',SBK='sb_publishable_2g_gKeX
 let SY={},SS=null,syT=0,syB=0,syM='';
 try{SY=JSON.parse(localStorage.getItem(K+'_sy')||'{}');SS=JSON.parse(localStorage.getItem(K+'_ss')||'null')}catch(e){}
 SY.snap=SY.snap||{};if(SY.bad){SY.snap={};SY.last='';delete SY.bad;try{localStorage.setItem(K+'_sy',JSON.stringify(SY))}catch(e){}}if(SY.prof&&SY.prof.id&&Array.isArray(D.users)){const pu=D.users.find(x=>x.id===SY.prof.id);if(pu)Object.assign(pu,SY.prof);else D.users.push({...SY.prof,sl:0,al:0,fq:'m',pd:0})}
-const VER='v15.12',sv=()=>{CDC={};CDS={};try{localStorage.setItem(K,JSON.stringify(D));if(SY.bad){delete SY.bad;ssy()}}catch(e){try{[...D.ann].sort((a,b)=>b.ts-a.ts).forEach((a,i)=>{if(a.m&&i>0){a.m='';a.gone=1}});localStorage.setItem(K,JSON.stringify(D))}catch(e2){SY.bad=1;ssy()}}clearTimeout(syT);syT=setTimeout(sync,1500)},ssy=()=>{try{localStorage.setItem(K+'_sy',JSON.stringify(SY))}catch(e){}},sses=()=>{try{SS?localStorage.setItem(K+'_ss',JSON.stringify(SS)):localStorage.removeItem(K+'_ss')}catch(e){}};
+const VER='v15.13',sv=()=>{CDC={};CDS={};try{localStorage.setItem(K,JSON.stringify(D));if(SY.bad){delete SY.bad;ssy()}}catch(e){try{[...D.ann].sort((a,b)=>b.ts-a.ts).forEach((a,i)=>{if(a.m&&i>0){a.m='';a.gone=1}});localStorage.setItem(K,JSON.stringify(D))}catch(e2){SY.bad=1;ssy()}}clearTimeout(syT);syT=setTimeout(sync,1500)},ssy=()=>{try{localStorage.setItem(K+'_sy',JSON.stringify(SY))}catch(e){}},sses=()=>{try{SS?localStorage.setItem(K+'_ss',JSON.stringify(SS)):localStorage.removeItem(K+'_ss')}catch(e){}};
 const COLS=['shops','products','customers','suppliers','sales','orders','expenses','purchases','cp','wd','ln','sp','tr','moves','adj','bad','alerts','pord','notes','acx','plans','ann','annrd','sal','staffpay','staffimg'],SPECIAL={staffpay:'sx',staffimg:'si'};
 const items=c=>c==='co'?[{id:'co',...D.co}]:SPECIAL[c]?Object.values(D[SPECIAL[c]]):D[c],wipe=()=>{COLS.forEach(c=>{if(!SPECIAL[c])D[c]=[]});D.sx={};D.si={}};
 const ser=(c,x)=>{if(c==='products'){const{st,...y}=x;return JSON.stringify(y)}if(c==='co'){const{lang,...y}=x;return JSON.stringify(y)}return JSON.stringify(x)};
@@ -227,7 +227,7 @@ function go(){CDC={};CDS={};if(!SES){lg();return}const u=me(),ms=D.shops.filter(
  $('hs').innerHTML=ms.map(x=>`<option value="${x.id}" ${x.id===SH?'selected':''}>${esc(x.n)}</option>`).join('');
  $('ttl').textContent=D.co.n;$('av').innerHTML=D.co.logo?`<img src="${D.co.logo}">`:esc((D.co.n||'M')[0].toUpperCase());
  const rc=remL().length+annNew();$('bc').textContent=rc;$('bc').style.display=rc?'block':'none';
- const tb=TABS.filter(t=>ok(need[t[0]]));$('fab').style.display=ok('sales')&&tab!=='chat'&&!(SELM&&tab==='sell')?'flex':'none';$('fab').innerHTML=IC.cart+T('Uza bidhaa');
+ const tb=TABS.filter(t=>ok(need[t[0]]));$('fab').style.display=ok('sales')&&tab!=='chat'&&!(SELM&&tab==='sell')?'flex':'none';window.KCS=[tab!=='chat'&&!(SELM&&tab==='sell'),ok('sales')];if(window.kcF)kcF(...KCS);$('fab').innerHTML=IC.cart+T('Uza bidhaa');
  if(!tb.length){$('nav').innerHTML='';$('mn').innerHTML=T('<div class="empty">Hujapewa ruhusa yoyote. Mwambie mkurugenzi akupe ruhusa kwenye Wafanyakazi → Hariri.</div>');return}if(!tb.find(t=>t[0]===tab))tab=tb[0][0];
  $('nav').innerHTML=T(tb.filter(t=>!NAVX.includes(t[0])).map(t=>`<button class="${t[0]===tab?'on':''}" onclick="tab='${t[0]}';q='';cf='';DEL='';go()">${t[1]}</button>`).join(''));
  const v=V[tab]();$('mn').innerHTML=T(v[0]+'<div id="ls">'+v[1]+'</div>');document.querySelectorAll('#mn>.bar').forEach(b=>{if(b.querySelector(':scope>input[placeholder*=afuta]'))b.classList.add('sb')});rs()}
@@ -768,4 +768,145 @@ setInterval(sync,15000);addEventListener('online',sync);document.addEventListene
  const cap=t=>{const v=t.value,n=v.replace(/(^|[\s\-.])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());if(n!==v){const s=t.selectionStart,e=t.selectionEnd;t.value=n;try{t.setSelectionRange(s,e)}catch(x){}}};
  document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.cap!==undefined)cap(t)},true)})();
 setInterval(()=>{const n=document.querySelector('.navw');if(n){const h=n.offsetHeight;if(h&&document.documentElement.style.getPropertyValue('--nh')!==h+'px')document.documentElement.style.setProperty('--nh',h+'px')}},700);
-</script></body></html>
+</script><style>
+.kcb{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0));z-index:9;border:0;width:52px;height:52px;border-radius:50%;background:var(--card);color:var(--pr);border:1.5px solid var(--pr);display:none;align-items:center;justify-content:center;box-shadow:var(--sh);cursor:pointer}
+.kcb.up{bottom:calc(78px + env(safe-area-inset-bottom,0))}
+.kcb svg{width:24px;height:24px}
+.kcp{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0));z-index:30;width:min(320px,calc(100vw - 50px));height:min(530px,calc(100vh - 110px));background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.45);display:none;flex-direction:column;overflow:hidden;font-size:15px}
+.kcp.on{display:flex}
+.kch{display:flex;align-items:center;gap:4px;padding:6px 6px 6px 4px;border-bottom:1px solid var(--bd)}
+.kch b{flex:1;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kch button{border:0;background:none;color:var(--tx);width:38px;height:38px;border-radius:10px;font:inherit;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.kch button:active,.kk button:active{filter:brightness(1.3)}
+.kch svg{width:21px;height:21px}
+.kcbody{flex:1;display:flex;flex-direction:column;min-height:0}
+.kcd{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 14px;min-height:92px;text-align:right;overflow:hidden}
+.kce{font-size:27px;font-weight:700;word-break:break-all;line-height:1.2}
+.kce i{color:var(--pr);font-style:normal}
+.kcr{font-size:21px;color:var(--mu);min-height:28px;margin-top:4px;word-break:break-all}
+.kctl{display:flex;justify-content:space-between;align-items:center;padding:0 8px 4px}
+.kctl button{border:0;background:none;color:var(--pr);font:inherit;font-size:18px;font-weight:700;padding:6px 12px;border-radius:10px;cursor:pointer}
+.kctl .bk{background:var(--pr);color:var(--pt);padding:4px 12px;border-radius:8px}
+.kk{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:6px}
+.kk button{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;font:inherit;font-size:21px;font-weight:700;height:min(52px,7.2vh);cursor:pointer}
+.kk .o{color:var(--pr)}
+.kk .eq{background:var(--pr);color:var(--pt);border-color:var(--pr)}
+.kk .s{font-size:16px;height:min(40px,5.6vh);color:var(--pr)}
+.kcl{flex:1;overflow:auto;padding:4px 0}
+.kcl .it{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--bd);background:none;color:var(--tx);font:inherit;padding:12px 16px;cursor:pointer}
+.kcl .gh{font-size:12.5px;color:var(--pr);font-weight:700;padding:10px 16px 4px}
+.kcl .hx{display:block;width:100%;text-align:right;border:0;border-bottom:1px solid var(--bd);background:none;color:var(--mu);font:inherit;padding:10px 16px;cursor:pointer}
+.kcl .hx b{display:block;color:var(--tx);font-size:18px}
+.kcf{flex:1;overflow:auto;padding:8px 14px 14px}
+.kcf label{display:block;font-size:12.5px;color:var(--mu);margin:9px 0 3px}
+.kcf input,.kcf select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-size:16px}
+.kco{margin-top:12px;border-top:1px solid var(--bd);padding-top:6px}
+.kco div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--bd)}
+.kco div span{color:var(--mu)}
+.kco div b{text-align:right}
+.kcm{font-size:12px;color:var(--mu);margin-top:8px}
+</style>
+<button class="kcb" id="kcb" onclick="kcOpen()" aria-label="Calculator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18.5h.01M12 18.5h4"/></svg></button>
+<div class="kcp" id="kcp" role="dialog" aria-label="Calculator"></div>
+<script>
+/* KIKOKOTOO (Calculator) kinachoelea juu ya "Uza bidhaa" */
+(function(){
+const $k=id=>document.getElementById(id);
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const ek=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nf=(v,d)=>{if(!isFinite(v))return'—';const a=Math.abs(v);let r=a!==0&&(a>=1e15||a<1e-9)?v.toExponential(8).replace(/\.?0+e/,'e'):(+v.toPrecision(14)).toLocaleString('en-US',{maximumFractionDigits:d==null?10:d});return r};
+const tz=v=>'TSh '+nf(Math.round(v));
+let EX='',VIEW='calc',TOOL=null,SCI=false,OPEN=false;
+const OPS='+−×÷^';
+
+/* Kikokotoo salama: + − × ÷ ^ ( ) %  (a+b% = a+a·b/100, kama ClevCalc) */
+function ev(s){let i=0;const P=()=>s[i],E=()=>{let l=T().v;while(P()==='+'||P()==='−'){const o=s[i++],r=T(),v=r.p?l*r.v:r.v;l=o==='+'?l+v:l-v}return l};
+ function T(){let l=F(),p=l.p;l=l.v;while(P()==='×'||P()==='÷'){const o=s[i++],r=F().v;l=o==='×'?l*r:l/r;p=false}return{v:l,p}}
+ function F(){let b=U();if(P()==='^'){i++;const e=F();return{v:Math.pow(b.v,e.v),p:false}}return b}
+ function U(){if(P()==='−'){i++;const r=U();return{v:-r.v,p:r.p}}let v;if(P()==='('){i++;v=E();if(P()===')')i++}else if(P()==='√'){i++;v=Math.sqrt(U().v)}else if(P()==='π'){i++;v=Math.PI}else{const m=/^\d*\.?\d*/.exec(s.slice(i))[0];if(!m||m==='.')throw 0;i+=m.length;v=parseFloat(m)}
+  let p=false;while(P()==='%'){i++;v/=100;p=true}if(P()==='²'){i++;v=v*v}return{v,p}}
+ const r=E();if(i<s.length)throw 0;return r}
+function val(s){if(!s)return null;let t=s;while(t&&OPS.includes(t.slice(-1))||t.slice(-1)==='(')t=t.slice(0,-1);const o=(t.match(/\(/g)||[]).length-(t.match(/\)/g)||[]).length;if(o>0)t+=')'.repeat(o);try{const v=ev(t);return isFinite(v)?v:NaN}catch(e){return null}}
+const fx=s=>ek(s).replace(/\d+(\.\d*)?/g,m=>{const[a,b]=m.split('.');return(+a).toLocaleString('en-US')+(b!=null?'.'+b:'')}).replace(/[+−×÷^%()√²]/g,c=>'<i>'+c+'</i>');
+
+function key(k){const L=EX.slice(-1);
+ if(k==='C'){EX=''}else if(k==='⌫'){EX=EX.slice(0,-1)}
+ else if(k==='='){const v=val(EX);if(v==null||isNaN(v))return;if(EX!==numS(v)){const h=LS('kc_h')||[];h.unshift({e:EX,r:v,t:Date.now()});LS('kc_h',h.slice(0,60))}EX=numS(v)}
+ else if(k==='()'){const o=(EX.match(/\(/g)||[]).length-(EX.match(/\)/g)||[]).length;if(o>0&&/[\d)%²π]/.test(L))EX+=')';else EX+=(/[\d)%²π]/.test(L)?'×':'')+'('}
+ else if(OPS.includes(k)){if(!EX){if(k==='−')EX='−';return dr()}if(OPS.includes(L))EX=EX.slice(0,-1);if(EX==='(')return;EX+=k}
+ else if(k==='%'||k==='²'){if(/[\d)π%]/.test(L))EX+=k}
+ else if(k==='±'){const m=/(−?)([\d.]+)$/.exec(EX);if(m){const st=EX.length-m[0].length,pre=EX[st-1];EX=EX.slice(0,st)+(m[1]?'':(pre===undefined||OPS.includes(pre)||pre==='(')?'−':'')+m[2]}}
+ else if(k==='1/x'){const v=val(EX);if(v)EX=numS(1/v)}
+ else if(k==='√'||k==='π'){EX+=(/[\d)%²π]/.test(L)?'×':'')+k}
+ else if(k==='.'){const m=/[\d.]*$/.exec(EX)[0];if(m.includes('.'))return;EX+=m?'.':'0.'}
+ else{if(/[)%²π]/.test(L))EX+='×';const m=/(^|[^\d.])0$/.test(EX);if(m&&k!=='00')EX=EX.slice(0,-1);if(k==='00'&&!/\d$/.test(EX))k='0';EX+=k}
+ if(EX.length>120)EX=EX.slice(0,120);dr()}
+const numS=v=>{let s=(+v.toPrecision(14)).toString();if(/e/.test(s))s=(+v).toFixed(10).replace(/\.?0+$/,'');return s.replace('-','−')};
+
+const KEYS=['C','()','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','00','.','='];
+const SK=['√','²','^','1/x','±','π'];
+const IB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">';
+const ICB=IB+'<path d="M15 18l-6-6 6-6"/></svg>',ICH=IB+'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',ICM=IB+'<path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+
+/* Vikokotoo vingine (kama ClevCalc) */
+const CUR=['TZS','USD','EUR','GBP','KES','UGX','RWF','BIF','CDF','ZMW','MWK','ZAR','AED','CNY','INR','JPY','SAR','OMR','CAD','AUD','CHF','TRY'];
+const UN={'Urefu':{m:1,km:1000,cm:.01,mm:.001,'mile':1609.344,yard:.9144,ft:.3048,inch:.0254},'Uzito':{kg:1,g:.001,tani:1000,lb:.45359237,oz:.028349523125},'Ujazo':{lita:1,ml:.001,'m³':1000,galoni:3.785411784,'galoni UK':4.54609},'Eneo':{'m²':1,'km²':1e6,hekta:1e4,ekari:4046.8564224,'ft²':.09290304},'Joto':{'°C':0,'°F':0,K:0},'Kasi':{'km/h':1,'m/s':3.6,mph:1.609344,knot:1.852},'Muda':{sekunde:1,dakika:60,saa:3600,siku:86400,wiki:604800}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,(b||1)-1,c||1)};
+const ds=d=>d.toLocaleDateString('sw-TZ',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const N=x=>parseFloat(String(x).replace(/,/g,''))||0;
+const TOOLS=[
+ ['Vipendwa'],
+ ['cur','Sarafu (Currencies)',[['a','Kiasi','n',1],['f','Kutoka','s','USD',CUR],['t','Kwenda','s','TZS',CUR]],f=>{const R=LS('kc_fx');if(!R)return[['','Inapakua viwango…']];const v=N(f.a)/R.r[f.f]*R.r[f.t];return[[f.a+' '+f.f,nf(v,2)+' '+f.t],['1 '+f.f,nf(R.r[f.t]/R.r[f.f],4)+' '+f.t],['1 '+f.t,nf(R.r[f.f]/R.r[f.t],6)+' '+f.f],['__m','Viwango vya '+R.d+'. Ni makadirio ya soko, si ya benki yako.']]}],
+ ['unit','Vipimo (Units)',[['c','Aina','s','Urefu',Object.keys(UN)],['v','Thamani','n',1],['f','Kutoka','s',null,f=>Object.keys(UN[f.c])],['t','Kwenda','s',null,f=>Object.keys(UN[f.c])]],f=>{const v=N(f.v);let r;if(f.c==='Joto'){const c=f.f==='°C'?v:f.f==='°F'?(v-32)*5/9:v-273.15;r=f.t==='°C'?c:f.t==='°F'?c*9/5+32:c+273.15}else r=v*UN[f.c][f.f]/UN[f.c][f.t];return[[nf(v)+' '+f.f,nf(r,6)+' '+f.t]]}],
+ ['disc','Punguzo (Discount)',[['p','Bei ya awali','n',''],['d','Punguzo %','n',10]],f=>{const p=N(f.p),d=p*N(f.d)/100;return[['Unaokoa',tz(d)],['Bei baada ya punguzo',tz(p-d)]]}],
+ ['pct','Asilimia (Percent)',[['a','Namba A','n',''],['b','Namba B','n','']],f=>{const a=N(f.a),b=N(f.b);return[['A% ya B',nf(a*b/100,4)],['A ni asilimia ngapi ya B',nf(a/b*100,4)+'%'],['Badiliko kutoka A hadi B',(b>=a?'+':'')+nf((b-a)/a*100,4)+'%'],['B + A%',nf(b*(1+a/100),4)],['B − A%',nf(b*(1-a/100),4)]]}],
+ ['vat','VAT',[['a','Kiasi','n',''],['r','VAT %','n',18]],f=>{const a=N(f.a),r=N(f.r)/100;return[['— Kiasi hakina VAT —',''],['VAT',tz(a*r)],['Jumla pamoja na VAT',tz(a*(1+r))],['— Kiasi tayari kina VAT —',''],['Bei bila VAT',tz(a/(1+r))],['VAT iliyomo',tz(a-a/(1+r))]]}],
+ ['Vikokotoo vyote'],
+ ['body','Afya ya mwili (BMI)',[['w','Uzito (kg)','n',''],['h','Urefu (cm)','n','']],f=>{const h=N(f.h)/100,b=N(f.w)/(h*h);return[['BMI',nf(b,1)],['Hali',b<18.5?'Uzito mdogo':b<25?'Uzito wa kawaida':b<30?'Uzito uliozidi':'Unene uliopitiliza'],['Uzito wa kawaida kwa urefu huu',nf(18.5*h*h,1)+' – '+nf(24.9*h*h,1)+' kg']]}],
+ ['date','Tarehe (Date)',[['a','Tarehe ya kwanza','d',today()],['b','Tarehe ya pili','d',today()],['n','Ongeza siku kwenye tarehe ya kwanza','n',30]],f=>{const a=dd(f.a),b=dd(f.b),d=Math.round((b-a)/864e5),x=new Date(a);x.setDate(x.getDate()+N(f.n));return[['Siku kati ya tarehe hizo',nf(d)+' siku'],['Wiki',nf(d/7,1)],['Tarehe ya kwanza + '+nf(N(f.n))+' siku',ds(x)]]}],
+ ['fuel','Gharama ya mafuta (Fuel Cost)',[['d','Umbali (km)','n',''],['e','Km kwa lita 1','n',10],['p','Bei ya lita 1 (TSh)','n','']],f=>{const l=N(f.d)/N(f.e);return[['Lita zitakazotumika',nf(l,2)],['Gharama ya mafuta',tz(l*N(f.p))],['Kwenda na kurudi',tz(2*l*N(f.p))]]}],
+ ['eff','Ulaji wa mafuta (Fuel Efficiency)',[['d','Umbali (km)','n',''],['l','Lita zilizotumika','n','']],f=>[['Km kwa lita',nf(N(f.d)/N(f.l),2)],['Lita kwa km 100',nf(N(f.l)/N(f.d)*100,2)]]],
+ ['grade','Wastani wa alama (Grade Average)',[['g','Alama (tenganisha kwa koma)','t','80, 65, 90']],f=>{const a=String(f.g).split(/[,\s]+/).map(Number).filter(x=>!isNaN(x)&&x!=='');const s=a.reduce((x,y)=>x+y,0);return[['Idadi',a.length],['Jumla',nf(s)],['Wastani',nf(s/a.length,2)],['Juu / Chini',a.length?nf(Math.max(...a))+' / '+nf(Math.min(...a)):'—']]}],
+ ['hex','Hex / Binary',[['v','Namba','t','255'],['b','Iko kwenye msingi','s','10 (Decimal)',['10 (Decimal)','16 (Hex)','2 (Binary)','8 (Octal)']]],f=>{const n=parseInt(String(f.v).trim(),parseInt(f.b));if(isNaN(n))return[['','Namba si sahihi']];return[['Decimal',String(n)],['Hex',n.toString(16).toUpperCase()],['Binary',n.toString(2)],['Octal',n.toString(8)]]}],
+ ['loan','Mkopo (Loan)',[['a','Kiasi cha mkopo','n',''],['r','Riba kwa mwaka %','n',18],['m','Muda (miezi)','n',12]],f=>{const a=N(f.a),i=N(f.r)/1200,m=N(f.m),p=i?a*i/(1-Math.pow(1+i,-m)):a/m;return[['Rejesho kila mwezi',tz(p)],['Jumla utakayolipa',tz(p*m)],['Jumla ya riba',tz(p*m-a)],['__m','Hesabu ya riba inayopungua (reducing balance).']]}],
+ ['ovu','Siku za uzazi (Ovulation)',[['d','Siku ya kwanza ya hedhi ya mwisho','d',today()],['c','Urefu wa mzunguko (siku)','n',28]],f=>{const d=dd(f.d),c=N(f.c)||28,o=new Date(d);o.setDate(o.getDate()+c-14);const a=new Date(o),b=new Date(o),n=new Date(d);a.setDate(a.getDate()-5);b.setDate(b.getDate()+1);n.setDate(n.getDate()+c);return[['Siku ya ovulation (makadirio)',ds(o)],['Siku za uzazi',ds(a)+' – '+ds(b)],['Hedhi inayofuata',ds(n)],['__m','Ni makadirio tu, si ushauri wa kidaktari.']]}],
+ ['sav','Akiba (Savings)',[['p','Kiasi cha kuanzia','n',0],['m','Kuweka kila mwezi','n',''],['r','Riba kwa mwaka %','n',5],['n','Muda (miezi)','n',12]],f=>{const i=N(f.r)/1200,n=N(f.n),p=N(f.p),m=N(f.m),fv=i?p*Math.pow(1+i,n)+m*(Math.pow(1+i,n)-1)/i:p+m*n,put=p+m*n;return[['Jumla mwishoni',tz(fv)],['Ulichoweka',tz(put)],['Riba uliyopata',tz(fv-put)]]}],
+ ['tip','Bakshishi (Tip)',[['a','Kiasi cha bili','n',''],['t','Bakshishi %','n',10],['p','Idadi ya watu','n',1]],f=>{const a=N(f.a),t=a*N(f.t)/100,p=Math.max(1,N(f.p));return[['Bakshishi',tz(t)],['Jumla',tz(a+t)],['Kila mtu analipa',tz((a+t)/p)]]}],
+ ['up','Bei kwa kipimo (Unit Price)',[['a','Bei ya A','n',''],['x','Kiasi cha A','n',''],['b','Bei ya B','n',''],['y','Kiasi cha B','n','']],f=>{const u=N(f.a)/N(f.x),v=N(f.b)/N(f.y);return[['A: bei kwa kipimo 1',tz(u)],['B: bei kwa kipimo 1',tz(v)],['Nafuu zaidi',!isFinite(u)||!isFinite(v)?'—':u<v?'A (kwa '+nf((v-u)/v*100,1)+'%)':v<u?'B (kwa '+nf((u-v)/u*100,1)+'%)':'Sawa']]}],
+ ['wt','Saa za dunia (World Time)',[],()=>[['Dar es Salaam','Africa/Dar_es_Salaam'],['Nairobi','Africa/Nairobi'],['Kampala','Africa/Kampala'],['Kigali','Africa/Kigali'],['Lubumbashi','Africa/Lubumbashi'],['Johannesburg','Africa/Johannesburg'],['Lagos','Africa/Lagos'],['Cairo','Africa/Cairo'],['Dubai','Asia/Dubai'],['Mumbai','Asia/Kolkata'],['Guangzhou (China)','Asia/Shanghai'],['Tokyo','Asia/Tokyo'],['London','Europe/London'],['Istanbul','Europe/Istanbul'],['New York','America/New_York']].map(([n,z])=>{try{return[n,new Date().toLocaleString('en-GB',{timeZone:z,weekday:'short',hour:'2-digit',minute:'2-digit'})]}catch(e){return[n,'—']}})]
+];
+const FV={};
+async function getFx(){const R=LS('kc_fx');if(R&&Date.now()-R.t<6*36e5)return;try{const j=await(await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'})).json();if(j&&j.rates){LS('kc_fx',{t:Date.now(),d:(j.time_last_update_utc||'').slice(5,16)||new Date().toDateString(),r:j.rates});if(VIEW==='tool'&&TOOL&&TOOL[0]==='cur')out()}}catch(e){if(!R&&VIEW==='tool'&&TOOL&&TOOL[0]==='cur'){const o=$k('kco');if(o)o.innerHTML='<div><span>Hakuna mtandao. Viwango vya sarafu vinahitaji intaneti mara ya kwanza.</span></div>'}}}
+
+function hdr(t,back){return`<div class="kch"><button onclick="kcBack()" aria-label="Back">${ICB}</button><b>${ek(t)}</b>${back?'':`<button onclick="kcGo('hist')" aria-label="Historia">${ICH}</button>`}<button onclick="kcGo('menu')" aria-label="Vikokotoo">${ICM}</button></div>`}
+function dr(){const p=$k('kcp');if(!p||!OPEN)return;
+ if(VIEW==='calc'){if(!$k('kce')){p.innerHTML=hdr('Calculator')+`<div class="kcbody"><div class="kcd"><div class="kce" id="kce"></div><div class="kcr" id="kcr"></div></div><div class="kctl"><button onclick="kcSci()" id="kcs" aria-label="Zaidi">⌃</button><button class="bk" onclick="kcKey('⌫')" aria-label="Futa">⌫</button></div><div class="kk" id="kcsk" style="display:none;padding-bottom:0">${SK.map(k=>`<button class="s" onclick="kcKey('${k}')">${k==='²'?'x²':k==='^'?'xʸ':k}</button>`).join('')}</div><div class="kk">${KEYS.map(k=>`<button class="${k==='='?'eq':/[C()%÷×−+]/.test(k)?'o':''}" onclick="kcKey('${k}')">${k}</button>`).join('')}</div></div>`}
+  $k('kcsk').style.display=SCI?'grid':'none';$k('kcs').textContent=SCI?'⌄':'⌃';
+  $k('kce').innerHTML=fx(EX)||'0';const v=val(EX);$k('kcr').textContent=EX&&v!=null&&!/^[\d.]+$/.test(EX)?(isNaN(v)?'Haiwezekani':'= '+nf(v)):'';return}
+ if(VIEW==='hist'){const h=LS('kc_h')||[];p.innerHTML=hdr('Historia',1)+`<div class="kcl">${h.map((x,i)=>`<button class="hx" onclick="kcUse(${i})">${fx(x.e)}<b>= ${nf(x.r)}</b></button>`).join('')||'<div class="gh" style="color:var(--mu)">Hakuna hesabu bado.</div>'}${h.length?'<button class="it" style="color:var(--dg);text-align:center" onclick="kcClr()">Futa historia</button>':''}</div>`;return}
+ if(VIEW==='menu'){p.innerHTML=hdr('Vikokotoo',1)+`<div class="kcl"><button class="it" onclick="kcGo('calc')"><b>Calculator</b></button>${TOOLS.map((t,i)=>t.length===1?`<div class="gh">${t[0]}</div>`:`<button class="it" onclick="kcTool(${i})">${ek(t[1])}</button>`).join('')}</div>`;return}
+ if(VIEW==='tool'){const t=TOOL,f=FV[t[0]]||(FV[t[0]]={});t[2].forEach(([k,,ty,d,o])=>{const op=typeof o==='function'?o(f):o;if(f[k]==null||(op&&!op.includes(f[k])))f[k]=d!=null&&d!==''&&(!op||op.includes(d))?d:(op?op[k==='t'&&op.length>1?1:0]:'')});
+  p.innerHTML=hdr(t[1],1)+`<div class="kcf">${t[2].map(([k,l,ty,,o])=>{const op=typeof o==='function'?o(f):o;return`<label>${ek(l)}</label>`+(ty==='s'?`<select data-k="${k}">${op.map(x=>`<option${x===f[k]?' selected':''}>${ek(x)}</option>`).join('')}</select>`:`<input data-k="${k}" ${ty==='n'?'type="number" inputmode="decimal" step="any"':ty==='d'?'type="date"':'type="text"'} value="${ek(f[k])}">`)}).join('')}<div class="kco" id="kco"></div></div>`;
+  p.querySelectorAll('[data-k]').forEach(e=>{e.addEventListener(e.tagName==='SELECT'?'change':'input',()=>{f[e.dataset.k]=e.value;if(e.tagName==='SELECT'&&t[2].some(x=>typeof x[4]==='function'))dr();else out()})});out();if(t[0]==='cur')getFx()}}
+let WT=null;
+function out(){const o=$k('kco');if(!o||!TOOL)return;const f=FV[TOOL[0]];let r;try{r=TOOL[3](f)}catch(e){r=[]}
+ o.innerHTML=r.map(([a,b])=>a==='__m'?`<p class="kcm">${ek(b)}</p>`:b===''?`<p class="kcm" style="font-weight:700;color:var(--pr)">${ek(a)}</p>`:`<div><span>${ek(a)}</span><b>${ek(typeof b==='number'?nf(b):String(b).replace(/NaN|Infinity/g,'—'))}</b></div>`).join('')}
+
+window.kcKey=key;
+window.kcSci=()=>{SCI=!SCI;dr()};
+window.kcGo=v=>{VIEW=v;TOOL=null;clearInterval(WT);dr()};
+window.kcTool=i=>{TOOL=TOOLS[i];VIEW='tool';dr();clearInterval(WT);if(TOOL[0]==='wt')WT=setInterval(out,20000)};
+window.kcUse=i=>{const h=LS('kc_h')||[];if(h[i])EX=numS(h[i].r);kcGo('calc')};
+window.kcClr=()=>{LS('kc_h',[]);dr()};
+window.kcOpen=()=>{if(OPEN)return;OPEN=true;VIEW='calc';$k('kcp').innerHTML='';$k('kcp').classList.add('on');$k('kcb').style.visibility='hidden';try{history.pushState({kc:1},'')}catch(e){}dr()};
+function close(){OPEN=false;clearInterval(WT);$k('kcp').classList.remove('on');$k('kcb').style.visibility=''}
+window.kcBack=()=>{if(VIEW!=='calc'){kcGo('calc');return}if(history.state&&history.state.kc)history.back();else close()};
+addEventListener('popstate',()=>{if(!OPEN)return;if(VIEW!=='calc'){VIEW='calc';TOOL=null;clearInterval(WT);try{history.pushState({kc:1},'')}catch(e){}dr()}else close()});
+/* Kitufe kionekane kila mara ukiwa ndani ya mfumo; kikae juu ya "Uza bidhaa" */
+window.kcF=(show,up)=>{const b=$k('kcb');if(!b)return;b.style.display=show?'flex':'none';b.classList.toggle('up',!!up);if(!show&&OPEN)close()};
+if(window.KCS)kcF(...window.KCS);
+})();
+</script>
+
+</body></html>
