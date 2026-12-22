@@ -77,6 +77,14 @@ textarea.in{min-height:120px;resize:vertical}
 .chuo{display:flex;gap:8px;align-items:center;margin-bottom:6px}
 .chuo .in{flex:1;margin:0}
 .chuo button{border:0;background:none;color:var(--ac);font-size:22px;line-height:1;padding:4px 8px;cursor:pointer}
+.step{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.step .in{margin:0}.step .st-t{flex:1}.step .st-p{width:60px;text-align:center;padding:10px 4px}
+.step input[type=checkbox]{width:22px;height:22px;flex:none}
+.step .st-rm{border:0;background:none;color:var(--ac);font-size:22px;line-height:1;padding:2px 6px;cursor:pointer}
+.gstep{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--bd);cursor:pointer}
+.gstep input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:1px}
+.gstep .gt{flex:1}.gstep .gp{color:var(--lnk);font-weight:700;font-size:13px;white-space:nowrap}
+.gstep.on .gt{text-decoration:line-through;color:var(--mu)}
 .detail dt{color:var(--mu);font-size:13px;font-weight:700;margin-top:12px}
 .detail dd{margin:2px 0 0;font-size:15.5px;white-space:pre-wrap;overflow-wrap:anywhere}
 .hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 0 10px}
@@ -297,27 +305,48 @@ function goalsView(){const list=[...GOALS].sort((a,b)=>(a.status==='done'?1:0)-(
  h+='</div>';$('view').innerHTML=h}
 function goalView(id){const g=GOALS.find(x=>x.id===id);if(!g){go('goals');return}
  $('back').hidden=false;$('ttl').textContent='Lengo';$('fab').hidden=true;nav();
- const pct=g.status==='done'?100:(+g.prog||0);
+ const hasSteps=g.steps&&g.steps.length;
+ const pct=hasSteps?Math.min(100,Math.round(g.steps.filter(s=>s.done).reduce((a,s)=>a+(+s.p||0),0))):(g.status==='done'?100:(+g.prog||0));
  $('view').innerHTML=`<div class="wrap"><div class="card" style="padding:18px">
   <h2 style="font-size:20px">${esc(g.title)}</h2>
-  <div style="margin:8px 0">${g.area?`<span class="pill b">${esc(g.area)}</span>`:''}${g.status==='done'?'<span class="pill g">✓ Imekamilika</span>':'<span class="pill">Inaendelea</span>'}</div>
+  <div style="margin:8px 0">${g.area?`<span class="pill b">${esc(g.area)}</span>`:''}${pct>=100?'<span class="pill g">✓ Imekamilika</span>':'<span class="pill">Inaendelea</span>'}</div>
   <div class="prog" style="height:10px"><i style="width:${pct}%"></i></div>
   <div class="sn" style="color:var(--mu);font-size:13px;margin-top:6px">${pct}% · ${g.due?'Lengo: '+fmtD(g.due):'Hakuna tarehe ya lengo'}</div>
   ${g.desc?`<dl class="detail"><dt>Maelezo</dt><dd>${esc(g.desc)}</dd></dl>`:''}
-  <div class="bar">${g.status==='done'?`<button class="b s" onclick="DAF.reopenGoal('${g.id}')">Fungua tena</button>`:`<button class="b" onclick="DAF.doneGoal('${g.id}')">Timiza ✓</button>`}<button class="b s" onclick="DAF.editGoal('${g.id}')">Hariri</button></div>
+  ${hasSteps?`<div class="fsec">Hatua za kufikia lengo</div>`+g.steps.map((s,i)=>`<label class="gstep ${s.done?'on':''}"><input type="checkbox" ${s.done?'checked':''} onchange="DAF.toggleStep('${g.id}',${i})"><span class="gt">${esc(s.t)}</span><span class="gp">${+s.p||0}%</span></label>`).join(''):''}
+  <div class="bar">${!hasSteps?(g.status==='done'?`<button class="b s" onclick="DAF.reopenGoal('${g.id}')">Fungua tena</button>`:`<button class="b" onclick="DAF.doneGoal('${g.id}')">Timiza ✓</button>`):''}<button class="b s" onclick="DAF.editGoal('${g.id}')">Hariri</button></div>
   <div class="bar"><button class="b d" onclick="DAF.delGoal('${g.id}')">Futa lengo</button></div>
  </div></div>`}
-function goalForm(g){const e=g||{};sheet(`<h2>${g?'Hariri lengo':'Lengo / mpango mpya'}</h2>
+function recalcGoal(g){if(g.steps&&g.steps.length){g.prog=Math.min(100,Math.round(g.steps.filter(s=>s.done).reduce((a,s)=>a+(+s.p||0),0)));g.status=g.prog>=100?'done':'open'}return g}
+function goalForm(g){const e=g||{};
+ const steps0=(e.steps&&e.steps.length)?e.steps:[{}];
+ const stepRow=s=>`<div class="step"><input type="checkbox" class="st-done" ${s&&s.done?'checked':''} aria-label="Imekamilika"><input class="in st-t" value="${esc(s&&s.t||'')}" placeholder="Hatua"><input class="in st-p" type="number" min="0" max="100" inputmode="numeric" value="${s&&s.p!=null&&s.p!==''?s.p:''}" placeholder="%"><button type="button" class="st-rm" aria-label="Ondoa">×</button></div>`;
+ sheet(`<h2>${g?'Hariri lengo':'Lengo / mpango mpya'}</h2>
   <label class="fl">Lengo / mpango</label><input class="in" id="f_t" value="${esc(e.title||'')}" placeholder="Mf. Kujenga nyumba">
   <label class="fl">Eneo la maisha</label><select class="in" id="f_a"><option value="">—</option>${AREAS.map(x=>`<option ${e.area==x?'selected':''}>${x}</option>`).join('')}</select>
-  <label class="fl">Maelezo / mpango wa kufikia</label><textarea class="in" id="f_d" placeholder="Andika hatua au maelezo…">${esc(e.desc||'')}</textarea>
+  <label class="fl">Maelezo (si lazima)</label><textarea class="in" id="f_d" style="min-height:64px" placeholder="Maelezo ya jumla ya lengo…">${esc(e.desc||'')}</textarea>
+  <div class="fsec">Hatua za kufikia lengo</div>
+  <div class="sub" style="margin:0 0 8px">Kila hatua na asilimia yake. Weka ✓ ikikamilika; mfumo utajumlisha asilimia yenyewe. Jumla ya hatua zote iwe 100%.</div>
+  <div id="g_steps">${steps0.map(stepRow).join('')}</div>
+  <button class="lnkbtn" type="button" id="g_add" style="margin-top:2px">+ Ongeza hatua</button>
+  <div class="sub" id="g_tot" style="margin-top:8px"></div>
   <label class="fl">Tarehe ya kufikia lengo (si lazima)</label><input class="in" id="f_due" type="date" value="${esc(e.due||'')}">
-  <label class="fl">Maendeleo: <b id="pl">${+e.prog||0}%</b></label><input id="f_pr" type="range" min="0" max="100" step="5" value="${+e.prog||0}" style="width:100%" oninput="document.getElementById('pl').textContent=this.value+'%'">
+  <div id="g_progwrap"><label class="fl">Maendeleo (kama hakuna hatua): <b id="pl">${+e.prog||0}%</b></label><input id="f_pr" type="range" min="0" max="100" step="5" value="${+e.prog||0}" style="width:100%" oninput="document.getElementById('pl').textContent=this.value+'%'"></div>
   <div class="er" id="er"></div>
   <div class="bar"><button class="b s" onclick="DAF.close()">Ghairi</button><button class="b" id="sv">Hifadhi</button></div>`);
+ function readSteps(){return [...$('g_steps').querySelectorAll('.step')].map(r=>({t:r.querySelector('.st-t').value.trim(),p:Math.max(0,Math.min(100,+r.querySelector('.st-p').value||0)),done:r.querySelector('.st-done').checked}))}
+ function updTot(){const rows=readSteps().filter(s=>s.t);const sum=rows.reduce((a,s)=>a+s.p,0),done=Math.min(100,rows.filter(s=>s.done).reduce((a,s)=>a+s.p,0));
+  $('g_tot').innerHTML=rows.length?`Jumla ya asilimia: <b style="color:${sum===100?'#17a34a':'var(--ac)'}">${sum}%</b>${sum!==100?' (lenga 100%)':''} · Imekamilika: <b>${done}%</b>`:'Hujaweka hatua bado.';
+  $('g_progwrap').style.display=rows.length?'none':'block'}
+ $('g_add').onclick=()=>{$('g_steps').insertAdjacentHTML('beforeend',stepRow({}));updTot()};
+ $('g_steps').addEventListener('input',updTot);$('g_steps').addEventListener('change',updTot);
+ $('g_steps').addEventListener('click',ev=>{if(ev.target.classList.contains('st-rm')){const rows=$('g_steps').querySelectorAll('.step');if(rows.length>1)ev.target.closest('.step').remove();else{ev.target.closest('.step').querySelector('.st-t').value='';ev.target.closest('.step').querySelector('.st-p').value='';ev.target.closest('.step').querySelector('.st-done').checked=false}updTot()}});
+ updTot();
  $('sv').onclick=async()=>{const title=$('f_t').value.trim();if(!title){$('er').textContent='Weka lengo.';return}
-  const prog=+$('f_pr').value;const rec={id:g?g.id:uid(),title,area:$('f_a').value,desc:$('f_d').value,due:$('f_due').value,prog,status:g?g.status:'open',up:Date.now(),cr:g?g.cr:Date.now()};
-  if(prog>=100)rec.status='done';else if(rec.status==='done'&&prog<100)rec.status='open';
+  const steps=readSteps().filter(s=>s.t);let prog,status;
+  if(steps.length){prog=Math.min(100,Math.round(steps.filter(s=>s.done).reduce((a,s)=>a+s.p,0)));status=prog>=100?'done':'open'}
+  else{prog=+$('f_pr').value;status=g?g.status:'open';if(prog>=100)status='done';else if(status==='done')status='open'}
+  const rec={id:g?g.id:uid(),title,area:$('f_a').value,desc:$('f_d').value,due:$('f_due').value,...(steps.length?{steps}:{}),prog,status,up:Date.now(),cr:g?g.cr:Date.now()};
   await putRec('goals',rec);await loadAll();closeSheet();toast('Imehifadhiwa');location.hash='g-'+rec.id;render()}}
 
 /* ---------- Backup / rejesha ---------- */
@@ -360,8 +389,9 @@ window.DAF={close:closeSheet,backup,
  addNote:()=>noteForm(),editNote:id=>{closeSheet();noteForm(NOTES.find(x=>x.id===id))},delNote:id=>confirmDel('Kumbukumbu hii itafutwa.',async()=>{await delRec('notes',id);await loadAll();closeSheet();go('notes')}),
  addPerson:()=>personForm(),editPerson:id=>{closeSheet();personForm(PEOPLE.find(x=>x.id===id))},delPerson:id=>confirmDel('Taarifa za mtu huyu zitafutwa.',async()=>{await delRec('people',id);await loadAll();closeSheet();go('people')}),
  addGoal:()=>goalForm(),editGoal:id=>{closeSheet();goalForm(GOALS.find(x=>x.id===id))},delGoal:id=>confirmDel('Lengo hili litafutwa.',async()=>{await delRec('goals',id);await loadAll();closeSheet();go('goals')}),
- doneGoal:async id=>{const g=GOALS.find(x=>x.id===id);g.status='done';g.prog=100;g.up=Date.now();await putRec('goals',g);await loadAll();render();toast('Hongera! Lengo limetimia 🎉')},
- reopenGoal:async id=>{const g=GOALS.find(x=>x.id===id);g.status='open';if(g.prog>=100)g.prog=90;g.up=Date.now();await putRec('goals',g);await loadAll();render()}};
+ doneGoal:async id=>{const g=GOALS.find(x=>x.id===id);if(g.steps)g.steps.forEach(s=>s.done=true);g.status='done';g.prog=100;g.up=Date.now();await putRec('goals',g);await loadAll();render();toast('Hongera! Lengo limetimia 🎉')},
+ reopenGoal:async id=>{const g=GOALS.find(x=>x.id===id);g.status='open';if(g.prog>=100)g.prog=90;g.up=Date.now();await putRec('goals',g);await loadAll();render()},
+ toggleStep:async(id,i)=>{const g=GOALS.find(x=>x.id===id);if(!g||!g.steps||!g.steps[i])return;g.steps[i].done=!g.steps[i].done;recalcGoal(g);g.up=Date.now();await putRec('goals',g);await loadAll();render();if(g.status==='done')toast('Hongera! Lengo limetimia 🎉')}};
 
 /* ---------- Anza ---------- */
 (async()=>{try{await openDB();await loadAll()}catch(e){}
