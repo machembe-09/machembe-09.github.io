@@ -73,6 +73,10 @@ textarea.in{min-height:120px;resize:vertical}
 .photo .pv img{width:100%;height:100%;object-fit:cover}
 .photo .pv svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.7}
 .lnkbtn{background:none;border:1.5px solid var(--bd);border-radius:11px;padding:9px 12px;font-weight:700;cursor:pointer;color:var(--lnk)}
+.fsec{font-weight:800;font-size:14px;color:var(--lnk);border-top:1px solid var(--bd);margin:18px 0 2px;padding-top:14px}
+.chuo{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.chuo .in{flex:1;margin:0}
+.chuo button{border:0;background:none;color:var(--ac);font-size:22px;line-height:1;padding:4px 8px;cursor:pointer}
 .detail dt{color:var(--mu);font-size:13px;font-weight:700;margin-top:12px}
 .detail dd{margin:2px 0 0;font-size:15.5px;white-space:pre-wrap;overflow-wrap:anywhere}
 .hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 0 10px}
@@ -232,6 +236,10 @@ function personView(id){const p=PEOPLE.find(x=>x.id===id);if(!p){go('people');re
  $('back').hidden=false;$('ttl').textContent='Mtu';$('fab').hidden=true;nav();
  const a=p.dob?ageOf(p.dob):null,b=p.dob?nextBday(p.dob):null;
  const dl=(t,v)=>v?`<dt>${t}</dt><dd>${esc(v)}</dd>`:'';
+ const edu=p.edu||{},eduRows=[['Shule ya awali',edu.awali],['Shule ya msingi',edu.msingi],['Shule ya sekondari',edu.sekondari]].filter(x=>x[1]);
+ (edu.vyuo||[]).forEach((v,i)=>eduRows.push([edu.vyuo.length>1?'Chuo '+(i+1):'Chuo',v]));
+ if(edu.masomo)eduRows.push(['Taarifa za masomo',edu.masomo]);
+ const eduHtml=eduRows.length?`<div class="fsec">Elimu</div>`+eduRows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join(''):'';
  $('view').innerHTML=`<div class="wrap"><div class="card" style="padding:18px">
   <div class="hero">${avatar(p)}<h2>${esc(p.name)}</h2>${p.rel?`<div style="margin-top:6px"><span class="pill b">${esc(p.rel)}</span></div>`:''}</div>
   ${b?`<div class="card" style="margin:6px 0 2px;box-shadow:none"><div class="row" style="border:0"><span class="av" style="background:color-mix(in srgb,var(--blue) 12%,transparent)">🎂</span><span class="tx"><span class="tt">${b.days===0?'Leo ni siku yake ya kuzaliwa! 🎉':'Atatimiza miaka '+b.turning}</span><span class="sn">${fmtD(p.dob)} · ${bdayTxt(b)}</span></span></div></div>`:''}
@@ -240,11 +248,13 @@ function personView(id){const p=PEOPLE.find(x=>x.id===id);if(!p){go('people');re
    ${p.dob?`<dt>Siku ya kuzaliwa</dt><dd>${fmtD(p.dob)}${a!=null?' · miaka '+a:''}</dd>`:''}
    ${p.phone?`<dt>Simu</dt><dd><a href="tel:${esc(p.phone)}" style="color:var(--lnk)">${esc(p.phone)}</a></dd>`:''}
    ${dl('Mahali',p.place)}
+   ${eduHtml}
    ${dl('Taarifa',p.notes)}
   </dl>
   <div class="bar"><button class="b s" onclick="DAF.editPerson('${p.id}')">Hariri</button><button class="b d" onclick="DAF.delPerson('${p.id}')">Futa</button></div>
  </div></div>`}
-function personForm(p){const e=p||{};let photo=e.photo||'';
+function personForm(p){const e=p||{},edu=e.edu||{};let photo=e.photo||'';
+ const vyuo0=(edu.vyuo&&edu.vyuo.length?edu.vyuo:['','']);
  sheet(`<h2>${p?'Hariri mtu':'Mtu mpya'}</h2>
   <div class="photo"><div class="pv" id="pv">${photo?`<img src="${photo}">`:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>'}</div>
    <div><button class="lnkbtn" id="pick">${photo?'Badilisha picha':'Weka picha'}</button>${photo?'<button class="lnkbtn" id="rmph" style="margin-left:8px;color:var(--ac)">Ondoa</button>':''}</div></div>
@@ -254,14 +264,28 @@ function personForm(p){const e=p||{};let photo=e.photo||'';
   <label class="fl">Siku ya kuzaliwa</label><input class="in" id="f_d" type="date" value="${esc(e.dob||'')}" max="${todayISO()}">
   <label class="fl">Namba ya simu</label><input class="in" id="f_p" type="tel" value="${esc(e.phone||'')}" placeholder="07...">
   <label class="fl">Mahali (si lazima)</label><input class="in" id="f_pl" value="${esc(e.place||'')}">
-  <label class="fl">Taarifa nyingine</label><textarea class="in" id="f_notes" style="min-height:80px" placeholder="Mf. shule, vyakula apendavyo, dawa…">${esc(e.notes||'')}</textarea>
+  <div class="fsec">Elimu</div>
+  <label class="fl">Shule ya awali</label><input class="in" id="e_awali" value="${esc(edu.awali||'')}" placeholder="Jina la shule">
+  <label class="fl">Shule ya msingi</label><input class="in" id="e_msingi" value="${esc(edu.msingi||'')}" placeholder="Jina la shule">
+  <label class="fl">Shule ya sekondari (upili)</label><input class="in" id="e_sek" value="${esc(edu.sekondari||'')}" placeholder="Jina la shule">
+  <label class="fl">Vyuo / masomo ya juu</label>
+  <div id="e_vyuo">${vyuo0.map(v=>`<div class="chuo"><input class="in" data-chuo value="${esc(v)}" placeholder="Jina la chuo"><button type="button" class="rmchuo" aria-label="Ondoa">×</button></div>`).join('')}</div>
+  <button class="lnkbtn" type="button" id="e_add" style="margin-top:2px">+ Ongeza chuo</button>
+  <label class="fl">Taarifa zingine za masomo</label><textarea class="in" id="e_masomo" style="min-height:70px" placeholder="Mf. kozi, mwaka wa kuhitimu, ufaulu, cheti…">${esc(edu.masomo||'')}</textarea>
+  <label class="fl">Taarifa nyingine</label><textarea class="in" id="f_notes" style="min-height:80px" placeholder="Mf. vyakula apendavyo, dawa, mengineyo…">${esc(e.notes||'')}</textarea>
   <div class="er" id="er"></div>
   <div class="bar"><button class="b s" onclick="DAF.close()">Ghairi</button><button class="b" id="sv">Hifadhi</button></div>`);
  $('pick').onclick=()=>pickPhoto(d=>{photo=d;$('pv').innerHTML=`<img src="${photo}">`;if(!$('rmph'))$('pick').insertAdjacentHTML('afterend','<button class="lnkbtn" id="rmph" style="margin-left:8px;color:var(--ac)">Ondoa</button>'),bindRm();$('pick').textContent='Badilisha picha'});
  function bindRm(){const r=$('rmph');if(r)r.onclick=()=>{photo='';$('pv').innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>';r.remove();$('pick').textContent='Weka picha'}}
  bindRm();
+ function addChuo(v){const d=document.createElement('div');d.className='chuo';d.innerHTML=`<input class="in" data-chuo value="${esc(v||'')}" placeholder="Jina la chuo"><button type="button" class="rmchuo" aria-label="Ondoa">×</button>`;$('e_vyuo').appendChild(d)}
+ $('e_add').onclick=()=>addChuo('');
+ $('e_vyuo').addEventListener('click',ev=>{if(!ev.target.classList.contains('rmchuo'))return;const rows=$('e_vyuo').querySelectorAll('.chuo');if(rows.length>1)ev.target.closest('.chuo').remove();else ev.target.previousElementSibling.value=''});
  $('sv').onclick=async()=>{const name=$('f_n').value.trim();if(!name){$('er').textContent='Weka jina.';return}
-  const rec={id:p?p.id:uid(),name,gender:$('f_g').value,rel:$('f_r').value.trim(),dob:$('f_d').value,phone:$('f_p').value.trim(),place:$('f_pl').value.trim(),notes:$('f_notes').value,photo,up:Date.now(),cr:p?p.cr:Date.now()};
+  const vyuo=[...$('e_vyuo').querySelectorAll('[data-chuo]')].map(x=>x.value.trim()).filter(Boolean);
+  const edv={awali:$('e_awali').value.trim(),msingi:$('e_msingi').value.trim(),sekondari:$('e_sek').value.trim(),vyuo,masomo:$('e_masomo').value.trim()};
+  const hasEdu=edv.awali||edv.msingi||edv.sekondari||vyuo.length||edv.masomo;
+  const rec={id:p?p.id:uid(),name,gender:$('f_g').value,rel:$('f_r').value.trim(),dob:$('f_d').value,phone:$('f_p').value.trim(),place:$('f_pl').value.trim(),...(hasEdu?{edu:edv}:{}),notes:$('f_notes').value,photo,up:Date.now(),cr:p?p.cr:Date.now()};
   await putRec('people',rec);await loadAll();closeSheet();toast('Imehifadhiwa');location.hash='p-'+rec.id;render()}}
 
 /* ---------- Malengo ---------- */
