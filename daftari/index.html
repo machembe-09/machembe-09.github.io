@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123B70">
+<title>Mac Daftari</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<style>
+:root{
+ --blue:#123B70;--red:#D71920;
+ --bg:#f3f6fb;--card:#ffffff;--tx:#16202e;--mu:#5c6b80;--bd:#e4e9f1;--pr:#123B70;--pt:#fff;--ac:#D71920;--lnk:#123B70;
+ --chip:#eef2f8;--sh:0 1px 2px rgba(18,59,112,.05),0 6px 18px rgba(18,59,112,.07);color-scheme:light}
+@media(prefers-color-scheme:dark){:root{
+ --bg:#0d1420;--card:#161f2e;--tx:#e9eef6;--mu:#93a1b6;--bd:#273347;--pr:#1f5bad;--pt:#fff;--ac:#f26870;--lnk:#7fb0ec;
+ --chip:#1e2a3c;--sh:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;padding-bottom:calc(72px + env(safe-area-inset-bottom,0))}
+h1,h2,h3{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:calc(10px + env(safe-area-inset-top,0)) 16px 10px;display:flex;align-items:center;gap:10px}
+.top h1{font-size:20px;font-weight:800;flex:1;letter-spacing:.2px}
+.top .logo{width:30px;height:30px;flex:none}
+.ib{border:0;background:rgba(255,255,255,.14);color:#fff;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;cursor:pointer}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px 20px}
+.find{width:100%;padding:12px 14px;border:1.5px solid var(--bd);border-radius:14px;background:var(--card);margin-bottom:12px}
+.sec{font-size:13px;font-weight:800;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin:18px 2px 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;box-shadow:var(--sh);margin-bottom:10px;overflow:hidden}
+.row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:14px;cursor:pointer;color:inherit;border-bottom:1px solid var(--bd)}
+.row:last-child{border-bottom:0}
+.row .tx{flex:1;min-width:0}
+.row .tt{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sn{display:block;color:var(--mu);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.row time,.row .rt{color:var(--mu);font-size:12.5px;flex:none}
+.av{width:46px;height:46px;border-radius:50%;flex:none;object-fit:cover;background:var(--chip);display:grid;place-items:center;color:var(--blue);font-weight:800;font-size:18px;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.note-b{padding:0 14px 14px;color:var(--mu);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pill{display:inline-block;background:var(--chip);color:var(--mu);font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;margin:0 6px 0 0}
+.pill.b{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--lnk)}
+.pill.r{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--ac)}
+.pill.g{background:color-mix(in srgb,#17a34a 16%,transparent);color:#17a34a}
+.empty{text-align:center;color:var(--mu);padding:34px 16px}
+.empty b{display:block;color:var(--tx);font-size:16px;margin-bottom:5px}
+.bignum{font-size:20px;font-weight:800}
+.prog{height:7px;border-radius:6px;background:var(--chip);overflow:hidden;margin-top:8px}
+.prog>i{display:block;height:100%;background:var(--blue)}
+.fab{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom,0));z-index:6;border:0;background:var(--blue);color:#fff;height:56px;padding:0 20px;border-radius:28px;font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 26px rgba(18,59,112,.4);cursor:pointer}
+.fab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom,0)}
+.nav button{flex:1;border:0;background:none;color:var(--mu);padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;cursor:pointer}
+.nav button.on{color:var(--blue)}
+@media(prefers-color-scheme:dark){.nav button.on{color:var(--lnk)}.prog>i,.fab,.top{background:var(--pr)}.av{color:var(--lnk)}}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ov{position:fixed;inset:0;background:rgba(10,18,30,.55);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:94vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0))}
+.sheet h2{font-size:18px;margin-bottom:4px}
+.sheet .sub{color:var(--mu);font-size:13.5px;display:block;margin-bottom:8px}
+label.fl{display:block;font-size:13px;color:var(--mu);font-weight:700;margin:12px 0 4px}
+.in{width:100%;padding:12px;border:1.5px solid var(--bd);border-radius:12px;background:var(--card)}
+textarea.in{min-height:120px;resize:vertical}
+.rowf{display:flex;gap:10px}.rowf>*{flex:1}
+.er{color:var(--ac);font-size:13.5px;min-height:18px;margin-top:8px}
+.bar{display:flex;gap:10px;margin-top:14px}
+.b{flex:1;border:0;border-radius:13px;padding:14px;font-weight:800;font-size:15px;cursor:pointer;background:var(--blue);color:#fff}
+.b.s{background:var(--chip);color:var(--tx)}
+.b.d{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--ac)}
+.photo{display:flex;align-items:center;gap:14px;margin-top:6px}
+.photo .pv{width:76px;height:76px;border-radius:50%;background:var(--chip);display:grid;place-items:center;overflow:hidden;color:var(--blue)}
+.photo .pv img{width:100%;height:100%;object-fit:cover}
+.photo .pv svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.7}
+.lnkbtn{background:none;border:1.5px solid var(--bd);border-radius:11px;padding:9px 12px;font-weight:700;cursor:pointer;color:var(--lnk)}
+.detail dt{color:var(--mu);font-size:13px;font-weight:700;margin-top:12px}
+.detail dd{margin:2px 0 0;font-size:15.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 0 10px}
+.hero .av{width:92px;height:92px;font-size:34px}
+.hero h2{margin-top:10px;font-size:20px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0));margin:auto;max-width:420px;background:#16202e;color:#fff;padding:12px 16px;border-radius:12px;font-weight:600;text-align:center;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+ <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="5" width="30" height="38" rx="4" fill="#fff"/><rect x="11" y="5" width="4" height="38" fill="#D71920"/><path d="M20 15h12M20 22h12M20 29h8" stroke="#123B70" stroke-width="2.4" stroke-linecap="round"/></svg>
+ <h1 id="ttl">Mac Daftari</h1>
+ <button class="ib" id="back" hidden aria-label="Rudi"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+ <button class="ib" id="menu" aria-label="Menyu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button>
+</header>
+<main id="view"></main>
+<button class="fab" id="fab" hidden></button>
+<nav class="nav" id="nav"></nav>
+<div id="modal"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="photoInput" accept="image/*" hidden>
+<input type="file" id="importInput" accept="application/json,.json" hidden>
+<script>
+{
+const $=s=>document.getElementById(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const MON=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ago','Sep','Okt','Nov','Des'];
+const MONF=['Januari','Februari','Machi','Aprili','Mei','Juni','Julai','Agosti','Septemba','Oktoba','Novemba','Desemba'];
+const AREAS=['Familia','Afya','Fedha','Kazi / Biashara','Elimu','Kiroho','Binafsi','Mengineyo'];
+const GEN=['Mwanaume','Mwanamke'];
+const RELS=['Mtoto','Mke','Mume','Mzazi','Ndugu','Rafiki','Mfanyakazi','Jirani','Mwingine'];
+
+/* ---------- Hifadhi ya ndani (IndexedDB) ---------- */
+let db,NOTES=[],PEOPLE=[],GOALS=[];
+const STORES=['notes','people','goals'];
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('macdaftari',1);
+ r.onupgradeneeded=e=>{const d=e.target.result;STORES.forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'})})};
+ r.onsuccess=e=>{db=e.target.result;res()};r.onerror=()=>rej(r.error)})}
+const ost=(s,m)=>db.transaction(s,m).objectStore(s);
+function allOf(s){return new Promise(res=>{const o=[];ost(s,'readonly').openCursor().onsuccess=e=>{const c=e.target.result;if(c){o.push(c.value);c.continue()}else res(o)}})}
+function putRec(s,v){return new Promise((res,rej)=>{const r=ost(s,'readwrite').put(v);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function delRec(s,id){return new Promise(res=>{ost(s,'readwrite').delete(id).onsuccess=()=>res()})}
+async function loadAll(){NOTES=await allOf('notes');PEOPLE=await allOf('people');GOALS=await allOf('goals')}
+
+/* ---------- Tarehe ---------- */
+const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const parseD=s=>{const[a,b,c]=String(s||'').split('-').map(Number);return(a&&b&&c)?new Date(a,b-1,c):null};
+const fmtD=s=>{const d=parseD(s);return d?d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear():''};
+const fmtDT=ms=>{const d=new Date(ms),t=new Date(),y=new Date(Date.now()-864e5);const s=d.toDateString();
+ const hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+ return (s==t.toDateString()?'Leo':s==y.toDateString()?'Jana':d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear())+' · '+hm};
+function ageOf(dob){const d=parseD(dob);if(!d)return null;const t=new Date();let a=t.getFullYear()-d.getFullYear();const m=t.getMonth()-d.getMonth();if(m<0||(m===0&&t.getDate()<d.getDate()))a--;return a}
+function nextBday(dob){const d=parseD(dob);if(!d)return null;const t=new Date();t.setHours(0,0,0,0);let n=new Date(t.getFullYear(),d.getMonth(),d.getDate());if(n<t)n=new Date(t.getFullYear()+1,d.getMonth(),d.getDate());const days=Math.round((n-t)/864e5);return{days,turning:n.getFullYear()-d.getFullYear(),date:n}}
+const bdayTxt=b=>b.days===0?'Leo! 🎉':b.days===1?'Kesho':'Baada ya siku '+b.days;
+
+/* ---------- Toast + modal ---------- */
+let tto;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tto);tto=setTimeout(()=>t.classList.remove('on'),2600)}
+function sheet(html){$('modal').innerHTML=`<div class="ov" id="ov"><div class="sheet">${html}</div></div>`;
+ $('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()})}
+function closeSheet(){$('modal').innerHTML=''}
+function confirmDel(msg,onYes){sheet(`<h2>Futa?</h2><span class="sub">${esc(msg)}</span><div class="bar"><button class="b s" onclick="DAF.close()">Ghairi</button><button class="b d" id="cfd">Futa</button></div>`);$('cfd').onclick=onYes}
+
+/* ---------- Picha ---------- */
+let photoCb=null;
+$('photoInput').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!photoCb)return;
+ try{photoCb(await resizePhoto(f))}catch{toast('Imeshindwa kusoma picha')}});
+function pickPhoto(cb){photoCb=cb;$('photoInput').click()}
+function resizePhoto(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const M=900;let w=img.width,h=img.height;if(w>h&&w>M){h=Math.round(h*M/w);w=M}else if(h>M){w=Math.round(w*M/h);h=M}
+ const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);res(c.toDataURL('image/jpeg',.82))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'?';
+const avatar=p=>p.photo?`<span class="av"><img src="${p.photo}" alt=""></span>`:`<span class="av">${esc(initials(p.name))}</span>`;
+
+/* ---------- Routing ---------- */
+let TAB='home';
+const TABS=[['home','Nyumbani','M3 10l9-7 9 7v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z'],
+ ['notes','Kumbukumbu','M6 3h9l4 4v14H6zM15 3v4h4'],
+ ['people','Watu','M16 19a4 4 0 0 0-8 0M12 11a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4M20 19a3 3 0 0 0-4-2.8M4 19a3 3 0 0 1 4-2.8'],
+ ['goals','Malengo','M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6M12 2v3M12 19v3M2 12h3M19 12h3']];
+function nav(){$('nav').innerHTML=TABS.map(([k,l,p])=>`<button class="${TAB==k?'on':''}" data-t="${k}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg>${l}</button>`).join('')}
+function go(tab){if(tab)TAB=tab;location.hash=TAB;render()}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h.startsWith('p-')||h.startsWith('n-')||h.startsWith('g-')){route(h);return}if(['home','notes','people','goals'].includes(h)&&h!==TAB){TAB=h}render()});
+
+function render(){const h=location.hash.slice(1);
+ if(h.startsWith('p-'))return personView(h.slice(2));
+ if(h.startsWith('n-'))return noteView(h.slice(2));
+ if(h.startsWith('g-'))return goalView(h.slice(2));
+ $('back').hidden=true;$('ttl').textContent='Mac Daftari';
+ nav();
+ if(TAB=='home')homeView();else if(TAB=='notes')notesView();else if(TAB=='people')peopleView();else goalsView();
+ setFab()}
+function route(h){render()}
+function setFab(){const f=$('fab');const map={notes:['Kumbukumbu','addNote'],people:['Mtu','addPerson'],goals:['Lengo','addGoal']};
+ if(TAB=='home'||!map[TAB]){f.hidden=true;return}
+ f.hidden=false;f.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'+map[TAB][0];
+ f.onclick=()=>DAF[map[TAB][1]]()}
+
+/* ---------- Nyumbani ---------- */
+function homeView(){const bdays=PEOPLE.filter(p=>p.dob).map(p=>({p,b:nextBday(p.dob)})).filter(x=>x.b&&x.b.days<=30).sort((a,b)=>a.b.days-b.b.days);
+ const act=GOALS.filter(g=>g.status!=='done').sort((a,b)=>(a.due||'~').localeCompare(b.due||'~')).slice(0,4);
+ const rec=[...NOTES].sort((a,b)=>b.up-a.up).slice(0,3);
+ let h='<div class="wrap">';
+ h+=`<div class="sec">Siku za kuzaliwa zinazokuja</div>`;
+ h+= bdays.length?('<div class="card">'+bdays.map(({p,b})=>`<button class="row" data-p="${p.id}">${avatar(p)}<span class="tx"><span class="tt">${esc(p.name)}</span><span class="sn">Anatimiza miaka ${b.turning}</span></span><span class="rt">${bdayTxt(b)}</span></button>`).join('')+'</div>')
+  :`<div class="card"><div class="empty" style="padding:22px">Hakuna siku ya kuzaliwa ndani ya siku 30.</div></div>`;
+ h+=`<div class="sec">Malengo yanayoendelea</div>`;
+ h+= act.length?('<div class="card">'+act.map(g=>goalRow(g)).join('')+'</div>')
+  :`<div class="card"><div class="empty" style="padding:22px">Hakuna lengo linaloendelea.</div></div>`;
+ h+=`<div class="sec">Kumbukumbu za karibuni</div>`;
+ h+= rec.length?('<div class="card">'+rec.map(n=>noteRow(n)).join('')+'</div>')
+  :`<div class="card"><div class="empty" style="padding:22px">Bado hujaandika kumbukumbu.</div></div>`;
+ h+='</div>';
+ $('view').innerHTML=h}
+
+/* ---------- Kumbukumbu ---------- */
+let qNote='';
+const noteRow=n=>`<button class="row" data-n="${n.id}">${n.pin?'<span class="av" style="background:none;color:var(--ac)">★</span>':''}<span class="tx"><span class="tt">${esc(n.title||'(Bila kichwa)')}</span><span class="sn">${esc((n.body||'').replace(/\n/g,' ').slice(0,70))||'—'}</span></span><time>${fmtDT(n.up).split(' · ')[0]}</time></button>`;
+function notesView(){const list=NOTES.filter(n=>!qNote||((n.title+' '+n.body+' '+(n.cat||'')).toLowerCase().includes(qNote.toLowerCase())))
+  .sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.up-a.up);
+ let h='<div class="wrap"><input class="find" id="q" placeholder="Tafuta kumbukumbu…" value="'+esc(qNote)+'">';
+ h+= list.length?('<div class="card">'+list.map(noteRow).join('')+'</div>')
+  :`<div class="empty"><b>${NOTES.length?'Hakuna kinacholingana':'Hakuna kumbukumbu bado'}</b>${NOTES.length?'Badilisha utafutaji.':'Bonyeza + kuandika kumbukumbu yako ya kwanza.'}</div>`;
+ h+='</div>';$('view').innerHTML=h;
+ $('q').oninput=e=>{qNote=e.target.value;notesView()}}
+function noteView(id){const n=NOTES.find(x=>x.id===id);if(!n){go('notes');return}
+ $('back').hidden=false;$('ttl').textContent='Kumbukumbu';$('fab').hidden=true;nav();
+ $('view').innerHTML=`<div class="wrap"><div class="card" style="padding:16px">
+  <h2 style="font-size:20px">${esc(n.title||'(Bila kichwa)')}</h2>
+  <div style="margin:8px 0 2px">${n.cat?`<span class="pill b">${esc(n.cat)}</span>`:''}${n.pin?'<span class="pill r">★ Muhimu</span>':''}</div>
+  <div class="sn" style="color:var(--mu);font-size:13px;margin-bottom:10px">Imehaririwa ${fmtDT(n.up)}</div>
+  <div style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px">${esc(n.body||'')||'<span style="color:var(--mu)">(Hakuna maandishi)</span>'}</div>
+  <div class="bar"><button class="b s" onclick="DAF.editNote('${n.id}')">Hariri</button><button class="b d" onclick="DAF.delNote('${n.id}')">Futa</button></div>
+  </div></div>`}
+function noteForm(n){const e=n||{};return sheet(`<h2>${n?'Hariri kumbukumbu':'Kumbukumbu mpya'}</h2>
+ <label class="fl">Kichwa</label><input class="in" id="f_t" value="${esc(e.title||'')}" placeholder="Mf. Manunuzi ya nyumbani">
+ <label class="fl">Aina / kundi (si lazima)</label><input class="in" id="f_c" value="${esc(e.cat||'')}" placeholder="Mf. Kazi, Fedha, Binafsi">
+ <label class="fl">Maandishi</label><textarea class="in" id="f_b" placeholder="Andika hapa…">${esc(e.body||'')}</textarea>
+ <label class="fl" style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="f_pin" ${e.pin?'checked':''}> Weka alama ya muhimu (★)</label>
+ <div class="er" id="er"></div>
+ <div class="bar"><button class="b s" onclick="DAF.close()">Ghairi</button><button class="b" id="sv">Hifadhi</button></div>`)
+ ,$('sv').onclick=async()=>{const title=$('f_t').value.trim(),body=$('f_b').value,cat=$('f_c').value.trim(),pin=$('f_pin').checked;
+  if(!title&&!body.trim()){$('er').textContent='Andika kichwa au maandishi.';return}
+  const now=Date.now();const rec=n?{...n,title,body,cat,pin,up:now}:{id:uid(),title,body,cat,pin,cr:now,up:now};
+  await putRec('notes',rec);await loadAll();closeSheet();toast('Imehifadhiwa');if(n)location.hash='n-'+rec.id,render();else go('notes')}}
+
+/* ---------- Watu ---------- */
+let qPer='';
+function peopleView(){const list=PEOPLE.filter(p=>!qPer||((p.name+' '+(p.rel||'')+' '+(p.phone||'')).toLowerCase().includes(qPer.toLowerCase())))
+  .map(p=>({p,b:p.dob?nextBday(p.dob):null})).sort((a,b)=>{if(a.b&&b.b)return a.b.days-b.b.days;if(a.b)return -1;if(b.b)return 1;return a.p.name.localeCompare(b.p.name)});
+ let h='<div class="wrap"><input class="find" id="q" placeholder="Tafuta mtu…" value="'+esc(qPer)+'">';
+ h+= list.length?('<div class="card">'+list.map(({p,b})=>{const a=p.dob?ageOf(p.dob):null;
+   return `<button class="row" data-p="${p.id}">${avatar(p)}<span class="tx"><span class="tt">${esc(p.name)}</span><span class="sn">${[p.rel,a!=null?'miaka '+a:''].filter(Boolean).map(esc).join(' · ')||'—'}</span></span>${b?`<span class="rt">${b.days===0?'🎉 Leo':'🎂 '+b.days+'d'}</span>`:''}</button>`}).join('')+'</div>')
+  :`<div class="empty"><b>${PEOPLE.length?'Hakuna kinacholingana':'Hakuna mtu bado'}</b>${PEOPLE.length?'Badilisha utafutaji.':'Bonyeza + kuongeza mtu wa kwanza.'}</div>`;
+ h+='</div>';$('view').innerHTML=h;$('q').oninput=e=>{qPer=e.target.value;peopleView()}}
+function personView(id){const p=PEOPLE.find(x=>x.id===id);if(!p){go('people');return}
+ $('back').hidden=false;$('ttl').textContent='Mtu';$('fab').hidden=true;nav();
+ const a=p.dob?ageOf(p.dob):null,b=p.dob?nextBday(p.dob):null;
+ const dl=(t,v)=>v?`<dt>${t}</dt><dd>${esc(v)}</dd>`:'';
+ $('view').innerHTML=`<div class="wrap"><div class="card" style="padding:18px">
+  <div class="hero">${avatar(p)}<h2>${esc(p.name)}</h2>${p.rel?`<div style="margin-top:6px"><span class="pill b">${esc(p.rel)}</span></div>`:''}</div>
+  ${b?`<div class="card" style="margin:6px 0 2px;box-shadow:none"><div class="row" style="border:0"><span class="av" style="background:color-mix(in srgb,var(--blue) 12%,transparent)">🎂</span><span class="tx"><span class="tt">${b.days===0?'Leo ni siku yake ya kuzaliwa! 🎉':'Atatimiza miaka '+b.turning}</span><span class="sn">${fmtD(p.dob)} · ${bdayTxt(b)}</span></span></div></div>`:''}
+  <dl class="detail">
+   ${dl('Jinsia',p.gender)}
+   ${p.dob?`<dt>Siku ya kuzaliwa</dt><dd>${fmtD(p.dob)}${a!=null?' · miaka '+a:''}</dd>`:''}
+   ${p.phone?`<dt>Simu</dt><dd><a href="tel:${esc(p.phone)}" style="color:var(--lnk)">${esc(p.phone)}</a></dd>`:''}
+   ${dl('Mahali',p.place)}
+   ${dl('Taarifa',p.notes)}
+  </dl>
+  <div class="bar"><button class="b s" onclick="DAF.editPerson('${p.id}')">Hariri</button><button class="b d" onclick="DAF.delPerson('${p.id}')">Futa</button></div>
+ </div></div>`}
+function personForm(p){const e=p||{};let photo=e.photo||'';
+ sheet(`<h2>${p?'Hariri mtu':'Mtu mpya'}</h2>
+  <div class="photo"><div class="pv" id="pv">${photo?`<img src="${photo}">`:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>'}</div>
+   <div><button class="lnkbtn" id="pick">${photo?'Badilisha picha':'Weka picha'}</button>${photo?'<button class="lnkbtn" id="rmph" style="margin-left:8px;color:var(--ac)">Ondoa</button>':''}</div></div>
+  <label class="fl">Jina</label><input class="in" id="f_n" value="${esc(e.name||'')}" placeholder="Jina kamili">
+  <div class="rowf"><div><label class="fl">Jinsia</label><select class="in" id="f_g"><option value="">—</option>${GEN.map(x=>`<option ${e.gender==x?'selected':''}>${x}</option>`).join('')}</select></div>
+   <div><label class="fl">Uhusiano</label><input class="in" id="f_r" list="rels" value="${esc(e.rel||'')}" placeholder="Mf. Mtoto"><datalist id="rels">${RELS.map(x=>`<option>${x}</option>`).join('')}</datalist></div></div>
+  <label class="fl">Siku ya kuzaliwa</label><input class="in" id="f_d" type="date" value="${esc(e.dob||'')}" max="${todayISO()}">
+  <label class="fl">Namba ya simu</label><input class="in" id="f_p" type="tel" value="${esc(e.phone||'')}" placeholder="07...">
+  <label class="fl">Mahali (si lazima)</label><input class="in" id="f_pl" value="${esc(e.place||'')}">
+  <label class="fl">Taarifa nyingine</label><textarea class="in" id="f_notes" style="min-height:80px" placeholder="Mf. shule, vyakula apendavyo, dawa…">${esc(e.notes||'')}</textarea>
+  <div class="er" id="er"></div>
+  <div class="bar"><button class="b s" onclick="DAF.close()">Ghairi</button><button class="b" id="sv">Hifadhi</button></div>`);
+ $('pick').onclick=()=>pickPhoto(d=>{photo=d;$('pv').innerHTML=`<img src="${photo}">`;if(!$('rmph'))$('pick').insertAdjacentHTML('afterend','<button class="lnkbtn" id="rmph" style="margin-left:8px;color:var(--ac)">Ondoa</button>'),bindRm();$('pick').textContent='Badilisha picha'});
+ function bindRm(){const r=$('rmph');if(r)r.onclick=()=>{photo='';$('pv').innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>';r.remove();$('pick').textContent='Weka picha'}}
+ bindRm();
+ $('sv').onclick=async()=>{const name=$('f_n').value.trim();if(!name){$('er').textContent='Weka jina.';return}
+  const rec={id:p?p.id:uid(),name,gender:$('f_g').value,rel:$('f_r').value.trim(),dob:$('f_d').value,phone:$('f_p').value.trim(),place:$('f_pl').value.trim(),notes:$('f_notes').value,photo,up:Date.now(),cr:p?p.cr:Date.now()};
+  await putRec('people',rec);await loadAll();closeSheet();toast('Imehifadhiwa');location.hash='p-'+rec.id;render()}}
+
+/* ---------- Malengo ---------- */
+const goalRow=g=>`<button class="row" data-g="${g.id}"><span class="av" style="background:color-mix(in srgb,var(--blue) 12%,transparent);font-size:20px">${g.status==='done'?'✓':'◎'}</span><span class="tx"><span class="tt">${esc(g.title)}</span><span class="sn">${[g.area,g.due?'Lengo: '+fmtD(g.due):''].filter(Boolean).map(esc).join(' · ')||'—'}</span><div class="prog"><i style="width:${g.status==='done'?100:(+g.prog||0)}%"></i></div></span></button>`;
+function goalsView(){const list=[...GOALS].sort((a,b)=>(a.status==='done'?1:0)-(b.status==='done'?1:0)||(a.due||'~').localeCompare(b.due||'~'));
+ let h='<div class="wrap">';
+ h+= list.length?('<div class="card">'+list.map(goalRow).join('')+'</div>')
+  :`<div class="empty"><b>Hakuna lengo bado</b>Bonyeza + kuweka lengo au mpango wako.</div>`;
+ h+='</div>';$('view').innerHTML=h}
+function goalView(id){const g=GOALS.find(x=>x.id===id);if(!g){go('goals');return}
+ $('back').hidden=false;$('ttl').textContent='Lengo';$('fab').hidden=true;nav();
+ const pct=g.status==='done'?100:(+g.prog||0);
+ $('view').innerHTML=`<div class="wrap"><div class="card" style="padding:18px">
+  <h2 style="font-size:20px">${esc(g.title)}</h2>
+  <div style="margin:8px 0">${g.area?`<span class="pill b">${esc(g.area)}</span>`:''}${g.status==='done'?'<span class="pill g">✓ Imekamilika</span>':'<span class="pill">Inaendelea</span>'}</div>
+  <div class="prog" style="height:10px"><i style="width:${pct}%"></i></div>
+  <div class="sn" style="color:var(--mu);font-size:13px;margin-top:6px">${pct}% · ${g.due?'Lengo: '+fmtD(g.due):'Hakuna tarehe ya lengo'}</div>
+  ${g.desc?`<dl class="detail"><dt>Maelezo</dt><dd>${esc(g.desc)}</dd></dl>`:''}
+  <div class="bar">${g.status==='done'?`<button class="b s" onclick="DAF.reopenGoal('${g.id}')">Fungua tena</button>`:`<button class="b" onclick="DAF.doneGoal('${g.id}')">Timiza ✓</button>`}<button class="b s" onclick="DAF.editGoal('${g.id}')">Hariri</button></div>
+  <div class="bar"><button class="b d" onclick="DAF.delGoal('${g.id}')">Futa lengo</button></div>
+ </div></div>`}
+function goalForm(g){const e=g||{};sheet(`<h2>${g?'Hariri lengo':'Lengo / mpango mpya'}</h2>
+  <label class="fl">Lengo / mpango</label><input class="in" id="f_t" value="${esc(e.title||'')}" placeholder="Mf. Kujenga nyumba">
+  <label class="fl">Eneo la maisha</label><select class="in" id="f_a"><option value="">—</option>${AREAS.map(x=>`<option ${e.area==x?'selected':''}>${x}</option>`).join('')}</select>
+  <label class="fl">Maelezo / mpango wa kufikia</label><textarea class="in" id="f_d" placeholder="Andika hatua au maelezo…">${esc(e.desc||'')}</textarea>
+  <label class="fl">Tarehe ya kufikia lengo (si lazima)</label><input class="in" id="f_due" type="date" value="${esc(e.due||'')}">
+  <label class="fl">Maendeleo: <b id="pl">${+e.prog||0}%</b></label><input id="f_pr" type="range" min="0" max="100" step="5" value="${+e.prog||0}" style="width:100%" oninput="document.getElementById('pl').textContent=this.value+'%'">
+  <div class="er" id="er"></div>
+  <div class="bar"><button class="b s" onclick="DAF.close()">Ghairi</button><button class="b" id="sv">Hifadhi</button></div>`);
+ $('sv').onclick=async()=>{const title=$('f_t').value.trim();if(!title){$('er').textContent='Weka lengo.';return}
+  const prog=+$('f_pr').value;const rec={id:g?g.id:uid(),title,area:$('f_a').value,desc:$('f_d').value,due:$('f_due').value,prog,status:g?g.status:'open',up:Date.now(),cr:g?g.cr:Date.now()};
+  if(prog>=100)rec.status='done';else if(rec.status==='done'&&prog<100)rec.status='open';
+  await putRec('goals',rec);await loadAll();closeSheet();toast('Imehifadhiwa');location.hash='g-'+rec.id;render()}}
+
+/* ---------- Backup / rejesha ---------- */
+function backup(){const data={app:'mac-daftari',v:1,at:new Date().toISOString(),notes:NOTES,people:PEOPLE,goals:GOALS};
+ const blob=new Blob([JSON.stringify(data)],{type:'application/json'});const u=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=u;a.download='mac-daftari-backup-'+todayISO()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);closeSheet();toast('Nakala imepakuliwa')}
+$('importInput').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const d=JSON.parse(await f.text());if(d.app!=='mac-daftari')throw 0;
+  confirmImport(d)}catch{toast('Faili si sahihi')}});
+function confirmImport(d){const nn=(d.notes||[]).length,np=(d.people||[]).length,ng=(d.goals||[]).length;
+ sheet(`<h2>Rejesha nakala</h2><span class="sub">Nakala ina kumbukumbu ${nn}, watu ${np}, malengo ${ng}.</span>
+  <p style="color:var(--mu);font-size:14px">Chagua jinsi ya kurejesha:</p>
+  <div class="bar" style="flex-direction:column;gap:8px">
+   <button class="b" id="mrg">Unganisha na zilizopo</button>
+   <button class="b d" id="rep">Futa zote kisha weka hizi</button>
+   <button class="b s" onclick="DAF.close()">Ghairi</button></div>`);
+ const run=async(replace)=>{if(replace)for(const s of STORES)await new Promise(r=>ost(s,'readwrite').clear().onsuccess=r);
+  for(const n of(d.notes||[]))await putRec('notes',n);for(const p of(d.people||[]))await putRec('people',p);for(const g of(d.goals||[]))await putRec('goals',g);
+  await loadAll();closeSheet();go('home');toast('Nakala imerejeshwa')};
+ $('mrg').onclick=()=>run(false);$('rep').onclick=()=>confirmDel('Hii itafuta taarifa zote za sasa kisha kuweka za nakala. Huwezi kutendua.',()=>run(true))}
+
+function menu(){sheet(`<h2>Mac Daftari</h2><span class="sub">Taarifa zako zote zimehifadhiwa kwenye simu hii pekee.</span>
+ <div class="bar" style="flex-direction:column;gap:8px;margin-top:6px">
+  <button class="b" onclick="DAF.backup()">⬇ Pakua nakala (backup)</button>
+  <button class="b s" onclick="document.getElementById('importInput').click()">⬆ Rejesha kutoka nakala</button>
+  <button class="b s" onclick="DAF.close()">Funga</button></div>
+ <p style="color:var(--mu);font-size:12.5px;margin-top:14px">Pakua nakala mara kwa mara. Ukifuta data ya kivinjari au app, taarifa zitapotea kama huna nakala.</p>`)}
+
+/* ---------- Matukio ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-t],[data-p],[data-n],[data-g]');if(!t)return;
+ if(t.dataset.t)go(t.dataset.t);
+ else if(t.dataset.p){location.hash='p-'+t.dataset.p;render()}
+ else if(t.dataset.n){location.hash='n-'+t.dataset.n;render()}
+ else if(t.dataset.g){location.hash='g-'+t.dataset.g;render()}});
+$('back').onclick=()=>{go(TAB)};
+$('menu').onclick=menu;
+
+/* ---------- API ya vitufe ---------- */
+window.DAF={close:closeSheet,backup,
+ addNote:()=>noteForm(),editNote:id=>{closeSheet();noteForm(NOTES.find(x=>x.id===id))},delNote:id=>confirmDel('Kumbukumbu hii itafutwa.',async()=>{await delRec('notes',id);await loadAll();closeSheet();go('notes')}),
+ addPerson:()=>personForm(),editPerson:id=>{closeSheet();personForm(PEOPLE.find(x=>x.id===id))},delPerson:id=>confirmDel('Taarifa za mtu huyu zitafutwa.',async()=>{await delRec('people',id);await loadAll();closeSheet();go('people')}),
+ addGoal:()=>goalForm(),editGoal:id=>{closeSheet();goalForm(GOALS.find(x=>x.id===id))},delGoal:id=>confirmDel('Lengo hili litafutwa.',async()=>{await delRec('goals',id);await loadAll();closeSheet();go('goals')}),
+ doneGoal:async id=>{const g=GOALS.find(x=>x.id===id);g.status='done';g.prog=100;g.up=Date.now();await putRec('goals',g);await loadAll();render();toast('Hongera! Lengo limetimia 🎉')},
+ reopenGoal:async id=>{const g=GOALS.find(x=>x.id===id);g.status='open';if(g.prog>=100)g.prog=90;g.up=Date.now();await putRec('goals',g);await loadAll();render()}};
+
+/* ---------- Anza ---------- */
+(async()=>{try{await openDB();await loadAll()}catch(e){}
+ const h=location.hash.slice(1);if(['notes','people','goals'].includes(h))TAB=h;
+ render();
+ if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+}
+</script>
+</body>
+</html>
