@@ -85,6 +85,22 @@ textarea.in{min-height:120px;resize:vertical}
 .gstep input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:1px}
 .gstep .gt{flex:1}.gstep .gp{color:var(--lnk);font-weight:700;font-size:13px;white-space:nowrap}
 .gstep.on .gt{text-decoration:line-through;color:var(--mu)}
+.edu-item{border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:8px}
+.edu-hd{display:flex;gap:8px;align-items:center}
+.edu-hd .lvl{font-weight:700}
+.edu-rm,.job-rm{border:0;background:none;color:var(--ac);font-size:22px;line-height:1;padding:2px 6px;cursor:pointer}
+.certs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.cert{position:relative;display:inline-block}
+.cert img,.certthumb{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--bd);background:var(--chip);cursor:pointer;display:block}
+.cert-rm{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:13px;line-height:1;cursor:pointer}
+.cert-add{border:1px dashed var(--bd);background:none;color:var(--lnk);border-radius:8px;padding:9px 11px;font-weight:700;cursor:pointer;font-size:13px}
+.job{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.job .in{flex:1;margin:0}
+.jcur{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mu);white-space:nowrap}
+.jcur input{width:20px;height:20px}
+.imgov{position:fixed;inset:0;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.imgov img{max-width:100%;max-height:100%;border-radius:8px}
+.imgov .imgx{position:fixed;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:20px;cursor:pointer}
 .detail dt{color:var(--mu);font-size:13px;font-weight:700;margin-top:12px}
 .detail dd{margin:2px 0 0;font-size:15.5px;white-space:pre-wrap;overflow-wrap:anywhere}
 .hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 0 10px}
@@ -108,6 +124,7 @@ textarea.in{min-height:120px;resize:vertical}
 <div id="modal"></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="photoInput" accept="image/*" hidden>
+<input type="file" id="certInput" accept="image/*" multiple hidden>
 <input type="file" id="importInput" accept="application/json,.json" hidden>
 <script>
 {
@@ -156,6 +173,13 @@ $('photoInput').addEventListener('change',async e=>{const f=e.target.files[0];e.
 function pickPhoto(cb){photoCb=cb;$('photoInput').click()}
 function resizePhoto(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const M=900;let w=img.width,h=img.height;if(w>h&&w>M){h=Math.round(h*M/w);w=M}else if(h>M){w=Math.round(w*M/h);h=M}
  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);res(c.toDataURL('image/jpeg',.82))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+/* Vyeti vya elimu: picha kadhaa kwa wakati mmoja */
+let certCb=null;
+$('certInput').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!certCb||!fs.length)return;const out=[];for(const f of fs){try{out.push(await resizeCert(f))}catch{}}certCb(out)});
+function pickCerts(cb){certCb=cb;$('certInput').click()}
+function resizeCert(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const M=1400;let w=img.width,h=img.height;if(w>h&&w>M){h=Math.round(h*M/w);w=M}else if(h>M){w=Math.round(w*M/h);h=M}
+ const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);res(c.toDataURL('image/jpeg',.72))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+function imgView(src){if(!src)return;const d=document.createElement('div');d.className='imgov';d.innerHTML=`<img src="${src}" alt=""><button class="imgx" aria-label="Funga">✕</button>`;d.onclick=()=>d.remove();document.body.appendChild(d)}
 const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'?';
 const avatar=p=>p.photo?`<span class="av"><img src="${p.photo}" alt=""></span>`:`<span class="av">${esc(initials(p.name))}</span>`;
 
@@ -240,14 +264,25 @@ function peopleView(){const list=PEOPLE.filter(p=>!qPer||((p.name+' '+(p.rel||''
    return `<button class="row" data-p="${p.id}">${avatar(p)}<span class="tx"><span class="tt">${esc(p.name)}</span><span class="sn">${[p.rel,a!=null?'miaka '+a:''].filter(Boolean).map(esc).join(' · ')||'—'}</span></span>${b?`<span class="rt">${b.days===0?'🎉 Leo':'🎂 '+b.days+'d'}</span>`:''}</button>`}).join('')+'</div>')
   :`<div class="empty"><b>${PEOPLE.length?'Hakuna kinacholingana':'Hakuna mtu bado'}</b>${PEOPLE.length?'Badilisha utafutaji.':'Bonyeza + kuongeza mtu wa kwanza.'}</div>`;
  h+='</div>';$('view').innerHTML=h;$('q').oninput=e=>{qPer=e.target.value;peopleView()}}
+function eduEntries(edu){
+ if(edu&&Array.isArray(edu.entries))return edu.entries.map(x=>({level:x.level||'',name:x.name||'',result:x.result||'',certs:(x.certs||[]).slice()}));
+ const out=[],lvl=(label,v)=>{if(v==null)return;if(typeof v==='string'){if(v.trim())out.push({level:label,name:v,result:'',certs:[]})}else out.push({level:label,name:v.name||'',result:v.result||'',certs:(v.certs||[]).slice()})};
+ if(edu){lvl('Awali',edu.awali);lvl('Msingi',edu.msingi);lvl('Sekondari',edu.sekondari);(edu.vyuo||[]).forEach(v=>lvl('Chuo',v))}
+ return out}
 function personView(id){const p=PEOPLE.find(x=>x.id===id);if(!p){go('people');return}
  $('back').hidden=false;$('ttl').textContent='Mtu';$('fab').hidden=true;nav();
  const a=p.dob?ageOf(p.dob):null,b=p.dob?nextBday(p.dob):null;
  const dl=(t,v)=>v?`<dt>${t}</dt><dd>${esc(v)}</dd>`:'';
- const edu=p.edu||{},eduRows=[['Shule ya awali',edu.awali],['Shule ya msingi',edu.msingi],['Shule ya sekondari',edu.sekondari]].filter(x=>x[1]);
- (edu.vyuo||[]).forEach((v,i)=>eduRows.push([edu.vyuo.length>1?'Chuo '+(i+1):'Chuo',v]));
- if(edu.masomo)eduRows.push(['Taarifa za masomo',edu.masomo]);
- const eduHtml=eduRows.length?`<div class="fsec">Elimu</div>`+eduRows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join(''):'';
+ const ents=eduEntries(p.edu).filter(en=>en.name||en.result||(en.certs&&en.certs.length));
+ const masomo=(p.edu&&p.edu.masomo)||'';
+ const eduHtml=(ents.length||masomo)?`<div class="fsec">Elimu</div>`+ents.map((en,i)=>`<div style="margin-top:12px">
+   <div style="font-weight:700;color:var(--lnk)">${esc(en.level||'Elimu')}</div>
+   ${en.name?`<div style="margin-top:2px">${esc(en.name)}</div>`:''}
+   ${en.result?`<div class="sn" style="color:var(--mu);font-size:13.5px;margin-top:2px">Ufaulu: ${esc(en.result)}</div>`:''}
+   ${en.certs&&en.certs.length?`<div class="certs">${en.certs.map((c,ci)=>`<img class="certthumb" src="${c}" alt="Cheti" onclick="DAF.viewCert('${p.id}',${i},${ci})">`).join('')}</div>`:''}
+  </div>`).join('')+(masomo?`<div style="margin-top:12px"><div style="font-weight:700;color:var(--lnk)">Taarifa za masomo</div><div style="white-space:pre-wrap;margin-top:2px">${esc(masomo)}</div></div>`:''):'';
+ const jobs=(p.jobs||[]).filter(j=>j.title);
+ const jobsHtml=jobs.length?`<div class="fsec">Kazi / Ajira</div>`+jobs.map(j=>`<div style="padding:9px 0;border-bottom:1px solid var(--bd);display:flex;gap:8px;align-items:center"><span style="flex:1">${esc(j.title)}</span>${j.current?'<span class="pill g">Ya sasa</span>':''}</div>`).join(''):'';
  $('view').innerHTML=`<div class="wrap"><div class="card" style="padding:18px">
   <div class="hero">${avatar(p)}<h2>${esc(p.name)}</h2>${p.rel?`<div style="margin-top:6px"><span class="pill b">${esc(p.rel)}</span></div>`:''}</div>
   ${b?`<div class="card" style="margin:6px 0 2px;box-shadow:none"><div class="row" style="border:0"><span class="av" style="background:color-mix(in srgb,var(--blue) 12%,transparent)">🎂</span><span class="tx"><span class="tt">${b.days===0?'Leo ni siku yake ya kuzaliwa! 🎉':'Atatimiza miaka '+b.turning}</span><span class="sn">${fmtD(p.dob)} · ${bdayTxt(b)}</span></span></div></div>`:''}
@@ -256,13 +291,26 @@ function personView(id){const p=PEOPLE.find(x=>x.id===id);if(!p){go('people');re
    ${p.dob?`<dt>Siku ya kuzaliwa</dt><dd>${fmtD(p.dob)}${a!=null?' · miaka '+a:''}</dd>`:''}
    ${p.phone?`<dt>Simu</dt><dd><a href="tel:${esc(p.phone)}" style="color:var(--lnk)">${esc(p.phone)}</a></dd>`:''}
    ${dl('Mahali',p.place)}
-   ${eduHtml}
-   ${dl('Taarifa',p.notes)}
   </dl>
-  <div class="bar"><button class="b s" onclick="DAF.editPerson('${p.id}')">Hariri</button><button class="b d" onclick="DAF.delPerson('${p.id}')">Futa</button></div>
+  ${eduHtml}
+  ${jobsHtml}
+  ${p.notes?`<div class="fsec">Taarifa nyingine</div><div style="white-space:pre-wrap;margin-top:2px">${esc(p.notes)}</div>`:''}
+  <div class="bar" style="margin-top:16px"><button class="b s" onclick="DAF.editPerson('${p.id}')">Hariri</button><button class="b d" onclick="DAF.delPerson('${p.id}')">Futa</button></div>
  </div></div>`}
-function personForm(p){const e=p||{},edu=e.edu||{};let photo=e.photo||'';
- const vyuo0=(edu.vyuo&&edu.vyuo.length?edu.vyuo:['','']);
+let FEDU=[],FJOBS=[];
+function eduSync(){const box=$('eduBox');if(!box)return;box.querySelectorAll('[data-i][data-f]').forEach(el=>{FEDU[+el.dataset.i][el.dataset.f]=el.value})}
+function eduRender(){const box=$('eduBox');if(!box)return;box.innerHTML=FEDU.map((en,i)=>`<div class="edu-item">
+  <div class="edu-hd"><input class="in lvl" data-i="${i}" data-f="level" value="${esc(en.level||'')}" placeholder="Ngazi (mf. Msingi)"><button type="button" class="edu-rm" data-i="${i}" aria-label="Ondoa">×</button></div>
+  <input class="in" data-i="${i}" data-f="name" value="${esc(en.name||'')}" placeholder="Jina la shule / chuo" style="margin-top:6px">
+  <input class="in" data-i="${i}" data-f="result" value="${esc(en.result||'')}" placeholder="Ufaulu (mf. Daraja la kwanza, GPA)" style="margin-top:6px">
+  <div class="certs">${(en.certs||[]).map((c,ci)=>`<span class="cert"><img src="${c}" data-view="${i}:${ci}" alt="Cheti"><button type="button" class="cert-rm" data-i="${i}" data-ci="${ci}">×</button></span>`).join('')}<button type="button" class="cert-add" data-i="${i}">+ Cheti</button></div>
+ </div>`).join('')}
+function jobSync(){const box=$('jobBox');if(!box)return;box.querySelectorAll('[data-ji][data-jf]').forEach(el=>{FJOBS[+el.dataset.ji][el.dataset.jf]=el.type==='checkbox'?el.checked:el.value})}
+function jobRender(){const box=$('jobBox');if(!box)return;box.innerHTML=FJOBS.map((j,i)=>`<div class="job"><input class="in" data-ji="${i}" data-jf="title" value="${esc(j.title||'')}" placeholder="Kazi / ajira (mf. Mwalimu - Shule X)"><label class="jcur"><input type="checkbox" data-ji="${i}" data-jf="current" ${j.current?'checked':''}> Ya sasa</label><button type="button" class="job-rm" data-ji="${i}" aria-label="Ondoa">×</button></div>`).join('')}
+function personForm(p){const e=p||{};let photo=e.photo||'';
+ FEDU=eduEntries(e.edu);if(!FEDU.length)FEDU=['Awali','Msingi','Sekondari','Chuo'].map(l=>({level:l,name:'',result:'',certs:[]}));
+ FJOBS=(e.jobs&&e.jobs.length)?e.jobs.map(j=>({title:j.title||'',current:!!j.current})):[{title:'',current:false}];
+ const masomo=(e.edu&&e.edu.masomo)||'';
  sheet(`<h2>${p?'Hariri mtu':'Mtu mpya'}</h2>
   <div class="photo"><div class="pv" id="pv">${photo?`<img src="${photo}">`:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>'}</div>
    <div><button class="lnkbtn" id="pick">${photo?'Badilisha picha':'Weka picha'}</button>${photo?'<button class="lnkbtn" id="rmph" style="margin-left:8px;color:var(--ac)">Ondoa</button>':''}</div></div>
@@ -273,27 +321,36 @@ function personForm(p){const e=p||{},edu=e.edu||{};let photo=e.photo||'';
   <label class="fl">Namba ya simu</label><input class="in" id="f_p" type="tel" value="${esc(e.phone||'')}" placeholder="07...">
   <label class="fl">Mahali (si lazima)</label><input class="in" id="f_pl" value="${esc(e.place||'')}">
   <div class="fsec">Elimu</div>
-  <label class="fl">Shule ya awali</label><input class="in" id="e_awali" value="${esc(edu.awali||'')}" placeholder="Jina la shule">
-  <label class="fl">Shule ya msingi</label><input class="in" id="e_msingi" value="${esc(edu.msingi||'')}" placeholder="Jina la shule">
-  <label class="fl">Shule ya sekondari (upili)</label><input class="in" id="e_sek" value="${esc(edu.sekondari||'')}" placeholder="Jina la shule">
-  <label class="fl">Vyuo / masomo ya juu</label>
-  <div id="e_vyuo">${vyuo0.map(v=>`<div class="chuo"><input class="in" data-chuo value="${esc(v)}" placeholder="Jina la chuo"><button type="button" class="rmchuo" aria-label="Ondoa">×</button></div>`).join('')}</div>
-  <button class="lnkbtn" type="button" id="e_add" style="margin-top:2px">+ Ongeza chuo</button>
-  <label class="fl">Taarifa zingine za masomo</label><textarea class="in" id="e_masomo" style="min-height:70px" placeholder="Mf. kozi, mwaka wa kuhitimu, ufaulu, cheti…">${esc(edu.masomo||'')}</textarea>
+  <div class="sub" style="margin:0 0 8px">Kila ngazi ina jina la shule, ufaulu, na vyeti (unaweza kuweka zaidi ya kimoja).</div>
+  <div id="eduBox"></div>
+  <button class="lnkbtn" type="button" id="edu_add" style="margin-top:2px">+ Ongeza ngazi ya elimu</button>
+  <label class="fl">Taarifa zingine za masomo</label><textarea class="in" id="e_masomo" style="min-height:64px" placeholder="Mf. kozi, mwaka wa kuhitimu, mengineyo…">${esc(masomo)}</textarea>
+  <div class="fsec">Kazi / Ajira</div>
+  <div class="sub" style="margin:0 0 8px">Weka kazi anayofanya. Akibadilisha kazi, ongeza kazi mpya na uweke ✓ "Ya sasa".</div>
+  <div id="jobBox"></div>
+  <button class="lnkbtn" type="button" id="job_add" style="margin-top:2px">+ Ongeza kazi</button>
   <label class="fl">Taarifa nyingine</label><textarea class="in" id="f_notes" style="min-height:80px" placeholder="Mf. vyakula apendavyo, dawa, mengineyo…">${esc(e.notes||'')}</textarea>
   <div class="er" id="er"></div>
   <div class="bar"><button class="b s" onclick="DAF.close()">Ghairi</button><button class="b" id="sv">Hifadhi</button></div>`);
  $('pick').onclick=()=>pickPhoto(d=>{photo=d;$('pv').innerHTML=`<img src="${photo}">`;if(!$('rmph'))$('pick').insertAdjacentHTML('afterend','<button class="lnkbtn" id="rmph" style="margin-left:8px;color:var(--ac)">Ondoa</button>'),bindRm();$('pick').textContent='Badilisha picha'});
  function bindRm(){const r=$('rmph');if(r)r.onclick=()=>{photo='';$('pv').innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>';r.remove();$('pick').textContent='Weka picha'}}
  bindRm();
- function addChuo(v){const d=document.createElement('div');d.className='chuo';d.innerHTML=`<input class="in" data-chuo value="${esc(v||'')}" placeholder="Jina la chuo"><button type="button" class="rmchuo" aria-label="Ondoa">×</button>`;$('e_vyuo').appendChild(d)}
- $('e_add').onclick=()=>addChuo('');
- $('e_vyuo').addEventListener('click',ev=>{if(!ev.target.classList.contains('rmchuo'))return;const rows=$('e_vyuo').querySelectorAll('.chuo');if(rows.length>1)ev.target.closest('.chuo').remove();else ev.target.previousElementSibling.value=''});
+ eduRender();jobRender();
+ $('edu_add').onclick=()=>{eduSync();FEDU.push({level:'',name:'',result:'',certs:[]});eduRender()};
+ $('eduBox').addEventListener('click',ev=>{const t=ev.target;
+  if(t.classList.contains('edu-rm')){eduSync();FEDU.splice(+t.dataset.i,1);if(!FEDU.length)FEDU=[{level:'',name:'',result:'',certs:[]}];eduRender()}
+  else if(t.classList.contains('cert-add')){eduSync();const i=+t.dataset.i;pickCerts(arr=>{FEDU[i].certs=(FEDU[i].certs||[]).concat(arr);eduRender()})}
+  else if(t.classList.contains('cert-rm')){eduSync();FEDU[+t.dataset.i].certs.splice(+t.dataset.ci,1);eduRender()}
+  else if(t.dataset.view){const[i,ci]=t.dataset.view.split(':').map(Number);imgView(FEDU[i].certs[ci])}});
+ $('job_add').onclick=()=>{jobSync();FJOBS.push({title:'',current:false});jobRender()};
+ $('jobBox').addEventListener('click',ev=>{if(ev.target.classList.contains('job-rm')){jobSync();FJOBS.splice(+ev.target.dataset.ji,1);if(!FJOBS.length)FJOBS=[{title:'',current:false}];jobRender()}});
  $('sv').onclick=async()=>{const name=$('f_n').value.trim();if(!name){$('er').textContent='Weka jina.';return}
-  const vyuo=[...$('e_vyuo').querySelectorAll('[data-chuo]')].map(x=>x.value.trim()).filter(Boolean);
-  const edv={awali:$('e_awali').value.trim(),msingi:$('e_msingi').value.trim(),sekondari:$('e_sek').value.trim(),vyuo,masomo:$('e_masomo').value.trim()};
-  const hasEdu=edv.awali||edv.msingi||edv.sekondari||vyuo.length||edv.masomo;
-  const rec={id:p?p.id:uid(),name,gender:$('f_g').value,rel:$('f_r').value.trim(),dob:$('f_d').value,phone:$('f_p').value.trim(),place:$('f_pl').value.trim(),...(hasEdu?{edu:edv}:{}),notes:$('f_notes').value,photo,up:Date.now(),cr:p?p.cr:Date.now()};
+  eduSync();jobSync();
+  const entries=FEDU.map(en=>({level:(en.level||'').trim(),name:(en.name||'').trim(),result:(en.result||'').trim(),certs:en.certs||[]})).filter(en=>en.name||en.result||en.certs.length);
+  const mas=$('e_masomo').value.trim();
+  const edu=(entries.length||mas)?{entries,masomo:mas}:null;
+  const jobs=FJOBS.map(j=>({title:(j.title||'').trim(),current:!!j.current})).filter(j=>j.title);
+  const rec={id:p?p.id:uid(),name,gender:$('f_g').value,rel:$('f_r').value.trim(),dob:$('f_d').value,phone:$('f_p').value.trim(),place:$('f_pl').value.trim(),...(edu?{edu}:{}),...(jobs.length?{jobs}:{}),notes:$('f_notes').value,photo,up:Date.now(),cr:p?p.cr:Date.now()};
   await putRec('people',rec);await loadAll();closeSheet();toast('Imehifadhiwa');location.hash='p-'+rec.id;render()}}
 
 /* ---------- Malengo ---------- */
@@ -386,6 +443,7 @@ $('menu').onclick=menu;
 
 /* ---------- API ya vitufe ---------- */
 window.DAF={close:closeSheet,backup,
+ viewCert:(pid,i,ci)=>{const p=PEOPLE.find(x=>x.id===pid);if(!p)return;const en=eduEntries(p.edu)[i];if(en&&en.certs&&en.certs[ci])imgView(en.certs[ci])},
  addNote:()=>noteForm(),editNote:id=>{closeSheet();noteForm(NOTES.find(x=>x.id===id))},delNote:id=>confirmDel('Kumbukumbu hii itafutwa.',async()=>{await delRec('notes',id);await loadAll();closeSheet();go('notes')}),
  addPerson:()=>personForm(),editPerson:id=>{closeSheet();personForm(PEOPLE.find(x=>x.id===id))},delPerson:id=>confirmDel('Taarifa za mtu huyu zitafutwa.',async()=>{await delRec('people',id);await loadAll();closeSheet();go('people')}),
  addGoal:()=>goalForm(),editGoal:id=>{closeSheet();goalForm(GOALS.find(x=>x.id===id))},delGoal:id=>confirmDel('Lengo hili litafutwa.',async()=>{await delRec('goals',id);await loadAll();closeSheet();go('goals')}),
