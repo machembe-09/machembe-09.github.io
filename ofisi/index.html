@@ -81,7 +81,9 @@ async function pull(){if(busy||!SS)return;busy=true;try{
   const last=L.reduce((m,x)=>x.created_at>m?x.created_at:m,'');
   const a=await api('/rest/v1/office_log?select=*&order=created_at.asc&limit=1000'+(last?'&created_at=gt.'+encodeURIComponent(last):'&created_at=gt.'+encodeURIComponent(new Date(Date.now()-30*864e5).toISOString())));
   DEV=await api('/rest/v1/office_device?select=*&order=seen.desc');jset('ofisi.dev',DEV);
-  let nr=[];try{const lr=REC.reduce((m,x)=>x.created_at>m?x.created_at:m,'');nr=await api('/rest/v1/office_rec?select=*&order=created_at.asc&limit=1000'+(lr?'&created_at=gt.'+encodeURIComponent(lr):''));if(nr.length){const m=new Map(REC.map(x=>[x.id,x]));for(const x of nr)m.set(x.id,x);REC=[...m.values()].sort((x,y)=>x.at<y.at?1:-1).slice(0,3000);jset('ofisi.rec',REC)}}catch{}
+  let nr=[];try{const lr=REC.reduce((m,x)=>x.created_at>m?x.created_at:m,'');nr=await api('/rest/v1/office_rec?select=*&order=created_at.asc&limit=1000'+(lr?'&created_at=gt.'+encodeURIComponent(lr):''));if(nr.length){const m=new Map(REC.map(x=>[x.id,x]));for(const x of nr)m.set(x.id,x);REC=[...m.values()].sort((x,y)=>x.at<y.at?1:-1).slice(0,3000);jset('ofisi.rec',REC)}
+   /* Za zamani zikifutwa seva (nafasi ilijaa), ziondoe hapa pia */
+   if(REC.length){const o=await api('/rest/v1/office_rec?select=at&order=at.asc&limit=1'),n0=REC.length;REC=o.length?REC.filter(x=>x.at>=o[0].at):[];if(REC.length!=n0){jset('ofisi.rec',REC);nr=[1]}}}catch{}
   if(a.length)merge(a);devBar();if(a.length||nr.length||!drawn)render(true)}
  catch(e){if(e.status==403||e.status==404)stop('Mfumo wa Mac Ofisi bado haujawekwa kwenye seva.');else devBar(true)}finally{busy=false}}
 async function older(){const o=L.at(-1);if(!o)return;try{const a=await api('/rest/v1/office_log?select=*&order=at.desc&limit=300&at=lt.'+encodeURIComponent(o.at));if(!a.length){full=true;toast('Hakuna za zamani zaidi')}merge(a);render(true)}catch(e){toast(e.msg)}}
@@ -105,7 +107,7 @@ function list(){if(flt=='rec')return recList();const a=L.filter(x=>pick(x)&&hit(
  let h='',dl='';for(const x of a.slice(0,400)){const d=new Date(x.at),k=day(d);if(k!=dl){h+=`<div class="day">${k}</div>`;dl=k}
   h+=`<button class="it" data-n="${esc(x.num)}">${icon(x)}<span class="tx"><b class="${x.kind=='call'&&/missed|rejected/.test(x.dir)?'miss':''}">${esc(who(x))}</b><span class="sn">${recOf(x)?'🎙 ':''}${esc(what(x))}</span></span><time>${hm(d)}</time></button>`}
  return h+(full?'':'<button class="more" data-a="older">Pakia za zamani zaidi</button>')}
-function recList(){const a=REC.filter(r=>!q||(rname(r)+' '+r.name).toLowerCase().includes(q.toLowerCase()));if(!a.length)return`<div class="empty"><b>Bado hakuna rekodi</b>Washa "Rekodi simu zote kiotomatiki" kwenye Mac-Call ya simu ya ofisi (Mipangilio → Rekodi za simu). Rekodi mpya zitaonekana hapa.</div>`;
+function recList(){const a=REC.filter(r=>!q||(rname(r)+' '+r.name).toLowerCase().includes(q.toLowerCase()));if(!a.length)return`<div class="empty"><b>Bado hakuna rekodi</b>Washa "Rekodi simu zote kiotomatiki" kwenye Mac-Call ya simu ya ofisi (Mipangilio → Rekodi za simu). Rekodi mpya zitaonekana hapa. Nafasi ya seva ikijaa, za zamani zaidi zinafutwa zenyewe.</div>`;
  let h='',dl='';for(const r of a.slice(0,400)){const d=new Date(r.at),k=day(d);if(k!=dl){h+=`<div class="day">${k}</div>`;dl=k}
   h+=`<button class="it" data-r="${esc(r.id)}"><span class="av in">${MIC}</span><span class="tx"><b>${esc(rname(r))}</b><span class="sn">Rekodi ya simu · ${dur(r.dur||0)}</span></span><time>${hm(d)}</time></button>`}return h}
 function home(){return`<div class="wrap"><div class="tools"><input class="find" id="q" placeholder="Tafuta jina, namba au ujumbe" aria-label="Tafuta" value="${esc(q)}"><div class="chips">${[['all','Zote'],['sms','SMS'],['call','Simu'],['miss','Zilizokosekana'],['rec','Rekodi']].map(([k,t])=>`<button data-f="${k}" class="${flt==k?'on':''}">${t}</button>`).join('')}</div></div><div id="list">${list()}</div></div>`}
@@ -143,7 +145,7 @@ async function push(){try{if(!('serviceWorker'in navigator)||!('PushManager'in w
 
 /* ---------- Kusikiliza rekodi ---------- */
 async function play(id){const r=REC.find(x=>x.id==id);if(!r)return;const p=$('#player');p.hidden=false;p.querySelector('b').textContent=rname(r)+' · '+day(new Date(r.at))+' '+hm(new Date(r.at));const au=p.querySelector('audio');au.removeAttribute('src');
- try{const j=await api('/storage/v1/object/sign/office-rec/'+r.path.split('/').map(encodeURIComponent).join('/'),{m:'POST',b:{expiresIn:3600}});au.src=SB+'/storage/v1'+(j.signedURL||j.signedUrl);au.play().catch(()=>{})}catch(e){toast('Rekodi haikufunguka: '+(e.msg||''))}}
+ try{const j=await api('/storage/v1/object/sign/office-rec/'+r.path.split('/').map(encodeURIComponent).join('/'),{m:'POST',b:{expiresIn:3600}});au.src=SB+'/storage/v1'+(j.signedURL||j.signedUrl);au.play().catch(()=>{})}catch(e){if(e.status==400||e.status==404){REC=REC.filter(x=>x.id!=id);jset('ofisi.rec',REC);p.hidden=true;render(true);toast('Rekodi hii ilifutwa kwa sababu nafasi ya seva ilijaa')}else toast('Rekodi haikufunguka: '+(e.msg||''))}}
 
 /* ---------- Matukio ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
