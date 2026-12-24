@@ -513,8 +513,17 @@ function render(soft){if(!ready)return;if(locked)return lockScreen();cache.clear
  if(soft&&key==last){if(p=='kikokotoo'||p=='watumishi')return;if(v.contains(act)&&/INPUT|SELECT/.test(act.tagName)){if($('#list')&&V[p+'_'])$('#list').innerHTML=V[p+'_']();return}}
  if(p=='kikokotoo'&&K.rate==='')Object.assign(K,{rate:cfg().rate,unit:cfg().unit,method:cfg().method});
  v.innerHTML=V[p](id);if(p=='kikokotoo')calcUp();if(p=='watumishi')people();if(p=='matukio')auditView();if(key!=last)scrollTo(0,0);last=key}
-addEventListener('hashchange',()=>{if(dlg.open)dlg.close();render()});
-$('#back').onclick=()=>{const[p,id]=route();if(p=='mkopo'&&L_(id)&&history.length>1)history.back();else go(UP[p])};
+let inAppBack=false,navMax=0;
+try{history.replaceState({s:0},'')}catch(_){}
+addEventListener('hashchange',()=>{if(dlg.open)dlg.close();
+ const st=history.state;
+ if(st&&typeof st.s=='number'&&st.s<navMax){ // tulirudi nyuma (batani ya back ya simu)
+  navMax=st.s;const back=inAppBack;inAppBack=false;
+  if(!back&&(route()[0]||'nyumbani')!='nyumbani'){history.replaceState({s:navMax},'','#nyumbani');render();return}
+  render();return}
+ if(!st||typeof st.s!='number'){navMax++;try{history.replaceState({s:navMax},'')}catch(_){}}
+ inAppBack=false;render()});
+$('#back').onclick=()=>{const[p,id]=route();if(p=='mkopo'&&L_(id)&&history.length>1){inAppBack=true;history.back()}else go(UP[p])};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ready)A[b.dataset.a]?.(b.dataset,b)});
 $('#sy').onclick=()=>{toast('Inasawazisha…');sync()};
 async function auditView(){const e=$('#aud');if(!e)return;const AL={idhinisha:'Ameidhinisha mkopo',pitisha:'Amepitisha kwa mkurugenzi',kataa:'Amekataa ombi',futa:'Amefuta','omba kufuta':'Ameomba kufuta',malipo:'Amepokea malipo'},RL={ceo:'Mkurugenzi',meneja:'Meneja',afisa:'Afisa'};
