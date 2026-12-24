@@ -41,7 +41,7 @@ button,input,select,textarea{font:inherit;color:inherit}button,a.b{cursor:pointe
 section{padding-top:24px}section>h2{margin-bottom:8px}
 .it{display:flex;gap:12px;align-items:center;width:100%;min-height:60px;padding:11px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;text-decoration:none;color:inherit}
 .it>span:first-child{flex:1}.it b{font-weight:650}.it .r{flex:none;max-width:48%}.it .sm{display:block}
-.tag{display:inline-block;font-size:13px;font-weight:650;padding:2px 8px;border-radius:6px;background:var(--pan);color:var(--key)}.tag.l{background:var(--red);color:#fff}.tag.p{background:var(--blue);color:#fff}
+.tag{display:inline-block;font-size:13px;font-weight:650;padding:2px 8px;border-radius:6px;background:var(--pan);color:var(--key)}.tag.l{background:var(--red);color:#fff}.tag.p{background:var(--blue);color:#fff}.tag.g{background:#1a7f37;color:#fff}.tag.a{background:#b7791f;color:#fff}
 .strip{display:flex;gap:2px;margin:12px 0 6px}.strip i{flex:1;height:26px;border-radius:3px;background:var(--pan);box-shadow:inset 0 0 0 1px var(--soft)}
 .strip.many{gap:0}.strip.many i{border-radius:0}
 .strip .d{background:var(--key);box-shadow:none}.strip .h{background:linear-gradient(0deg,var(--key) 50%,var(--pan) 50%)}.strip .x{background:var(--red);box-shadow:none}
@@ -93,7 +93,7 @@ const srv=!window.claude?.use;let db=null,local=srv,dl=null,ready=false,cache=ne
 const ACC=['Taslimu','M-Pesa','Mixx by Yas','Airtel Money','HaloPesa','Benki'];
 const DEF={id:'main',name:'Mac Pesa',phone:'',addr:'',officers:'',rate:'',unit:'month',method:'reducing',penType:'none',penVal:'',grace:0,penCap:20,order:'last',
  m1:'Habari {jina}, tunakukumbusha rejesho lako la {kiasi} linatakiwa kulipwa {tarehe}. Asante. {biashara} {simu}',
- autoR:false,autoL:false,
+ autoR:false,autoL:false,docReq:true,
  m3:'Habari {jina}, tumepokea {kiasi} tarehe {tarehe}. Risiti {risiti}. Deni lililobaki ni {deni}. Asante. {biashara}',
  m4:'Habari {jina}, mkopo {mkopo} umeidhinishwa na umepokea {kiasi}. Rejesho la kwanza ni {rejesho} tarehe {tarehe}. Jumla ya kulipa ni {deni}. {biashara} {simu}',
  m2:'Habari {jina}, rejesho lako la {kiasi} lilitakiwa kulipwa {tarehe}. Tafadhali lipa au wasiliana nasi tukusaidie kupanga. {biashara} {simu}'};
@@ -180,6 +180,26 @@ function apr(l,s){const net=(+l.amount||0)-(+l.fee||0);if(net<=0||!s.length)retu
  if(sum(s,q=>q.p+q.i)<=net)return 0;let a=0,b=1;for(let k=0;k<80;k++){const m=(a+b)/2;f(m)>net?a=m:b=m}return a*365*100}
 let pix=null;
 const paysOf=id=>{if(!pix||!cache.has('pix')){pix={};for(const p of all('payments'))(pix[p.lid]??=[]).push(p);cache.set('pix',1)}return pix[id]||[]};
+/* Alama ya mkopo ya mteja (0-100) kutokana na historia yake — haitumii data mpya */
+function score(cid){const c=D.customers[cid];if(!c)return null;
+ const L=all('loans').filter(l=>l.cid==cid),g=L.filter(l=>l.status!='pending'&&l.status!='rejected');
+ if(c.black)return{n:0,band:'Amezuiwa',cls:'l',why:['Mteja amezuiwa kupewa mkopo']};
+ if(!g.length)return{n:null,band:'Mpya',cls:'',why:['Hajawahi kupewa mkopo — hakuna historia']};
+ let s=70;const why=[];
+ const done=g.filter(l=>calc(l).st=='done').length;
+ if(done){s+=Math.min(24,done*6);why.push('Amemaliza mikopo '+done+' kikamilifu')}
+ const open=g.filter(isOpen),worst=Math.max(0,...open.map(l=>calc(l).dpd||0));
+ if(worst>0){s-=Math.min(45,worst);why.push('Amechelewa kulipa — siku '+worst)}
+ else if(open.length)why.push('Analipa kwa wakati sasa');
+ const bad=g.filter(l=>l.status=='bad').length;
+ if(bad){s-=bad*25;why.push('Mikopo '+bad+' iliharibika (hasara)')}
+ const cur=sum(open,l=>calc(l).out);
+ if(c.limit&&cur>c.limit){s-=10;why.push('Deni limezidi kikomo chake')}
+ s=Math.max(0,Math.min(100,Math.round(s)));
+ const b=s>=80?['Nzuri sana','g']:s>=65?['Nzuri','g']:s>=45?['Wastani','a']:['Hatari','l'];
+ return{n:s,band:b[0],cls:b[1],why:why.slice(0,3)};}
+/* Nyaraka za lazima zinazokosekana kwa mteja (kabla ya kutoa mkopo) */
+const docMiss=c=>{c=c||{};const m=[];if(!(c.guarName&&c.guarPhone))m.push('mdhamini');if(!c.collDesc)m.push('nyaraka za dhamana');if(!c.govRef)m.push('barua ya serikali ya mtaa');return m};
 function calc(l,add){if(!add&&cache.has(l.id))return cache.get(l.id);
  const t=N(today()),end=l.closed?Math.min(t,N(l.closed)):t,c=cfg(),live=l.status!='pending'&&l.status!='rejected';
  const R=(live?l.sched||[]:[]).map(s=>({...s,n:N(s.due),pi:0,pp:0,wi:0,pen:0,ppen:0,wpen:0}));
@@ -248,7 +268,11 @@ function custForm(c={},then){sheet({title:c.id?'Hariri mteja':'Mteja mpya',ok:'H
  {k:'name',l:'Jina kamili',v:c.name,req:1},{k:'phone',l:'Simu',t:'tel',v:c.phone,req:1,half:1},{k:'phone2',l:'Simu ya pili',t:'tel',v:c.phone2,half:1},
  {k:'nid',l:'Namba ya kitambulisho',v:c.nid,h:'NIDA, mpiga kura, leseni au pasipoti'},{k:'gender',l:'Jinsia',t:'sel',o:['',['F','Mwanamke'],['M','Mwanaume']],v:c.gender,half:1},{k:'job',l:'Kazi au biashara',v:c.job,half:1},
  {k:'income',l:'Kipato kwa mwezi (TSh)',t:'money',v:c.income,half:1},{k:'limit',l:'Kikomo cha mkopo (TSh)',t:'money',v:c.limit,half:1},{k:'addr',l:'Anapoishi (mtaa, kata, wilaya)',v:c.addr},
- {k:'kin',l:'Ndugu wa karibu',v:c.kin,half:1},{k:'kinPhone',l:'Simu ya ndugu',t:'tel',v:c.kinPhone,half:1},{k:'note',l:'Maelezo',t:'area',v:c.note},{k:'black',l:'Asipewe mkopo (amezuiwa)',t:'check',v:c.black}],
+ {k:'kin',l:'Ndugu wa karibu',v:c.kin,half:1},{k:'kinPhone',l:'Simu ya ndugu',t:'tel',v:c.kinPhone,half:1},
+ {k:'guarName',l:'Jina la mdhamini',v:c.guarName,half:1},{k:'guarPhone',l:'Simu ya mdhamini',t:'tel',v:c.guarPhone,half:1},{k:'guarId',l:'Kitambulisho cha mdhamini',v:c.guarId,h:'NIDA, leseni au pasipoti'},
+ {k:'collDesc',l:'Dhamana aliyoweka',t:'area',v:c.collDesc,h:'Mf: pikipiki, TV, hati ya kiwanja'},
+ {k:'govOffice',l:'Serikali ya mtaa/kijiji',v:c.govOffice,half:1},{k:'govRef',l:'Namba ya barua ya serikali',v:c.govRef,half:1},
+ {k:'note',l:'Maelezo',t:'area',v:c.note},{k:'black',l:'Asipewe mkopo (amezuiwa)',t:'check',v:c.black}],
  save:async v=>{const dup=all('customers').find(x=>x.id!=c.id&&tel(x.phone)==tel(v.phone));if(dup)return'Simu hii tayari ni ya '+dup.name+'.';
   const x=await put('customers',{...c,...v,id:c.id||uid(),at:c.at||Date.now()});toast('Mteja amehifadhiwa');if(then)setTimeout(()=>then(x))}})}
 const summ=(l,s)=>{const I=sum(s,q=>q.i),P=sum(s,q=>q.p);return`<div class="box"><dl><dt>Rejesho moja</dt><dd>${T(s[0].p+s[0].i)}</dd><dt>Idadi ya marejesho</dt><dd>${s.length}</dd><dt>Riba yote</dt><dd>${T(I)}</dd><dt class="sum">Jumla ya kulipa</dt><dd class="sum">${T(P+I)}</dd><dt>Mteja anapokea mkononi</dt><dd>${T((l.cashOut??l.amount)-(+l.fee||0))}</dd><dt>Rejesho la kwanza</dt><dd>${dt(s[0].due)}</dd><dt>Rejesho la mwisho</dt><dd>${dt(s.at(-1).due)}</dd><dt>Gharama ya mwaka (riba na ada)</dt><dd>${apr(l,s).toFixed(1)}%</dd></dl></div>`};
@@ -273,6 +297,7 @@ function loanForm(l={},ref){const c=cfg(),base=ref?calc(ref).out-calc(ref).futI:
     const w=[cu.black&&'Mteja huyu amezuiwa kupewa mkopo.',cu.limit&&x.amount>cu.limit&&'Kiasi kimezidi kikomo chake cha '+T(cu.limit)+'.',o.length&&'Ana deni la '+T(sum(o,y=>calc(y).out))+' kwenye mikopo mingine.'].filter(Boolean);if(w.length)h+=`<p class="late" style="margin-top:12px;font-weight:600">${w.map(esc).join(' ')}</p>`}
    return h+(ok(x)?summ(x,sched(x)):'')},
   save:async v=>{const x=mk(v);if(!ok(x))return'Kamilisha kiasi, riba na muda.';if(D.customers[x.cid]?.black&&!l.id)return'Mteja huyu amezuiwa. Ondoa zuio kwenye taarifa zake kwanza.';
+   if(!l.id&&!ref&&cfg().docReq!==false){const miss=docMiss(D.customers[x.cid]);if(miss.length)return'Huwezi kutoa mkopo bila: '+miss.join(', ')+'. Jaza taarifa hizo kwa mteja kwanza (bonyeza Hariri kwenye mteja).';}
    if(N(x.start)>N(today())&&(v.now||ref))return'Tarehe ya kutoa pesa haiwezi kuwa ya mbele.';if(x.first&&x.first<x.start)return'Rejesho la kwanza haliwezi kuwa kabla ya kutoa pesa.';if((+x.fee||0)>=x.amount)return'Ada ni kubwa kuliko mkopo.';
    const now=v.now;delete x.now;x.id??=uid();x.no??=nextNo('loans','MK');x.at??=Date.now();x.status=ref||now||l.status=='active'?'active':'pending';x.sched=sched(x);
    if(ref){x.ref=ref.id;const z=calc(ref);x.capInc=z.outI-z.futI+z.outPen;x.guar=ref.guar||[];x.coll=ref.coll||[]}
@@ -327,13 +352,15 @@ const V={
   ${!L.length?welcome():`${pen.length?`<section><h2>Maombi yanayosubiri</h2>${pen.map(loanRow).join('')}</section>`:''}<section><h2>Wanaolipa leo</h2>${td.length?td.map(loanRow).join(''):none('Hakuna rejesho la leo.')}</section><section><h2>Waliochelewa</h2>${late.length?late.slice(0,15).map(loanRow).join('')+(late.length>15?'<p class="sm" style="padding-top:10px"><a href="#vikumbusho">Ona wote</a></p>':''):none('Hakuna aliyechelewa.')}</section>`}</div>`},
  wateja(){return`<div class="wrap"><input class="find" id="q" data-q="wateja" placeholder="Tafuta jina au simu" aria-label="Tafuta mteja" value="${esc(Q.wateja)}"><button class="b blue" data-a="cust">Mteja mpya</button><div id="list">${V.wateja_()}</div></div>`},
  wateja_(){const a=all('customers').filter(c=>match(Q.wateja,c.name,c.phone,c.phone2,c.nid)).sort((x,y)=>x.name.localeCompare(y.name));
-  return a.length?a.slice(0,200).map(c=>{const o=all('loans').filter(l=>l.cid==c.id&&isOpen(l)),lt=o.some(l=>calc(l).st=='late');return`<a class="it" href="#mteja-${esc(c.id)}"><span><b>${esc(c.name)}</b><span class="sm mut">${esc(c.phone)}${c.job?' · '+esc(c.job):''}</span></span><span class="r">${o.length?`<b>${T(sum(o,l=>calc(l).out))}</b><br>`:''}${c.black?'<span class="tag l">Amezuiwa</span>':lt?'<span class="tag l">Amechelewa</span>':''}</span></a>`}).join('')+(a.length>200?none('Wanaonekana 200 wa kwanza. Tafuta kwa jina.'):''):none(Q.wateja?'Hakuna aliyepatikana.':'Bado hujasajili mteja.')},
+  return a.length?a.slice(0,200).map(c=>{const o=all('loans').filter(l=>l.cid==c.id&&isOpen(l)),lt=o.some(l=>calc(l).st=='late'),sc=score(c.id);return`<a class="it" href="#mteja-${esc(c.id)}"><span><b>${esc(c.name)}</b><span class="sm mut">${esc(c.phone)}${c.job?' · '+esc(c.job):''}</span></span><span class="r">${o.length?`<b>${T(sum(o,l=>calc(l).out))}</b><br>`:''}${c.black?'<span class="tag l">Amezuiwa</span>':lt?'<span class="tag l">Amechelewa</span>':sc&&sc.n!=null?`<span class="tag ${sc.cls}">${sc.band}</span>`:''}</span></a>`}).join('')+(a.length>200?none('Wanaonekana 200 wa kwanza. Tafuta kwa jina.'):''):none(Q.wateja?'Hakuna aliyepatikana.':'Bado hujasajili mteja.')},
  mteja(id){const c=D.customers[id];if(!c)return`<div class="wrap">${none('Mteja hayupo.')}</div>`;const L=all('loans').filter(l=>l.cid==id).sort((a,b)=>a.start<b.start?1:-1),g=L.filter(l=>l.status!='pending'&&l.status!='rejected'),o=L.filter(isOpen);
   return`<div class="wrap"><section><h1>${esc(c.name)}</h1><p class="mut">${esc(c.phone)}${c.black?' · <span class="late">Amezuiwa kupewa mkopo</span>':''}</p></section>
   <div class="trio"><div><span>Deni la sasa</span><b>${fmt(sum(o,l=>calc(l).out))}</b></div><div><span>Amelipa jumla</span><b>${fmt(sum(g,l=>calc(l).paid))}</b></div><div><span>Mikopo iliyoisha</span><b>${L.filter(l=>calc(l).st=='done').length} / ${g.length}</b></div></div>
+  ${(()=>{const sc=score(id);if(!sc)return'';const col=sc.n==null?'var(--mut)':sc.cls=='g'?'#1a7f37':sc.cls=='a'?'#b7791f':'var(--red)';return`<div class="box" style="margin-top:14px;display:flex;align-items:center;gap:14px"><div style="text-align:center;min-width:60px"><div style="font-size:26px;font-weight:800;line-height:1;color:${col}">${sc.n==null?'—':sc.n}</div><div class="sm mut">alama</div></div><div style="flex:1;min-width:0"><div>Daraja la mkopo: <span class="tag ${sc.cls}">${sc.band}</span></div><ul class="sm mut" style="margin:6px 0 0;padding-left:18px">${sc.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div></div>`})()}
+  ${(()=>{const m=docMiss(c);return m.length?`<div class="box" style="margin-top:12px;border:1px solid var(--red)"><b class="late">Nyaraka hazijakamilika</b><p class="sm" style="margin:4px 0 0">Zinazokosekana: ${esc(m.join(', '))}. ${cfg().docReq!==false?'Hataweza kupewa mkopo hadi zijazwe.':'Si lazima kwa sasa (mipangilio).'}</p></div>`:''})()}
   <div class="row" style="padding-top:14px"><button class="b blue" data-a="loan" data-cid="${esc(id)}">Mpe mkopo</button><a class="b" href="tel:+${tel(c.phone)}">Piga simu</a>${srv?`<button class="b" data-a="freesms" data-id="${esc(id)}">Tuma SMS</button>`:''}<button class="b" data-a="editcust" data-id="${esc(id)}">Hariri</button></div>
   <section><h2>Mikopo yake</h2>${L.length?L.map(loanRow).join(''):none('Hajawahi kupewa mkopo.')}</section>
-  <section><h2>Taarifa zake</h2><dl>${[['Simu ya pili',c.phone2],['Kitambulisho',c.nid],['Jinsia',{F:'Mwanamke',M:'Mwanaume'}[c.gender]],['Kazi',c.job],['Kipato kwa mwezi',c.income&&T(c.income)],['Kikomo cha mkopo',c.limit&&T(c.limit)],['Anapoishi',c.addr],['Ndugu wa karibu',[c.kin,c.kinPhone].filter(Boolean).join(', ')],['Maelezo',c.note]].filter(x=>x[1]).map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')||'<dt>Hakuna taarifa za ziada</dt><dd></dd>'}</dl></section>
+  <section><h2>Taarifa zake</h2><dl>${[['Simu ya pili',c.phone2],['Kitambulisho',c.nid],['Jinsia',{F:'Mwanamke',M:'Mwanaume'}[c.gender]],['Kazi',c.job],['Kipato kwa mwezi',c.income&&T(c.income)],['Kikomo cha mkopo',c.limit&&T(c.limit)],['Anapoishi',c.addr],['Ndugu wa karibu',[c.kin,c.kinPhone].filter(Boolean).join(', ')],['Mdhamini',[c.guarName,c.guarPhone,c.guarId].filter(Boolean).join(', ')],['Dhamana',c.collDesc],['Serikali ya mtaa',[c.govOffice,c.govRef].filter(Boolean).join(' · ')],['Maelezo',c.note]].filter(x=>x[1]).map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')||'<dt>Hakuna taarifa za ziada</dt><dd></dd>'}</dl></section>
   ${L.length||!mgr()?'':`<section><button class="b" data-a="delcust" data-id="${esc(id)}">Futa mteja</button></section>`}</div>`},
  mikopo(){return`<div class="wrap"><input class="find" id="q" data-q="mikopo" placeholder="Tafuta mteja au namba ya mkopo" aria-label="Tafuta mkopo" value="${esc(Q.mikopo)}"><div class="chips">${[['open','Inaendelea'],['late','Imechelewa'],['pending','Maombi'],['done','Imeisha'],['bad','Mibaya'],['all','Yote']].map(([k,t])=>`<button data-a="flt" data-id="${k}" class="${flt==k?'on':''}">${t}</button>`).join('')}</div><button class="b blue" data-a="loan">Mkopo mpya</button><div id="list">${V.mikopo_()}</div></div>`},
  mikopo_(){const a=all('loans').filter(l=>{const s=calc(l).st;return(flt=='all'||(flt=='open'?s=='ok'||s=='late':s==flt))&&match(Q.mikopo,cust(l.cid).name,cust(l.cid).phone,l.no)}).sort((x,y)=>x.start<y.start?1:-1);return a.length?a.slice(0,200).map(loanRow).join(''):none('Hakuna mkopo hapa.')},
@@ -425,6 +452,7 @@ const A={cust:()=>custForm({},x=>go('mteja-'+x.id)),editcust:d=>custForm(D.custo
  install:async()=>{if(insE){const e=insE;insE=null;try{await e.prompt();return}catch{}}sheet({title:'Sakinisha app',top:'<ol style="margin:0;padding-left:22px"><li>Fungua ukurasa huu kwa Chrome.</li><li>Bonyeza nukta tatu ⋮ za Chrome.</li><li>Chagua <b>Add to Home screen</b> (au Install app).</li><li>Bonyeza <b>Install</b>.</li></ol>'})},
  logout:()=>OUT.length?ask('Toka','Kuna kumbukumbu '+OUT.length+' ambazo hazijafika kwenye seva. Ukitoka sasa zitapotea.','Toka na uzipoteze',async()=>{setTimeout(out)}):out(),
  cfg:()=>{const c=cfg();sheet({title:'Mipangilio',ok:'Hifadhi',fields:[{k:'name',l:'Jina la biashara',v:c.name,req:1},{k:'phone',l:'Simu ya biashara',t:'tel',v:c.phone,half:1},{k:'addr',l:'Anuani',v:c.addr,half:1},...(srv?[{k:'autoR',l:'Tuma SMS ya risiti yenyewe kila malipo yakipokelewa',t:'check',v:c.autoR},{k:'autoL',l:'Tuma SMS yenyewe mkopo ukitolewa',t:'check',v:c.autoL}]:[{k:'officers',l:'Maafisa wa mikopo',v:c.officers,h:'Tenganisha majina kwa mkato'}]),
+  {k:'docReq',l:'Lazimisha mdhamini, dhamana na barua ya serikali ya mtaa kabla ya kutoa mkopo',t:'check',v:c.docReq!==false},
   {k:'rate',l:'Riba ya kawaida (%)',t:'num',v:c.rate,half:1},{k:'unit',l:'Riba ni',t:'sel',o:Object.entries(UN),v:c.unit,half:1},{k:'method',l:'Njia ya riba',t:'sel',o:Object.entries(MT),v:c.method},
   {k:'penType',l:'Faini ya kawaida',t:'sel',o:[['none','Hakuna faini'],['once','% ya rejesho, mara moja'],['daily','% ya rejesho, kila siku'],['fixed','Kiasi maalum kwa rejesho']],v:c.penType},{k:'penVal',l:'Kiwango (% au TSh)',t:'num',v:c.penVal,half:1,show:v=>v.penType!='none'},{k:'grace',l:'Siku za msamaha',t:'num',v:c.grace,half:1,show:v=>v.penType!='none'},{k:'penCap',l:'Kikomo cha faini (% ya mkopo)',t:'num',v:c.penCap,show:v=>v.penType!='none'},
   {k:'order',l:'Malipo yakiingia, faini ilipwe',t:'sel',o:[['last','Baada ya rejesho lililofika'],['first','Kwanza kabla ya yote']],v:c.order,h:'Ukibadilisha, mgawanyo wa malipo ya zamani pia unahesabiwa upya'},{k:'m1',l:'Ujumbe wa kukumbusha',t:'area',v:c.m1,h:'Maneno yanayojazwa: {jina} {kiasi} {tarehe} {mkopo} {biashara} {simu}'},{k:'m2',l:'Ujumbe kwa aliyechelewa',t:'area',v:c.m2},...(srv?[{k:'m3',l:'Ujumbe wa risiti',t:'area',v:c.m3,h:'Pia: {risiti} {deni}'},{k:'m4',l:'Ujumbe wa mkopo mpya',t:'area',v:c.m4,h:'Pia: {rejesho} {deni}'}]:[])],save:async v=>{await put('config',{...c,...v});toast('Mipangilio imehifadhiwa')}})},
