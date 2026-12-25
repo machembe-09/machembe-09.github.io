@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2A50A8">
+<title>Mac-Agri Tech</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0e1c30;--mut:#5a6880;--line:#e6eaf2;--pan:#f4f6fb;--blue:#2A50A8;--red:#D7232A;--green:#1a7f37}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--pan)}
+a{color:var(--blue)}
+.hd{background:linear-gradient(155deg,#2f8f4e,#1a7f37 55%,#136129);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px}
+.hd h1{margin:0;font-size:18px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{background:rgba(255,255,255,.2);border:0;color:#fff;width:40px;height:40px;border-radius:50%;font-size:17px;flex:0 0 auto}
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.tabs button{flex:1;padding:13px;border:0;background:none;font-weight:700;color:var(--mut);font-size:14px;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--green);border-bottom-color:var(--green)}
+.wrap{max-width:820px;margin:0 auto;padding:14px 14px 90px}
+.search{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;font-size:15px;background:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.lc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px;box-shadow:0 2px 6px rgba(16,32,60,.04)}
+.lc .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.lc .crop{font-weight:700;font-size:16px}
+.badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;flex:0 0 auto}
+.b-sell{background:#e4f5ea;color:var(--green)}.b-buy{background:#e6f0ff;color:var(--blue)}
+.lc .pr{color:var(--green);font-weight:800;font-size:17px;margin-top:2px}
+.meta{font-size:12.5px;color:var(--mut);margin-top:5px;display:flex;flex-wrap:wrap;gap:3px 12px}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts a{flex:1;text-align:center;padding:9px;border-radius:10px;font-weight:700;font-size:13.5px;text-decoration:none}
+.a-call{background:var(--green);color:#fff}.a-wa{background:#fff;color:var(--green);border:1px solid var(--line)}
+.empty{text-align:center;color:var(--mut);padding:44px 16px}
+.spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--green);border-radius:50%;animation:s 1s linear infinite;margin:40px auto}@keyframes s{to{transform:rotate(360deg)}}
+.fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:20}
+.fab button{height:52px;padding:0 20px;border-radius:30px;border:0;background:var(--green);color:#fff;font-size:15px;font-weight:700;box-shadow:0 6px 18px rgba(26,127,55,.4)}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:12px;background:var(--green);color:#fff;font-size:15px;font-weight:700;text-align:center}
+.btn.g{background:#fff;color:var(--green);border:1px solid var(--line)}.btn.red{background:var(--red)}.btn.blue{background:var(--blue)}
+label{font-size:13px;color:var(--mut);display:block;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:11px;font-size:16px;background:#fff;color:var(--ink);font-family:inherit}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:10px;border:1px solid var(--line);background:#fff;border-radius:10px;font-weight:600;color:var(--ink);font-size:14px}.seg button.on{background:var(--green);color:#fff;border-color:var(--green)}.seg button.on.b{background:var(--blue);border-color:var(--blue)}
+.wnow{background:linear-gradient(140deg,#3a74d6,#2A50A8);color:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
+.wnow .tp{font-size:40px;font-weight:800;line-height:1}.wnow .ds{font-size:14px;opacity:.95}
+.wrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.wrow .d{font-weight:600;width:84px}.wrow .ic2{font-size:22px}.wrow .rain{font-size:12px;color:var(--blue);width:58px;text-align:right}.wrow .tt{font-weight:700;width:92px;text-align:right}
+.mut{color:var(--mut)}.sm{font-size:13px}.b{font-weight:700}.center{text-align:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0e1c30;color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;z-index:60;opacity:0;transition:.25s;max-width:90%}.toast.on{opacity:1}
+dialog{border:0;border-radius:16px;padding:0;max-width:460px;width:94%;box-shadow:0 20px 60px rgba(0,0,0,.3)}dialog::backdrop{background:rgba(10,20,40,.5)}.dlg{padding:18px}
+</style>
+</head>
+<body>
+<div id="app"><div class="spin"></div></div>
+<div class="toast" id="toast"></div>
+<dialog id="dlg"></dialog>
+<script>
+const SB='https://tajxjovqsagjxdxrdjrm.supabase.co',KEY='sb_publishable_2g_gKeXCe6QpETo6jmi4Uw_ti7vnrTO',EM='@machembe.app';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const money=n=>'TSh '+Math.round(+n||0).toLocaleString('en-US');
+const telN=p=>{let x=String(p||'').replace(/\D/g,'');return x.startsWith('0')?'255'+x.slice(1):x.length===9?'255'+x:x};
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
+function md(h){$('dlg').innerHTML='<div class="dlg">'+h+'</div>';if(!$('dlg').open)$('dlg').showModal()}
+function cl(){if($('dlg').open)$('dlg').close()}
+
+const REGIONS={
+'Arusha':[-3.37,36.68],'Dar es Salaam':[-6.82,39.27],'Dodoma':[-6.17,35.74],'Geita':[-2.87,32.23],'Iringa':[-7.77,35.70],
+'Kagera':[-1.33,31.81],'Katavi':[-6.34,31.06],'Kigoma':[-4.88,29.63],'Kilimanjaro':[-3.35,37.34],'Lindi':[-9.99,39.72],
+'Manyara':[-4.31,36.95],'Mara':[-1.50,33.80],'Mbeya':[-8.90,33.46],'Morogoro':[-6.82,37.66],'Mtwara':[-10.27,40.18],
+'Mwanza':[-2.52,32.90],'Njombe':[-9.34,34.77],'Pwani':[-7.00,38.80],'Rukwa':[-7.95,31.62],'Ruvuma':[-10.69,35.65],
+'Shinyanga':[-3.66,33.42],'Simiyu':[-2.83,34.00],'Singida':[-4.82,34.75],'Songwe':[-9.00,32.80],'Tabora':[-5.02,32.80],
+'Tanga':[-5.07,39.10],'Zanzibar':[-6.16,39.20]};
+const CROPS=['Mahindi','Mpunga','Maharage','Mtama','Ngano','Alizeti','Karanga','Dengu','Choroko','Ulezi','Soya','Mbaazi','Uwele','Korosho'];
+const UNITS=['gunia','debe','kg','tani','mfuko'];
+
+let tab='soko', listings=[], loading=true, SES=jget('agri.ses',null), isCeo=jget('agri.ceo',false);
+let fType='', fCrop='', fRegion='', q='';
+let wRegion=jget('agri.region','Dodoma'), WX=null, wLoading=false;
+
+/* ---- auth (owner moderation only) ---- */
+async function login(u,pw){const email=u.includes('@')?u:u+EM;const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})});const j=await r.json();if(!r.ok||!j.access_token)throw new Error(j.error_description||j.msg||'Imeshindikana kuingia');SES={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};jset('agri.ses',SES)}
+async function refresh(){if(!SES?.rt)throw 0;const r=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:SES.rt})});const j=await r.json();if(!r.ok||!j.access_token){SES=null;jset('agri.ses',null);throw 0}SES={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};jset('agri.ses',SES)}
+async function tok(){if(SES&&SES.exp<Date.now()+60000)await refresh();return SES?.at}
+async function api(path,opt={}){const h={apikey:KEY,'Content-Type':'application/json',...(opt.h||{})};if(opt.auth){const t=await tok();if(t)h.Authorization='Bearer '+t}
+  const r=await fetch(SB+'/rest/v1/'+path,{method:opt.m||'GET',headers:h,body:opt.b?JSON.stringify(opt.b):undefined});
+  if(r.status===401&&opt.auth){await refresh();return api(path,opt)}
+  if(!r.ok){let e='';try{e=(await r.json()).message}catch{}throw new Error(e||('Hitilafu '+r.status))}
+  if(r.status===204)return null;const t=await r.text();return t?JSON.parse(t):null}
+
+async function loadListings(){loading=true;render();try{listings=await api('agri_listings?select=*&'+(isCeo?'':'status=eq.active&')+'order=created_at.desc&limit=500',{auth:isCeo})||[]}catch(e){window._err=e.message}loading=false;render()}
+
+/* ---- weather ---- */
+const WC={0:['☀️','Jua kali'],1:['🌤️','Mawingu kidogo'],2:['⛅','Mawingu kiasi'],3:['☁️','Mawingu mengi'],45:['🌫️','Ukungu'],48:['🌫️','Ukungu'],51:['🌦️','Manyunyu hafifu'],53:['🌦️','Manyunyu'],55:['🌧️','Manyunyu mazito'],61:['🌧️','Mvua hafifu'],63:['🌧️','Mvua'],65:['🌧️','Mvua kubwa'],80:['🌦️','Mvua za ghafla'],81:['🌧️','Mvua za ghafla'],82:['⛈️','Mvua kubwa za ghafla'],95:['⛈️','Radi na mvua'],96:['⛈️','Radi na mvua ya mvua ya mawe'],99:['⛈️','Dhoruba ya radi']};
+const wc=c=>WC[c]||['🌡️','—'];
+async function loadWx(){wLoading=true;WX=null;render();const[lat,lon]=REGIONS[wRegion]||REGIONS.Dodoma;
+  try{const u='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=Africa%2FDar_es_Salaam&forecast_days=7';
+   const r=await fetch(u);if(!r.ok)throw 0;WX=await r.json();jset('agri.wx',{region:wRegion,t:Date.now(),data:WX})}
+  catch(e){WX={err:1}}
+  wLoading=false;render()}
+
+/* ---- render ---- */
+function render(){const app=$('app');
+  const header=`<div class="hd"><h1>🌾 Mac-Agri Tech</h1>${isCeo?'<button class="ic" onclick="logout()" title="Toka">⎋</button>':'<button class="ic" onclick="ownerLogin()" title="Mmiliki">⚙️</button>'}</div>
+   <div class="tabs"><button class="${tab==='soko'?'on':''}" onclick="tab='soko';render()">🌽 Masoko</button><button class="${tab==='hewa'?'on':''}" onclick="tab='hewa';render();if(!WX&&!wLoading)loadWx()">⛅ Hali ya Hewa</button></div>`;
+  app.innerHTML=header+'<div id="body"></div>';
+  paintBody();
+}
+function paintBody(){const el=$('body');if(!el)return;
+  if(tab==='hewa'){el.innerHTML=wxView();return}
+  if(loading){el.innerHTML='<div class="spin"></div>';return}
+  if(window._err){el.innerHTML=`<div class="wrap"><div class="empty"><p>${esc(window._err)}</p><button class="btn" style="max-width:220px;margin:0 auto" onclick="window._err=null;loadListings()">Jaribu tena</button></div></div>`;return}
+  el.innerHTML=sokoView();
+}
+
+/* ---- Masoko ---- */
+function crops(){const s=new Set();listings.forEach(l=>l.crop&&s.add(l.crop));return[...s].sort()}
+function sokoView(){
+  const list=listings.filter(l=>(!fType||l.type===fType)&&(!fCrop||l.crop===fCrop)&&(!fRegion||l.region===fRegion)&&(!q||((l.crop+' '+(l.region||'')+' '+(l.seller||'')).toLowerCase().includes(q.toLowerCase()))));
+  const cr=crops();
+  return `<div class="wrap">
+    <input class="search" placeholder="Tafuta zao, mkoa…" value="${esc(q)}" oninput="q=this.value;repaintList()">
+    <div class="chips">
+      <button class="chip ${!fType?'on':''}" onclick="fType='';render()">Zote</button>
+      <button class="chip ${fType==='nauza'?'on':''}" onclick="fType='nauza';render()">Zinazouzwa</button>
+      <button class="chip ${fType==='nanunua'?'on':''}" onclick="fType='nanunua';render()">Zinazohitajika</button>
+    </div>
+    ${cr.length?`<div class="chips"><button class="chip ${!fCrop?'on':''}" onclick="fCrop='';render()">Mazao yote</button>${cr.map(c=>`<button class="chip ${fCrop===c?'on':''}" onclick="fCrop='${esc(c)}';render()">${esc(c)}</button>`).join('')}</div>`:''}
+    <div id="llist">${listCards(list)}</div>
+    <div style="height:70px"></div>
+    <div class="fab"><button onclick="postDlg()">＋ Weka tangazo</button></div>
+  </div>`;
+}
+function repaintList(){const el=$('llist');if(!el)return;const list=listings.filter(l=>(!fType||l.type===fType)&&(!fCrop||l.crop===fCrop)&&(!fRegion||l.region===fRegion)&&(!q||((l.crop+' '+(l.region||'')+' '+(l.seller||'')).toLowerCase().includes(q.toLowerCase()))));el.innerHTML=listCards(list)}
+function listCards(list){
+  if(!list.length)return '<div class="empty">Hakuna matangazo'+(q||fType||fCrop?' yanayolingana.':' bado. Bonyeza "Weka tangazo" kuanzisha.')+'</div>';
+  return list.map(l=>{const sell=l.type!=='nanunua';const wa='https://wa.me/'+telN(l.phone)+'?text='+encodeURIComponent('Habari '+(l.seller||'')+', nimeona tangazo lako la '+l.crop+' kwenye Mac-Agri Tech.');
+   return `<div class="lc"><div class="top"><div><div class="crop">${esc(l.crop)}</div>
+     <div class="pr">${l.price?money(l.price)+'<span class="sm mut"> / '+esc(l.unit||'gunia')+'</span>':'<span class="mut sm">Bei: wasiliana</span>'}</div></div>
+     <span class="badge ${sell?'b-sell':'b-buy'}">${sell?'Inauzwa':'Inahitajika'}</span></div>
+     <div class="meta">${l.qty?`<span>📦 ${esc(String(l.qty))} ${esc(l.unit||'gunia')}</span>`:''}${l.region?`<span>📍 ${esc(l.region)}${l.district?', '+esc(l.district):''}</span>`:''}<span>👤 ${esc(l.seller||'')}</span></div>
+     ${l.note?`<div class="sm" style="margin-top:6px">${esc(l.note)}</div>`:''}
+     <div class="acts"><a class="a-call" href="tel:+${telN(l.phone)}">📞 Piga simu</a><a class="a-wa" target="_blank" href="${wa}">WhatsApp</a>${isCeo?`<a class="a-wa" style="flex:0 0 auto;color:var(--red)" onclick="delListing('${l.id}');return false" href="#">Futa</a>`:''}</div>
+   </div>`}).join('');
+}
+let NEW={type:'nauza',crop:'',qty:'',unit:'gunia',price:'',region:'',district:'',seller:'',phone:'',note:''};
+function postDlg(){NEW={type:'nauza',crop:'',qty:'',unit:'gunia',price:'',region:wRegion,district:'',seller:'',phone:'',note:''};
+  md(`<h2>Weka tangazo</h2>
+   <div class="seg"><button class="${NEW.type==='nauza'?'on':''}" onclick="NEW.type='nauza';postDlg2()">Nauza nafaka</button><button class="${NEW.type==='nanunua'?'on b':''}" onclick="NEW.type='nanunua';postDlg2()">Nanunua nafaka</button></div>
+   <div id="pf"></div>`);
+  postFields();
+}
+function postDlg2(){const d=$('dlg');d.querySelector('.seg').children[0].className=NEW.type==='nauza'?'on':'';d.querySelector('.seg').children[1].className=NEW.type==='nanunua'?'on b':'';postFields()}
+function postFields(){$('pf').innerHTML=`
+   <label>Zao</label><input id="f_crop" value="${esc(NEW.crop)}" list="cropl" placeholder="mf. Mahindi"><datalist id="cropl">${CROPS.map(c=>`<option value="${c}">`).join('')}</datalist>
+   <div style="display:flex;gap:8px"><div style="flex:1"><label>Kiasi</label><input id="f_qty" type="number" inputmode="numeric" value="${esc(String(NEW.qty))}"></div>
+    <div style="flex:1"><label>Kipimo</label><select id="f_unit">${UNITS.map(u=>`<option ${NEW.unit===u?'selected':''}>${u}</option>`).join('')}</select></div></div>
+   <label>Bei kwa kipimo (TSh) — acha wazi kama ni "wasiliana")</label><input id="f_price" type="number" inputmode="numeric" value="${esc(String(NEW.price))}">
+   <label>Mkoa</label><select id="f_region">${Object.keys(REGIONS).map(r=>`<option ${NEW.region===r?'selected':''}>${r}</option>`).join('')}</select>
+   <label>Wilaya / eneo (si lazima)</label><input id="f_district" value="${esc(NEW.district)}">
+   <label>Jina lako</label><input id="f_seller" value="${esc(NEW.seller)}">
+   <label>Namba ya simu</label><input id="f_phone" type="tel" inputmode="tel" value="${esc(NEW.phone)}" placeholder="07...">
+   <label>Maelezo (si lazima)</label><textarea id="f_note" rows="2">${esc(NEW.note)}</textarea>
+   <button class="btn" id="pb" style="margin-top:12px" onclick="postListing()">Tangaza</button>
+   <button class="btn g" style="margin-top:8px" onclick="cl()">Ghairi</button>`}
+async function postListing(){const crop=$('f_crop').value.trim(),seller=$('f_seller').value.trim(),phone=$('f_phone').value.trim();
+  if(!crop)return toast('Andika zao.');if(!seller||phone.replace(/\D/g,'').length<9)return toast('Jaza jina na namba sahihi.');
+  const body={type:NEW.type,crop,qty:+$('f_qty').value||null,unit:$('f_unit').value,price:+$('f_price').value||null,region:$('f_region').value,district:$('f_district').value.trim()||null,seller,phone,note:$('f_note').value.trim()||null,status:'active'};
+  const b=$('pb');b.disabled=true;b.textContent='Inatuma…';
+  try{await api('agri_listings',{m:'POST',b:body,h:{Prefer:'return=minimal'}});cl();toast('Tangazo limewekwa!');await loadListings()}catch(e){toast('Imeshindikana: '+e.message);b.disabled=false;b.textContent='Tangaza'}}
+async function delListing(id){if(!confirm('Futa tangazo hili?'))return;try{await api('agri_listings?id=eq.'+id,{m:'DELETE',auth:true,h:{Prefer:'return=minimal'}});toast('Limefutwa');await loadListings()}catch(e){toast(e.message)}}
+
+/* ---- Hali ya hewa ---- */
+function wxView(){
+  let body='';
+  if(wLoading||(!WX)){body='<div class="spin"></div>'}
+  else if(WX.err){body=`<div class="empty"><p>Imeshindikana kupata hali ya hewa. Hakikisha una mtandao.</p><button class="btn" style="max-width:220px;margin:0 auto" onclick="loadWx()">Jaribu tena</button></div>`}
+  else{const c=WX.current,d=WX.daily,cw=wc(c.weather_code);
+    const days=['Jumapili','Jumatatu','Jumanne','Jumatano','Alhamisi','Ijumaa','Jumamosi'];
+    body=`<div class="wnow"><div style="display:flex;justify-content:space-between;align-items:center">
+       <div><div class="tp">${Math.round(c.temperature_2m)}°C</div><div class="ds">${cw[0]} ${cw[1]}</div></div>
+       <div style="font-size:52px">${cw[0]}</div></div>
+       <div class="ds" style="margin-top:8px">💧 Unyevu ${c.relative_humidity_2m}% · 💨 Upepo ${Math.round(c.wind_speed_10m)} km/h</div></div>
+     <div class="lc" style="padding:4px 13px">${d.time.map((t,i)=>{const w=wc(d.weather_code[i]);const dt=new Date(t+'T00:00');const lbl=i===0?'Leo':days[dt.getDay()];
+        return `<div class="wrow"><span class="d">${lbl}</span><span class="ic2">${w[0]}</span><span class="rain">${d.precipitation_probability_max[i]!=null?'💧'+d.precipitation_probability_max[i]+'%':''}</span><span class="tt">${Math.round(d.temperature_2m_min[i])}° / ${Math.round(d.temperature_2m_max[i])}°</span></div>`}).join('')}</div>
+     <p class="sm mut center" style="margin-top:10px">Chanzo: Open-Meteo · ${esc(wRegion)}</p>`;
+  }
+  return `<div class="wrap">
+    <label>Chagua mkoa</label>
+    <select onchange="wRegion=this.value;localStorage.setItem('agri.region',JSON.stringify(this.value));loadWx()">${Object.keys(REGIONS).map(r=>`<option ${wRegion===r?'selected':''}>${r}</option>`).join('')}</select>
+    <div style="margin-top:14px">${body}</div>
+  </div>`;
+}
+
+/* ---- owner ---- */
+function ownerLogin(){if(isCeo){logout();return}md(`<h2>Ingia (mmiliki)</h2><p class="sm mut">Kwa usimamizi na kufuta matangazo. Tumia jina lako la Mac POS.</p>
+  <label>Jina la mtumiaji</label><input id="oe" type="text" autocapitalize="none" placeholder="admin"><label>Nenosiri</label><input id="op" type="password"><p class="sm" style="color:var(--red);min-height:18px" id="oer"></p>
+  <button class="btn blue" id="ob" onclick="doOwner()">Ingia</button><button class="btn g" style="margin-top:8px" onclick="cl()">Ghairi</button>`)}
+async function doOwner(){const u=$('oe').value.trim().toLowerCase(),p=$('op').value,b=$('ob');if(!u||!p){$('oer').textContent='Jaza vyote.';return}b.disabled=true;b.textContent='Inaingia…';
+  try{await login(u,p);isCeo=true;jset('agri.ceo',true);cl();toast('Umeingia kama mmiliki');await loadListings()}catch(e){$('oer').textContent=e.message;b.disabled=false;b.textContent='Ingia'}}
+function logout(){SES=null;isCeo=false;jset('agri.ses',null);jset('agri.ceo',false);toast('Umetoka');loadListings()}
+
+Object.assign(window,{render,repaintList,postDlg,postDlg2,postListing,delListing,loadWx,loadListings,ownerLogin,doOwner,logout});
+/* boot */
+const wc0=jget('agri.wx',null);if(wc0&&wc0.region===wRegion&&Date.now()-wc0.t<36e5)WX=wc0.data;
+loadListings();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
