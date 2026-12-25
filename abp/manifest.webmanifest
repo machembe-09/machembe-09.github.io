@@ -1,0 +1,18 @@
+{
+  "id": "/abp/",
+  "name": "Mac-ABP — All Business Profit",
+  "short_name": "Mac-ABP",
+  "description": "Mahesabu ya faida ya biashara zote za Machembe pamoja",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "lang": "sw",
+  "background_color": "#2A50A8",
+  "theme_color": "#2A50A8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

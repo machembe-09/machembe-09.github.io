@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2A50A8">
+<title>Mac-ABP — Faida ya Biashara</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0e1c30;--mut:#5a6880;--line:#e2e7f0;--pan:#f4f6fb;--blue:#2A50A8;--blue2:#3a60c2;--red:#D7232A;--green:#1a7f37;--amber:#b7791f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--pan)}
+.hd{background:linear-gradient(155deg,#3a60c2,var(--blue) 55%,#1c3f86);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 16px;position:sticky;top:0;z-index:5}
+.hd h1{margin:0;font-size:20px;letter-spacing:.3px}.hd .sub{opacity:.85;font-size:12.5px;margin-top:2px}
+.hd .rf{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 16px);background:rgba(255,255,255,.18);border:0;color:#fff;width:38px;height:38px;border-radius:50%;font-size:18px}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 4px;max-width:720px;margin:0 auto;-ms-overflow-style:none;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 3px 10px rgba(42,80,168,.28)}
+.hero{background:linear-gradient(150deg,var(--blue),#1c3f86);color:#fff;border-radius:18px;padding:20px;box-shadow:0 8px 24px rgba(28,63,134,.22)}
+.hero .lbl{opacity:.85;font-size:13px}.hero .big{font-size:34px;font-weight:800;line-height:1.1;margin-top:4px}
+.hero .sm{opacity:.9;font-size:13px;margin-top:8px}
+.grid{display:grid;gap:12px;margin-top:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 8px rgba(16,32,60,.05)}
+.card h3{margin:0 0 2px;font-size:16px}.card .tag{font-size:12px;color:var(--mut)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
+.row:first-of-type{border-top:0}.row .v{font-weight:700}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.net{font-size:20px;font-weight:800}
+.muted{color:var(--mut)}.sm{font-size:13px}
+h2.sec{font-size:15px;margin:22px 4px 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.legend{display:flex;flex-direction:column;gap:6px}.lgi{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.dot{width:11px;height:11px;border-radius:3px;flex:0 0 auto}
+.bars{display:flex;align-items:flex-end;gap:5px;height:130px;margin-top:8px}
+.bars .b{flex:1;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.bars .b.n{background:var(--red)}
+.bx{text-align:center;font-size:9.5px;color:var(--mut);margin-top:4px}
+.login{max-width:380px;margin:8vh auto;padding:24px;text-align:center}
+.login img{width:72px;height:72px;border-radius:18px;margin-bottom:10px}
+.login h1{font-size:22px;margin:0 0 2px}.login p{color:var(--mut);margin:0 0 18px;font-size:14px}
+input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;margin-bottom:10px;background:#fff;color:var(--ink)}
+.btn{width:100%;padding:14px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-size:16px;font-weight:700;box-shadow:0 4px 14px rgba(42,80,168,.3)}
+.btn:active{filter:brightness(.95)}
+.btn.g{background:#fff;color:var(--blue);border:1px solid var(--line);box-shadow:none;font-weight:600}
+.err{color:var(--red);font-size:14px;min-height:20px;margin:4px 0}
+.empty{text-align:center;color:var(--mut);padding:40px 16px}
+.spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:s 1s linear infinite;margin:40px auto}
+@keyframes s{to{transform:rotate(360deg)}}
+.foot{text-align:center;color:var(--mut);font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const SB='https://tajxjovqsagjxdxrdjrm.supabase.co',KEY='sb_publishable_2g_gKeXCe6QpETo6jmi4Uw_ti7vnrTO';
+const $=id=>document.getElementById(id);
+const T=n=>'TSh '+Math.round(n||0).toLocaleString('en-US');
+const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let SES=jget('abp.ses',null), D={}, period='month', loading=false;
+
+/* ---------- Auth ---------- */
+async function login(email,pw){
+  const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})});
+  const j=await r.json();
+  if(!r.ok||!j.access_token)throw new Error(j.error_description||j.msg||j.error||'Imeshindikana kuingia');
+  SES={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};jset('abp.ses',SES);
+}
+async function refresh(){
+  if(!SES?.rt)throw new Error('no session');
+  const r=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:SES.rt})});
+  const j=await r.json();
+  if(!r.ok||!j.access_token){SES=null;jset('abp.ses',null);throw new Error('session expired')}
+  SES={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};jset('abp.ses',SES);
+}
+async function tok(){if(SES&&SES.exp<Date.now()+60000)await refresh();return SES.at}
+function logout(){SES=null;jset('abp.ses',null);D={};render()}
+
+/* ---------- Fetch (paginated) ---------- */
+async function page(table,cols,delCol,filt){
+  const out=[];let off=0;const lim=1000;
+  for(let i=0;i<40;i++){
+    const t=await tok();
+    const r=await fetch(`${SB}/rest/v1/${table}?select=${cols}&${delCol}=eq.false${filt?'&'+filt:''}&limit=${lim}&offset=${off}`,{headers:{apikey:KEY,Authorization:'Bearer '+t}});
+    if(r.status===401){await refresh();i--;continue}
+    if(!r.ok)throw new Error('Imeshindikana kupata data ('+table+')');
+    const a=await r.json();out.push(...a);if(a.length<lim)break;off+=lim;
+  }
+  return out;
+}
+async function fetchAll(){
+  loading=true;render();
+  try{
+    const pos=await page('records','collection,data','deleted','collection=in.(sales,expenses,staffpay,shops)');
+    const loan=await page('loan_records','c,data','del','c=in.(loans,payments,config)');
+    D={pos:{},loan:{}};
+    for(const r of pos)(D.pos[r.collection]??=[]).push(r.data);
+    for(const r of loan)(D.loan[r.c]??=[]).push(r.data);
+    D.at=Date.now();jset('abp.cache',{D,t:Date.now()});
+  }catch(e){D.err=e.message}
+  loading=false;render();
+}
+
+/* ---------- Period ---------- */
+function range(p){
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth(),d=now.getDate();
+  const iso=dt=>dt.toISOString().slice(0,10);
+  if(p==='today')return[iso(new Date(y,m,d)),iso(new Date(y,m,d)),1];
+  if(p==='week'){const wd=(now.getDay()+6)%7;const s=new Date(y,m,d-wd);return[iso(s),iso(new Date(y,m,d)),7]}
+  if(p==='month')return[iso(new Date(y,m,1)),iso(new Date(y,m+1,0)),new Date(y,m+1,0).getDate()]
+  if(p==='year')return[iso(new Date(y,0,1)),iso(new Date(y,11,31)),365];
+  return['0000-01-01','9999-12-31',null]; // yote
+}
+const inR=(date,a,b)=>date&&date>=a&&date<=b;
+
+/* ---------- Compute ---------- */
+function monthlySalary(){
+  return (D.pos.staffpay||[]).reduce((s,x)=>s+(x.fq==='m'?(+x.sl||0):x.fq==='d'?(+x.sl||0)*26:0),0);
+}
+function computePOS(a,b,sal){
+  let rev=0,cogs=0;
+  for(const s of (D.pos.sales||[])){if(!inR(s.date,a,b))continue;for(const it of (s.items||[])){const q=+it.q||0;rev+=(+it.pr||0)*q;cogs+=(+it.c||0)*q}}
+  const exp=(D.pos.expenses||[]).filter(e=>inR(e.date,a,b)).reduce((s,e)=>s+(+e.a||0),0);
+  const gross=rev-cogs;
+  return{rev,cogs,gross,exp,sal,net:gross-exp-sal};
+}
+function salCost(p,days){const ms=monthlySalary();if(p==='month')return ms;if(p==='year')return ms*12;if(p==='all')return ms*allMonths();return ms*(days||0)/30.4}
+function allMonths(){ // kwa "Yote": idadi ya miezi tangu mauzo ya kwanza
+  const ds=(D.pos.sales||[]).map(s=>s.date).filter(Boolean).sort();
+  if(!ds.length)return 1;const f=new Date(ds[0]),n=new Date();
+  return Math.max(1,(n.getFullYear()-f.getFullYear())*12+(n.getMonth()-f.getMonth())+1);
+}
+function computePesa(a,b){
+  const loans=D.loan.loans||[],pays=D.loan.payments||[];
+  const lmap={};for(const l of loans)lmap[l.id]=l;
+  const ratio=l=>{const P=(l.sched||[]).reduce((s,q)=>s+(+q.p||0),0),I=(l.sched||[]).reduce((s,q)=>s+(+q.i||0),0);return (P+I)>0?I/(P+I):0};
+  let interest=0;for(const p of pays){if(!inR(p.date,a,b)||p.void)continue;const l=lmap[p.lid];if(l)interest+=(+p.amount||0)*ratio(l)}
+  const fees=loans.filter(l=>inR(l.start,a,b)&&l.status!=='pending'&&l.status!=='rejected').reduce((s,l)=>s+(+l.fee||0),0);
+  let loss=0;for(const l of loans){if(l.status!=='bad'||!inR(l.start,a,b))continue;const paid=pays.filter(p=>p.lid===l.id&&!p.void).reduce((s,p)=>s+(+p.amount||0),0);const owed=(l.sched||[]).reduce((s,q)=>s+(+q.p||0)+(+q.i||0),0);loss+=Math.max(0,owed-paid)}
+  return{interest,fees,loss,net:interest+fees-loss};
+}
+function monthlyTrend(){ // miezi 12 iliyopita: faida ya jumla
+  const out=[];const now=new Date();
+  for(let k=11;k>=0;k--){
+    const d=new Date(now.getFullYear(),now.getMonth()-k,1),a=d.toISOString().slice(0,10),b=new Date(d.getFullYear(),d.getMonth()+1,0).toISOString().slice(0,10);
+    const pos=computePOS(a,b,monthlySalary()),pesa=computePesa(a,b);
+    out.push({m:d.toLocaleDateString('sw',{month:'short'}),v:pos.net+pesa.net});
+  }
+  return out;
+}
+
+/* ---------- Charts ---------- */
+function donut(parts){ // [{v,c,label}]
+  const tot=parts.reduce((s,p)=>s+Math.max(0,p.v),0);
+  if(tot<=0)return '<p class="muted sm">Hakuna faida chanya kuonyesha.</p>';
+  const R=52,C=2*Math.PI*R;let off=0;
+  const arcs=parts.map(p=>{const v=Math.max(0,p.v);if(v<=0)return'';const len=v/tot*C,a=`<circle cx="66" cy="66" r="${R}" fill="none" stroke="${p.c}" stroke-width="20" stroke-dasharray="${len.toFixed(1)} ${(C-len).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 66 66)"/>`;off+=len;return a}).join('');
+  return `<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><svg viewBox="0 0 132 132" width="132" height="132" aria-hidden="true">${arcs}<text x="66" y="70" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#5a6880">faida</text></svg><div class="legend" style="flex:1;min-width:150px">${parts.map(p=>`<div class="lgi"><span class="dot" style="background:${p.c}"></span>${esc(p.label)}<span style="margin-left:auto;font-weight:700">${T(p.v)}</span></div>`).join('')}</div></div>`;
+}
+function barChart(data){
+  const mx=Math.max(1,...data.map(d=>Math.abs(d.v)));
+  return `<div class="bars">${data.map(d=>`<div style="flex:1"><div class="b ${d.v<0?'n':''}" style="height:${Math.max(2,Math.abs(d.v)/mx*118)}px" title="${esc(d.m)}: ${T(d.v)}"></div></div>`).join('')}</div><div style="display:flex;gap:5px">${data.map(d=>`<div class="bx" style="flex:1">${esc(d.m)}</div>`).join('')}</div>`;
+}
+
+/* ---------- Render ---------- */
+const PERIODS=[['today','Leo'],['week','Wiki'],['month','Mwezi'],['year','Mwaka'],['all','Yote']];
+function render(){
+  if(!SES)return renderLogin();
+  const app=$('app');
+  const [a,b,days]=range(period);
+  const header=`<div class="hd"><button class="rf" onclick="fetchAll()" title="Sasisha">⟳</button><h1>Mac-ABP</h1><div class="sub">Faida ya biashara zote pamoja</div></div>
+  <div class="chips">${PERIODS.map(([k,l])=>`<button class="chip ${period===k?'on':''}" onclick="setP('${k}')">${l}</button>`).join('')}</div>`;
+  if(loading){app.innerHTML=header+'<div class="spin"></div><p class="muted" style="text-align:center">Inachota data…</p>';return}
+  if(D.err){app.innerHTML=header+`<div class="wrap"><div class="card"><p class="neg">${esc(D.err)}</p><button class="btn" onclick="fetchAll()">Jaribu tena</button><button class="btn g" style="margin-top:8px" onclick="logout()">Toka</button></div></div>`;return}
+  if(!D.pos){app.innerHTML=header+'<div class="empty">Bonyeza ⟳ kuchota data.</div>';fetchAll();return}
+  const pos=computePOS(a,b,salCost(period,days)),pesa=computePesa(a,b),total=pos.net+pesa.net;
+  const trend=monthlyTrend();
+  app.innerHTML=header+`<div class="wrap">
+   <div class="hero"><div class="lbl">Faida halisi ya jumla · ${PERIODS.find(p=>p[0]===period)[1]}</div>
+     <div class="big">${T(total)}</div>
+     <div class="sm">POS: ${T(pos.net)} &nbsp;·&nbsp; Mac Pesa: ${T(pesa.net)}</div></div>
+
+   <h2 class="sec">Mgawanyo wa faida</h2>
+   <div class="card">${donut([{v:pos.net,c:'#2A50A8',label:'Mac POS (biashara/duka)'},{v:pesa.net,c:'#D7232A',label:'Mac Pesa (mikopo)'}])}</div>
+
+   <h2 class="sec">Mac POS — Duka</h2>
+   <div class="card">
+     <div class="row">Mauzo<span class="v">${T(pos.rev)}</span></div>
+     <div class="row">Gharama ya bidhaa (COGS)<span class="v neg">−${T(pos.cogs)}</span></div>
+     <div class="row">Faida ghafi<span class="v pos">${T(pos.gross)}</span></div>
+     <div class="row">Matumizi<span class="v neg">−${T(pos.exp)}</span></div>
+     <div class="row">Mishahara (makisio)<span class="v neg">−${T(pos.sal)}</span></div>
+     <div class="row net">Faida halisi<span class="v ${pos.net>=0?'pos':'neg'}">${T(pos.net)}</span></div>
+   </div>
+
+   <h2 class="sec">Mac Pesa — Mikopo</h2>
+   <div class="card">
+     <div class="row">Riba iliyopatikana<span class="v pos">${T(pesa.interest)}</span></div>
+     <div class="row">Ada za mikopo<span class="v pos">${T(pesa.fees)}</span></div>
+     <div class="row">Hasara (mikopo mibaya)<span class="v neg">−${T(pesa.loss)}</span></div>
+     <div class="row net">Faida halisi<span class="v ${pesa.net>=0?'pos':'neg'}">${T(pesa.net)}</span></div>
+   </div>
+
+   <h2 class="sec">Mwenendo wa faida — miezi 12</h2>
+   <div class="card">${barChart(trend)}</div>
+
+   <div class="foot">Data ilisasishwa: ${D.at?new Date(D.at).toLocaleString('sw-TZ'):'—'} · <a href="#" onclick="logout();return false" style="color:var(--blue)">Toka</a></div>
+  </div>`;
+}
+function renderLogin(){
+  $('app').innerHTML=`<div class="login">
+    <img src="./icon-192.png" alt="Mac-ABP">
+    <h1>Mac-ABP</h1><p>All Business Profit — ingia kwa akaunti yako ya Machembe (ileile ya POS/Mac Pesa).</p>
+    <input id="em" type="email" inputmode="email" autocomplete="username" placeholder="Barua pepe">
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Nenosiri">
+    <div class="err" id="le"></div>
+    <button class="btn" id="lb" onclick="doLogin()">Ingia</button>
+  </div>`;
+}
+async function doLogin(){
+  const em=$('em').value.trim(),pw=$('pw').value,b=$('lb');
+  if(!em||!pw){$('le').textContent='Jaza barua pepe na nenosiri.';return}
+  b.textContent='Inaingia…';b.disabled=true;
+  try{await login(em,pw);const c=jget('abp.cache',null);if(c&&Date.now()-c.t<6e5){D=c.D}render();fetchAll()}
+  catch(e){$('le').textContent=e.message;b.textContent='Ingia';b.disabled=false}
+}
+function setP(p){period=p;jset('abp.period',p);render()}
+window.setP=setP;window.fetchAll=fetchAll;window.logout=logout;window.doLogin=doLogin;
+
+/* ---------- Boot ---------- */
+period=jget('abp.period','month');
+if(SES){const c=jget('abp.cache',null);if(c)D=c.D;render();fetchAll()}else render();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
