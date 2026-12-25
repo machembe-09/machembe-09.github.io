@@ -34,5 +34,101 @@
         "CB:AC:79:E3:2D:3E:D5:E6:E6:B2:29:8B:8B:74:7C:21:46:64:07:36:0C:45:DF:0C:AA:FD:98:09:6E:31:8F:E8"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.machembe.pos",
+      "sha256_cert_fingerprints": [
+        "46:1E:E5:96:F9:C6:F2:77:8F:83:67:F8:15:70:B4:35:5E:CF:DD:5B:8A:1E:D2:99:EB:0D:46:5B:53:2B:E8:5A"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.machembe.duka",
+      "sha256_cert_fingerprints": [
+        "46:1E:E5:96:F9:C6:F2:77:8F:83:67:F8:15:70:B4:35:5E:CF:DD:5B:8A:1E:D2:99:EB:0D:46:5B:53:2B:E8:5A"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.machembe.agri",
+      "sha256_cert_fingerprints": [
+        "46:1E:E5:96:F9:C6:F2:77:8F:83:67:F8:15:70:B4:35:5E:CF:DD:5B:8A:1E:D2:99:EB:0D:46:5B:53:2B:E8:5A"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.machembe.hospital",
+      "sha256_cert_fingerprints": [
+        "46:1E:E5:96:F9:C6:F2:77:8F:83:67:F8:15:70:B4:35:5E:CF:DD:5B:8A:1E:D2:99:EB:0D:46:5B:53:2B:E8:5A"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.machembe.kazi",
+      "sha256_cert_fingerprints": [
+        "46:1E:E5:96:F9:C6:F2:77:8F:83:67:F8:15:70:B4:35:5E:CF:DD:5B:8A:1E:D2:99:EB:0D:46:5B:53:2B:E8:5A"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.machembe.abp",
+      "sha256_cert_fingerprints": [
+        "46:1E:E5:96:F9:C6:F2:77:8F:83:67:F8:15:70:B4:35:5E:CF:DD:5B:8A:1E:D2:99:EB:0D:46:5B:53:2B:E8:5A"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.machembe.ofisi",
+      "sha256_cert_fingerprints": [
+        "46:1E:E5:96:F9:C6:F2:77:8F:83:67:F8:15:70:B4:35:5E:CF:DD:5B:8A:1E:D2:99:EB:0D:46:5B:53:2B:E8:5A"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.machembe.mikopo",
+      "sha256_cert_fingerprints": [
+        "46:1E:E5:96:F9:C6:F2:77:8F:83:67:F8:15:70:B4:35:5E:CF:DD:5B:8A:1E:D2:99:EB:0D:46:5B:53:2B:E8:5A"
+      ]
+    }
   }
 ]
