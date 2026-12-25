@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2A50A8">
+<title>Mac-Hospital</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0e1c30;--mut:#5a6880;--line:#e6eaf2;--pan:#f4f6fb;--blue:#2A50A8;--red:#D7232A;--green:#1a7f37;--amber:#c87800}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--pan)}
+a{color:var(--blue)}
+.hd{background:linear-gradient(155deg,#3a60c2,var(--blue) 55%,#1c3f86);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px}
+.hd h1{margin:0;font-size:17px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{background:rgba(255,255,255,.2);border:0;color:#fff;width:38px;height:38px;border-radius:50%;font-size:16px;flex:0 0 auto}
+.wrap{max-width:820px;margin:0 auto;padding:14px 14px 40px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;box-shadow:0 2px 6px rgba(16,32,60,.05)}
+.tile .big{font-size:26px;font-weight:800;line-height:1}.tile .lb{font-size:13px;color:var(--mut);margin-top:3px}
+.tile .ico{font-size:22px;float:right}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.mbtn{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 12px;text-align:center;font-weight:700;font-size:14px;position:relative}
+.mbtn .e{font-size:26px;display:block;margin-bottom:6px}
+.mbtn .cnt{position:absolute;top:8px;right:10px;background:var(--red);color:#fff;border-radius:999px;font-size:12px;min-width:20px;height:20px;line-height:20px;padding:0 5px;font-weight:700}
+.search{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;font-size:15px;background:#fff}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px;box-shadow:0 2px 6px rgba(16,32,60,.04)}
+.card.tap{cursor:pointer}
+.nm{font-weight:700}.sub{font-size:12.5px;color:var(--mut)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.row:first-child{border-top:0}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+.s-mapokezi{background:#eef1f6;color:var(--mut)}.s-daktari{background:#e6f0ff;color:var(--blue)}.s-famasi{background:#fff2e0;color:var(--amber)}.s-malipo{background:#e4f5ea;color:var(--green)}.s-imekamilika{background:#eef1f6;color:var(--mut)}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-size:15px;font-weight:700;text-align:center;margin-top:8px}
+.btn.g{background:#fff;color:var(--blue);border:1px solid var(--line)}.btn.red{background:var(--red)}.btn.ok{background:var(--green)}.btn.amber{background:var(--amber)}
+.btn:disabled{opacity:.5}
+label{font-size:13px;color:var(--mut);display:block;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:11px;font-size:16px;background:#fff;color:var(--ink);font-family:inherit}
+.vg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:10px;border:1px solid var(--line);background:#fff;border-radius:10px;font-weight:600;color:var(--ink)}.seg button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.empty{text-align:center;color:var(--mut);padding:40px 16px}
+.spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:s 1s linear infinite;margin:40px auto}@keyframes s{to{transform:rotate(360deg)}}
+.pill{display:inline-flex;align-items:center;gap:5px;background:var(--pan);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12.5px;margin:3px 4px 0 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0e1c30;color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;z-index:60;opacity:0;transition:.25s;max-width:90%}.toast.on{opacity:1}
+.mut{color:var(--mut)}.sm{font-size:13px}.b{font-weight:700}.center{text-align:center}
+.login{max-width:360px;margin:0 auto;padding:44px 20px;text-align:center}.login .x{font-size:52px}.login h1{margin:6px 0;color:var(--blue)}.login p{color:var(--mut);font-size:14px;margin:0 0 16px}.login input{margin-bottom:10px;text-align:left}.err{color:var(--red);font-size:13px;min-height:18px}
+dialog{border:0;border-radius:16px;padding:0;max-width:480px;width:95%;box-shadow:0 20px 60px rgba(0,0,0,.3)}dialog::backdrop{background:rgba(10,20,40,.5)}.dlg{padding:18px}
+.meds .mi{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div id="app"><div class="spin"></div></div>
+<div class="toast" id="toast"></div>
+<dialog id="dlg"></dialog>
+<script>
+const SB='https://tajxjovqsagjxdxrdjrm.supabase.co',KEY='sb_publishable_2g_gKeXCe6QpETo6jmi4Uw_ti7vnrTO',EM='@machembe.app';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const money=n=>'TSh '+Math.round(+n||0).toLocaleString('en-US');
+const today=()=>new Date().toLocaleDateString('en-CA');
+const jwtSub=t=>{try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub}catch{return null}};
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
+function md(h){$('dlg').innerHTML='<div class="dlg">'+h+'</div>';if(!$('dlg').open)$('dlg').showModal()}
+function cl(){if($('dlg').open)$('dlg').close()}
+
+const STAT={mapokezi:['Mapokezi','s-mapokezi'],daktari:['Kwa daktari','s-daktari'],famasi:['Famasi','s-famasi'],malipo:['Malipo','s-malipo'],imekamilika:['Imekamilika','s-imekamilika']};
+const ROLES={admin:'Msimamizi',daktari:'Daktari',muuguzi:'Muuguzi',mapokezi:'Mapokezi',famasi:'Mfamasia',malipo:'Keshia'};
+const SECS={ // which roles may open each section
+  mapokezi:['admin','mapokezi','muuguzi'],daktari:['admin','daktari'],famasi:['admin','famasi'],malipo:['admin','malipo','mapokezi'],
+  wagonjwa:['admin','daktari','muuguzi','mapokezi','malipo','famasi'],dawa:['admin','famasi'],watumiaji:['admin']};
+const can=s=>(SECS[s]||[]).includes(ROLE);
+
+let SES=jget('hosp.ses',null), ROLE='none', ME=jget('hosp.me',null);
+let view='home', loading=true, VIS=[], TODAY={n:0,rev:0}, DRUGS=[], STAFF=[], PROFILES=[];
+
+/* ---- auth ---- */
+async function login(u,pw){const email=u.includes('@')?u:u+EM;const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})});const j=await r.json();if(!r.ok||!j.access_token)throw new Error(j.error_description||j.msg||'Imeshindikana kuingia');SES={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user&&j.user.id};jset('hosp.ses',SES)}
+async function refresh(){if(!SES?.rt)throw 0;const r=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:SES.rt})});const j=await r.json();if(!r.ok||!j.access_token){SES=null;jset('hosp.ses',null);throw 0}SES={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user&&j.user.id};jset('hosp.ses',SES)}
+async function tok(){if(SES&&SES.exp<Date.now()+60000)await refresh();return SES?.at}
+function logout(){SES=null;ROLE='none';ME=null;jset('hosp.ses',null);jset('hosp.me',null);view='home';render()}
+async function api(path,opt={}){const h={apikey:KEY,'Content-Type':'application/json',...(opt.h||{})};const t=await tok();if(t)h.Authorization='Bearer '+t;
+  const r=await fetch(SB+'/rest/v1/'+path,{method:opt.m||'GET',headers:h,body:opt.b?JSON.stringify(opt.b):undefined});
+  if(r.status===401){await refresh();return api(path,opt)}
+  if(!r.ok){let e='';try{e=(await r.json()).message}catch{}throw new Error(e||('Hitilafu '+r.status))}
+  if(r.status===204)return null;const x=await r.text();return x?JSON.parse(x):null}
+async function rpc(fn){const t=await tok();const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+t}});return r.ok?r.json():null}
+
+async function boot(){loading=true;render();
+  try{ROLE=(await rpc('hosp_role'))||'none';
+   const uid=SES.uid||jwtSub(SES.at);const p=await api('profiles?select=username,name&id=eq.'+uid);ME=(p&&p[0])||ME;jset('hosp.me',ME);
+   if(ROLE==='none'){loading=false;render();return}
+   await loadHome();
+  }catch(e){window._err=e.message}
+  loading=false;render()}
+async function loadHome(){
+  VIS=await api("visits?select=*,patients(pno,name,sex,phone,age_years,dob)&status=neq.imekamilika&order=created_at&limit=500")||[];
+  const t=await api("visits?select=total,paid&closed_at=gte."+today()+"T00:00:00&limit=1000")||[];
+  TODAY={n:t.length,rev:t.filter(v=>v.paid).reduce((s,v)=>s+(+v.total||0),0)};
+}
+const qcount=s=>VIS.filter(v=>v.status===s).length;
+
+/* ---- helpers ---- */
+const ageOf=p=>{if(p.age_years)return p.age_years+' miaka';if(p.dob){const y=Math.floor((Date.now()-new Date(p.dob))/3.156e10);return y+' miaka'}return '—'};
+const sexL=s=>s==='ke'?'Ke':s==='me'?'Me':'';
+const vtotal=v=>(v.services||[]).reduce((s,x)=>s+(+x.price||0),0)+(v.meds||[]).reduce((s,m)=>s+(+m.price||0)*(+m.qty||0),0);
+
+/* ---- render root ---- */
+function render(){const app=$('app');
+  if(!SES){renderLogin();return}
+  if(loading){app.innerHTML=`<div class="hd"><h1>Mac-Hospital</h1></div><div class="spin"></div>`;return}
+  if(ROLE==='none'){app.innerHTML=`<div class="hd"><h1>Mac-Hospital</h1><button class="ic" onclick="logout()">⎋</button></div><div class="empty"><p>Akaunti yako haijapewa ruhusa kwenye Mac-Hospital bado.</p><p class="sm">Mwambie msimamizi (admin) akuongeze kwenye "Watumiaji".</p></div>`;return}
+  if(window._err){app.innerHTML=`<div class="hd"><h1>Mac-Hospital</h1><button class="ic" onclick="window._err=null;boot()">⟳</button></div><div class="empty"><p>${esc(window._err)}</p><button class="btn" style="max-width:220px;margin:0 auto" onclick="window._err=null;boot()">Jaribu tena</button></div>`;return}
+  const titles={home:'Mac-Hospital',mapokezi:'Mapokezi',daktari:'Kituo cha Daktari',famasi:'Famasi',malipo:'Malipo',wagonjwa:'Wagonjwa',dawa:'Stoo ya Dawa',watumiaji:'Watumiaji'};
+  const back=view==='home'?`<span style="width:38px"></span>`:`<button class="ic" onclick="view='home';render()">←</button>`;
+  const rf=view==='home'?`<button class="ic" onclick="boot()">⟳</button>`:`<button class="ic" onclick="refreshSec()">⟳</button>`;
+  app.innerHTML=`<div class="hd">${back}<h1>${esc(titles[view]||'Mac-Hospital')}</h1>${rf}${view==='home'?`<button class="ic" onclick="acctMenu()">⋮</button>`:''}</div><div id="body"></div>`;
+  paintBody();
+}
+function refreshSec(){if(view==='dawa')loadDrugs();else if(view==='watumiaji')loadStaff();else{loadHome().then(render)}}
+function paintBody(){const el=$('body');if(!el)return;
+  if(view==='home')el.innerHTML=homeView();
+  else if(view==='mapokezi')el.innerHTML=queueView('mapokezi');
+  else if(view==='daktari')el.innerHTML=queueView('daktari');
+  else if(view==='famasi')el.innerHTML=queueView('famasi');
+  else if(view==='malipo')el.innerHTML=queueView('malipo');
+  else if(view==='wagonjwa')el.innerHTML=patientsView();
+  else if(view==='dawa')el.innerHTML=drugsView();
+  else if(view==='watumiaji')el.innerHTML=staffView();
+}
+
+/* ---- home ---- */
+function homeView(){
+  const stations=[['mapokezi','🩺','Mapokezi'],['daktari','👨‍⚕️','Daktari'],['famasi','💊','Famasi'],['malipo','💵','Malipo'],['wagonjwa','📋','Wagonjwa'],['dawa','📦','Stoo ya Dawa'],['watumiaji','👥','Watumiaji']];
+  return `<div class="wrap">
+   <div class="grid2">
+     <div class="tile"><span class="ico">👥</span><div class="big">${VIS.length}</div><div class="lb">Foleni (wanaosubiri)</div></div>
+     <div class="tile"><span class="ico">💵</span><div class="big">${money(TODAY.rev)}</div><div class="lb">Mapato leo · ${TODAY.n} wamekamilisha</div></div>
+   </div>
+   <div class="menu">
+     ${stations.filter(s=>can(s[0])).map(s=>{const c=['mapokezi','daktari','famasi','malipo'].includes(s[0])?qcount(s[0]):0;return `<button class="mbtn" onclick="openSec('${s[0]}')"><span class="e">${s[1]}</span>${esc(s[2])}${c?`<span class="cnt">${c}</span>`:''}</button>`}).join('')}
+   </div>
+   <p class="sm mut center" style="margin-top:16px">Umeingia kama <b>${esc(ME?ME.name||ME.username:'')}</b> · ${esc(ROLES[ROLE]||ROLE)}</p>
+  </div>`;
+}
+function openSec(s){view=s;if(s==='dawa'&&!DRUGS.length)return loadDrugs();if(s==='watumiaji')return loadStaff();render()}
+function acctMenu(){md(`<h2>${esc(ME?ME.name||ME.username:'')}</h2><p class="sm mut">${esc(ROLES[ROLE]||ROLE)}</p>
+  <button class="btn g" onclick="cl();boot()">Sasisha</button>
+  <button class="btn" style="margin-top:8px" onclick="logout();cl()">Toka</button>
+  <button class="btn g" style="margin-top:8px" onclick="cl()">Funga</button>`)}
+
+/* ---- queues (mapokezi/daktari/famasi/malipo) ---- */
+function queueView(st){
+  const list=VIS.filter(v=>v.status===st);
+  let head='';
+  if(st==='mapokezi')head=`<button class="btn" onclick="newPatientDlg()">＋ Msajili mgonjwa & anza mahudhurio</button>`;
+  return `<div class="wrap">${head}
+    <div class="sm mut" style="margin:12px 0 6px">${STAT[st][0]} · ${list.length} wanaosubiri</div>
+    ${list.length?list.map(v=>{const p=v.patients||{};return `<div class="card tap" onclick="visitDlg('${v.id}')">
+      <div style="display:flex;justify-content:space-between"><div><span class="nm">${esc(p.name||'—')}</span> <span class="sub">${esc(p.pno||'')}</span><div class="sub">${esc(ageOf(p))}${sexL(p.sex)?' · '+sexL(p.sex):''}${v.complaint?' · '+esc(v.complaint.slice(0,28)):''}</div></div>
+       <span class="tag ${STAT[v.status][1]}">${STAT[v.status][0]}</span></div></div>`}).join(''):'<div class="empty">Hakuna mgonjwa kwenye foleni hii.</div>'}
+  </div>`;
+}
+
+/* ---- patient registration + start visit ---- */
+let NP={};
+function newPatientDlg(){NP={sex:'me'};md(`<h2>Msajili mgonjwa</h2>
+  <label>Jina kamili</label><input id="np_name">
+  <label>Jinsia</label><div class="seg"><button id="sxm" class="on" onclick="NP.sex='me';sxt()">Mwanaume</button><button id="sxf" onclick="NP.sex='ke';sxt()">Mwanamke</button></div>
+  <div class="vg"><div><label>Umri (miaka)</label><input id="np_age" type="number" inputmode="numeric"></div><div><label>Namba ya simu</label><input id="np_phone" type="tel" inputmode="tel"></div></div>
+  <label>Mkoa / Wilaya / Kijiji</label><div class="vg" style="grid-template-columns:1fr 1fr"><input id="np_region" placeholder="Mkoa"><input id="np_district" placeholder="Wilaya"></div><input id="np_village" placeholder="Kijiji/Mtaa" style="margin-top:8px">
+  <label>Ndugu wa karibu (jina & simu)</label><div class="vg" style="grid-template-columns:1fr 1fr"><input id="np_nok" placeholder="Jina"><input id="np_nokp" placeholder="Simu"></div>
+  <button class="btn" id="npb" onclick="saveNewPatient()">Sajili & anza mahudhurio</button>
+  <button class="btn g" onclick="cl()">Ghairi</button>
+  <p class="sm mut center" style="margin-top:8px">Mgonjwa wa zamani? <a href="#" onclick="cl();view='wagonjwa';render();return false">Mtafute hapa</a></p>`)}
+function sxt(){$('sxm').className=NP.sex==='me'?'on':'';$('sxf').className=NP.sex==='ke'?'on':''}
+async function saveNewPatient(){const name=$('np_name').value.trim();if(!name)return toast('Andika jina.');
+  const body={name,sex:NP.sex,age_years:+$('np_age').value||null,phone:$('np_phone').value.trim()||null,region:$('np_region').value.trim()||null,district:$('np_district').value.trim()||null,village:$('np_village').value.trim()||null,nok:$('np_nok').value.trim()||null,nok_phone:$('np_nokp').value.trim()||null};
+  const b=$('npb');b.disabled=true;b.textContent='Inasajili…';
+  try{const rows=await api('patients',{m:'POST',b:body,h:{Prefer:'return=representation'}});const pt=rows[0];
+   await startVisit(pt);}catch(e){toast(e.message);b.disabled=false;b.textContent='Sajili & anza mahudhurio'}}
+async function startVisit(pt){
+  try{const rows=await api('visits',{m:'POST',b:{patient_id:pt.id,status:'mapokezi'},h:{Prefer:'return=representation'}});const v=rows[0];v.patients=pt;VIS.push(v);cl();toast('Mgonjwa '+pt.pno+' amesajiliwa');triageDlg(v.id)}catch(e){toast(e.message)}}
+
+/* ---- visit detail router by status ---- */
+function visitDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;
+  if(v.status==='mapokezi')triageDlg(id);else if(v.status==='daktari')doctorDlg(id);else if(v.status==='famasi')pharmDlg(id);else if(v.status==='malipo')billDlg(id);}
+
+/* ---- triage (vitals) ---- */
+function triageDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;const p=v.patients||{};const vt=v.vitals||{};
+  md(`<h2 style="margin:0">${esc(p.name)}</h2><div class="sm mut">${esc(p.pno)} · ${esc(ageOf(p))} ${sexL(p.sex)?'· '+sexL(p.sex):''}</div>
+   <label>Malalamiko ya mgonjwa</label><textarea id="t_comp" rows="2">${esc(v.complaint||'')}</textarea>
+   <div class="sm b" style="margin-top:12px">Vipimo vya awali</div>
+   <div class="vg"><div><label>Joto (°C)</label><input id="t_temp" type="number" step="0.1" inputmode="decimal" value="${vt.temp||''}"></div><div><label>Uzito (kg)</label><input id="t_wt" type="number" step="0.1" inputmode="decimal" value="${vt.weight||''}"></div></div>
+   <div class="vg"><div><label>Shinikizo BP (juu/chini)</label><div style="display:flex;gap:6px"><input id="t_sys" type="number" inputmode="numeric" placeholder="120" value="${vt.bp_sys||''}"><input id="t_dia" type="number" inputmode="numeric" placeholder="80" value="${vt.bp_dia||''}"></div></div><div><label>Mapigo (/min)</label><input id="t_pulse" type="number" inputmode="numeric" value="${vt.pulse||''}"></div></div>
+   <div class="vg"><div><label>Pumzi (/min)</label><input id="t_resp" type="number" inputmode="numeric" value="${vt.resp||''}"></div><div><label>SpO₂ (%)</label><input id="t_spo2" type="number" inputmode="numeric" value="${vt.spo2||''}"></div></div>
+   <button class="btn" id="tb" onclick="saveTriage('${id}')">Peleka kwa daktari →</button>
+   <button class="btn g" onclick="cl()">Funga</button>`)}
+async function saveTriage(id){const v=VIS.find(x=>x.id===id);const vitals={temp:$('t_temp').value||null,weight:$('t_wt').value||null,bp_sys:$('t_sys').value||null,bp_dia:$('t_dia').value||null,pulse:$('t_pulse').value||null,resp:$('t_resp').value||null,spo2:$('t_spo2').value||null};
+  const body={complaint:$('t_comp').value.trim()||null,vitals,status:'daktari',updated_at:new Date().toISOString()};
+  const b=$('tb');b.disabled=true;try{await api('visits?id=eq.'+id,{m:'PATCH',b:body,h:{Prefer:'return=minimal'}});Object.assign(v,body);cl();toast('Amepelekwa kwa daktari');render()}catch(e){toast(e.message);b.disabled=false}}
+
+/* ---- doctor ---- */
+async function doctorDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;const p=v.patients||{};
+  if(!DRUGS.length){try{DRUGS=await api('drugs?select=*&active=eq.true&order=name')||[]}catch(e){}}
+  window._v=v;if(!v.meds)v.meds=[];if(!v.services)v.services=[];
+  const vt=v.vitals||{};
+  let hist=[];try{hist=await api('visits?select=vno,diagnosis,created_at&patient_id=eq.'+p.id+'&status=eq.imekamilika&order=created_at.desc&limit=5')||[]}catch(e){}
+  md(`<h2 style="margin:0">${esc(p.name)}</h2><div class="sm mut">${esc(p.pno)} · ${esc(ageOf(p))} ${sexL(p.sex)?'· '+sexL(p.sex):''}</div>
+   <div class="card" style="margin-top:10px;background:var(--pan)"><div class="sm b">Vipimo</div><div class="sm">🌡️ ${vt.temp||'—'}°C · ⚖️ ${vt.weight||'—'}kg · 🩸 ${vt.bp_sys||'—'}/${vt.bp_dia||'—'} · 💓 ${vt.pulse||'—'} · 🫁 ${vt.resp||'—'} · SpO₂ ${vt.spo2||'—'}%</div>
+     ${v.complaint?`<div class="sm" style="margin-top:6px"><b>Malalamiko:</b> ${esc(v.complaint)}</div>`:''}</div>
+   ${hist.length?`<div class="sm mut" style="margin:4px 0">Historia: ${hist.map(h=>esc((h.diagnosis||'—')+' ('+(h.created_at||'').slice(0,10)+')')).join('; ')}</div>`:''}
+   <label>Utambuzi (diagnosis)</label><input id="d_dx" value="${esc(v.diagnosis||'')}">
+   <label>Maelezo / maelekezo</label><textarea id="d_notes" rows="2">${esc(v.dx_notes||'')}</textarea>
+   <div class="sm b" style="margin-top:12px">Dawa <button class="btn g" style="display:inline-block;width:auto;padding:5px 12px;margin:0 0 0 6px" onclick="addMedDlg('${id}')">＋ Ongeza</button></div>
+   <div class="meds" id="d_meds">${medLines(v)}</div>
+   <div class="sm b" style="margin-top:12px">Huduma/vipimo (ada) <button class="btn g" style="display:inline-block;width:auto;padding:5px 12px;margin:0 0 0 6px" onclick="addSvcDlg('${id}')">＋ Ongeza</button></div>
+   <div class="meds" id="d_svc">${svcLines(v)}</div>
+   <div class="row" style="border-top:1px solid var(--line);margin-top:8px"><span class="b">Jumla ya makisio</span><b style="color:var(--blue)">${money(vtotal(v))}</b></div>
+   <button class="btn" id="db" onclick="saveDoctor('${id}',true)">Hifadhi & peleka →</button>
+   <button class="btn g" onclick="saveDoctor('${id}',false)">Hifadhi tu</button>
+   <button class="btn g" onclick="cl()">Funga</button>`);
+  // fix button label after insert (status with meds)
+  const db=$('db');if(db)db.textContent=(v.meds&&v.meds.length)?'Hifadhi & peleka Famasi →':'Hifadhi & peleka Malipo →';
+}
+function medLines(v){if(!v.meds||!v.meds.length)return '<div class="sm mut">Hakuna dawa bado.</div>';
+  return v.meds.map((m,i)=>`<div class="mi"><div><div class="b sm">${esc(m.name)}</div><div class="sub">${esc(String(m.qty))} ${esc(m.unit||'')} · ${esc(m.instr||'')} · ${money((+m.price||0)*(+m.qty||0))}</div></div><button class="ic" style="background:var(--pan);color:var(--red)" onclick="rmMed('${v.id}',${i})">×</button></div>`).join('')}
+function svcLines(v){if(!v.services||!v.services.length)return '<div class="sm mut">Hakuna huduma bado.</div>';
+  return v.services.map((s,i)=>`<div class="mi"><div class="b sm">${esc(s.name)}</div><div style="display:flex;gap:8px;align-items:center"><b>${money(s.price)}</b><button class="ic" style="background:var(--pan);color:var(--red)" onclick="rmSvc('${v.id}',${i})">×</button></div></div>`).join('')}
+function stashDoc(v){const dx=$('d_dx');if(dx)v.diagnosis=dx.value.trim()||null;const dn=$('d_notes');if(dn)v.dx_notes=dn.value.trim()||null}
+function addMedDlg(id){const v=VIS.find(x=>x.id===id);stashDoc(v);
+  md(`<h2>Ongeza dawa</h2><label>Chagua dawa</label><select id="m_drug" onchange="mdprice()">${DRUGS.length?'<option value="">— chagua —</option>'+DRUGS.map((d,i)=>`<option value="${i}">${esc(d.name)} (${money(d.price)}/${esc(d.unit)})</option>`).join(''):'<option value="">(Hakuna dawa kwenye stoo — ongeza kwenye Stoo ya Dawa)</option>'}</select>
+   <div class="vg"><div><label>Kiasi</label><input id="m_qty" type="number" inputmode="numeric" value="1"></div><div><label>Bei kwa kipimo</label><input id="m_price" type="number" inputmode="numeric"></div></div>
+   <label>Maelekezo ya matumizi</label><input id="m_instr" placeholder="mf. 1x3 kwa siku 5">
+   <button class="btn" onclick="addMed('${id}')">Ongeza</button><button class="btn g" onclick="doctorDlg('${id}')">Rudi</button>`);
+}
+function mdprice(){const i=$('m_drug').value;if(i!==''){const d=DRUGS[+i];$('m_price').value=d.price||0}}
+function addMed(id){const v=VIS.find(x=>x.id===id);const i=$('m_drug').value;const qty=+$('m_qty').value||1;const price=+$('m_price').value||0;
+  if(i===''&&!DRUGS.length)return toast('Ongeza dawa kwenye stoo kwanza.');if(i==='')return toast('Chagua dawa.');
+  const d=DRUGS[+i];v.meds.push({drug_id:d.id,name:d.name,unit:d.unit,qty,price,instr:$('m_instr').value.trim()||'',dispensed:false});doctorDlg(id)}
+function rmMed(id,i){const v=VIS.find(x=>x.id===id);stashDoc(v);v.meds.splice(i,1);doctorDlg(id)}
+function addSvcDlg(id){const v=VIS.find(x=>x.id===id);stashDoc(v);md(`<h2>Ongeza huduma / ada</h2><label>Jina la huduma</label><input id="s_name" placeholder="mf. Ada ya daktari" list="svl"><datalist id="svl"><option value="Ada ya daktari"><option value="Ada ya usajili"><option value="Kipimo cha maabara"><option value="Huduma ya kujeruhiwa"></datalist>
+  <label>Bei (TSh)</label><input id="s_price" type="number" inputmode="numeric">
+  <button class="btn" onclick="addSvc('${id}')">Ongeza</button><button class="btn g" onclick="doctorDlg('${id}')">Rudi</button>`)}
+function addSvc(id){const v=VIS.find(x=>x.id===id);const n=$('s_name').value.trim();if(!n)return toast('Andika jina.');v.services.push({name:n,price:+$('s_price').value||0});doctorDlg(id)}
+function rmSvc(id,i){const v=VIS.find(x=>x.id===id);stashDoc(v);v.services.splice(i,1);doctorDlg(id)}
+async function saveDoctor(id,forward){const v=VIS.find(x=>x.id===id);const body={diagnosis:$('d_dx').value.trim()||null,dx_notes:$('d_notes').value.trim()||null,meds:v.meds,services:v.services,doctor_uid:SES.uid,doctor_name:ME?ME.name||ME.username:null,total:vtotal(v),updated_at:new Date().toISOString()};
+  if(forward)body.status=(v.meds&&v.meds.length)?'famasi':'malipo';
+  const b=$('db');if(b)b.disabled=true;
+  try{await api('visits?id=eq.'+id,{m:'PATCH',b:body,h:{Prefer:'return=minimal'}});Object.assign(v,body);cl();toast(forward?'Imehifadhiwa & kupelekwa':'Imehifadhiwa');render()}catch(e){toast(e.message);if(b)b.disabled=false}}
+
+/* ---- pharmacy ---- */
+function pharmDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;const p=v.patients||{};
+  md(`<h2 style="margin:0">${esc(p.name)}</h2><div class="sm mut">${esc(p.pno)} · Dawa alizoandikiwa</div>
+   <div class="meds" style="margin-top:10px">${(v.meds||[]).length?v.meds.map(m=>`<div class="mi"><div><div class="b sm">${esc(m.name)} ${m.dispensed?'<span style="color:var(--green)">✓</span>':''}</div><div class="sub">${esc(String(m.qty))} ${esc(m.unit||'')} · ${esc(m.instr||'')} · ${money((+m.price||0)*(+m.qty||0))}</div></div></div>`).join(''):'<div class="sm mut">Hakuna dawa.</div>'}</div>
+   <div class="row" style="margin-top:8px"><span class="b">Jumla ya dawa</span><b>${money((v.meds||[]).reduce((s,m)=>s+(+m.price||0)*(+m.qty||0),0))}</b></div>
+   <button class="btn amber" id="fb" onclick="dispense('${id}')">Toa dawa & peleka malipo →</button>
+   <button class="btn g" onclick="cl()">Funga</button>`)}
+async function dispense(id){const v=VIS.find(x=>x.id===id);const b=$('fb');b.disabled=true;b.textContent='Inatoa…';
+  try{
+   for(const m of (v.meds||[])){if(m.drug_id&&!m.dispensed){const d=DRUGS.find(x=>x.id===m.drug_id);if(d){const ns=Math.max(0,(+d.stock||0)-(+m.qty||0));await api('drugs?id=eq.'+m.drug_id,{m:'PATCH',b:{stock:ns,updated_at:new Date().toISOString()},h:{Prefer:'return=minimal'}});d.stock=ns}}m.dispensed=true}
+   await api('visits?id=eq.'+id,{m:'PATCH',b:{meds:v.meds,status:'malipo',updated_at:new Date().toISOString()},h:{Prefer:'return=minimal'}});
+   v.status='malipo';cl();toast('Dawa zimetolewa');render()}catch(e){toast(e.message);b.disabled=false;b.textContent='Toa dawa & peleka malipo →'}}
+
+/* ---- billing ---- */
+function billDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;const p=v.patients||{};const tot=vtotal(v);
+  md(`<h2 style="margin:0">${esc(p.name)}</h2><div class="sm mut">${esc(p.pno)} · Ankara</div>
+   <div class="card" style="margin-top:10px">${(v.services||[]).map(s=>`<div class="row"><span>${esc(s.name)}</span><b>${money(s.price)}</b></div>`).join('')}${(v.meds||[]).map(m=>`<div class="row"><span>${esc(m.name)} ×${esc(String(m.qty))}</span><b>${money((+m.price||0)*(+m.qty||0))}</b></div>`).join('')}
+     <div class="row" style="font-size:18px"><span class="b">JUMLA</span><b style="color:var(--green)">${money(tot)}</b></div></div>
+   <label>Njia ya malipo</label><div class="seg"><button class="on" id="py_cash" onclick="PAYT='cash';pyt()">Taslimu</button><button id="py_nhif" onclick="PAYT='nhif';pyt()">NHIF</button><button id="py_chf" onclick="PAYT='chf';pyt()">CHF/iCHF</button></div>
+   <button class="btn ok" id="bb" onclick="closeBill('${id}',${tot})">Thibitisha malipo & funga</button>
+   <button class="btn g" onclick="cl()">Funga</button>`);window.PAYT='cash'}
+function pyt(){['cash','nhif','chf'].forEach(x=>{const b=$('py_'+x);if(b)b.className=window.PAYT===x?'on':''})}
+async function closeBill(id,tot){const v=VIS.find(x=>x.id===id);const b=$('bb');b.disabled=true;b.textContent='Inahifadhi…';
+  try{await api('visits?id=eq.'+id,{m:'PATCH',b:{pay_type:window.PAYT||'cash',total:tot,paid:true,status:'imekamilika',closed_at:new Date().toISOString(),updated_at:new Date().toISOString()},h:{Prefer:'return=minimal'}});
+   VIS=VIS.filter(x=>x.id!==id);TODAY.n++;TODAY.rev+=tot;cl();toast('Malipo yamekamilika · '+money(tot));render()}catch(e){toast(e.message);b.disabled=false;b.textContent='Thibitisha malipo & funga'}}
+
+/* ---- patients + EMR ---- */
+let PQ='';
+function patientsView(){return `<div class="wrap"><input class="search" placeholder="Tafuta kwa jina, namba (P...) au simu…" value="${esc(PQ)}" oninput="PQ=this.value" onkeydown="if(event.key==='Enter')searchPatients()">
+   <button class="btn" style="margin-top:8px" onclick="searchPatients()">Tafuta</button>
+   <div id="pres"><p class="sm mut center" style="padding:20px">Andika kisha bonyeza Tafuta.</p></div></div>`}
+async function searchPatients(){const q=PQ.trim();const el=$('pres');if(!el)return;el.innerHTML='<div class="spin"></div>';
+  try{let flt='order=created_at.desc&limit=30';if(q){const enc=encodeURIComponent('%'+q+'%');flt='or=(name.ilike.'+enc+',pno.ilike.'+enc+',phone.ilike.'+enc+')&limit=30'}
+   const list=await api('patients?select=*&'+flt)||[];
+   el.innerHTML=list.length?list.map(p=>`<div class="card tap" onclick="patientProfile('${p.id}')"><div class="nm">${esc(p.name)} <span class="sub">${esc(p.pno||'')}</span></div><div class="sub">${esc(ageOf(p))}${sexL(p.sex)?' · '+sexL(p.sex):''}${p.phone?' · '+esc(p.phone):''}</div></div>`).join(''):'<div class="empty">Hakuna mgonjwa aliyepatikana.</div>';
+  }catch(e){el.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
+async function patientProfile(id){
+  let p,hist;try{p=(await api('patients?select=*&id=eq.'+id))[0];hist=await api('visits?select=*&patient_id=eq.'+id+'&order=created_at.desc&limit=40')||[]}catch(e){return toast(e.message)}
+  md(`<h2 style="margin:0">${esc(p.name)}</h2><div class="sm mut">${esc(p.pno)} · ${esc(ageOf(p))} ${sexL(p.sex)?'· '+sexL(p.sex):''}</div>
+   <div class="sm" style="margin-top:6px">${p.phone?'📞 '+esc(p.phone)+' · ':''}${esc([p.village,p.district,p.region].filter(Boolean).join(', ')||'—')}${p.nok?'<br>Ndugu: '+esc(p.nok)+(p.nok_phone?' ('+esc(p.nok_phone)+')':''):''}</div>
+   ${can('mapokezi')?`<button class="btn" onclick="startVisitExisting('${id}')">＋ Anza mahudhurio mapya</button>`:''}
+   <div class="sm b" style="margin:14px 0 6px">Historia ya matibabu (EMR) · ${hist.length}</div>
+   ${hist.length?hist.map(v=>`<div class="card" style="cursor:default"><div style="display:flex;justify-content:space-between"><span class="sm b">${esc((v.created_at||'').slice(0,10))} · ${esc(v.vno||'')}</span><span class="tag ${STAT[v.status][1]}">${STAT[v.status][0]}</span></div>
+     ${v.diagnosis?`<div class="sm"><b>Utambuzi:</b> ${esc(v.diagnosis)}</div>`:''}${(v.meds||[]).length?`<div class="sub">Dawa: ${esc(v.meds.map(m=>m.name).join(', '))}</div>`:''}${v.paid?`<div class="sub">Malipo: ${money(v.total)} (${esc(v.pay_type||'')})</div>`:''}</div>`).join(''):'<div class="sm mut">Hakuna mahudhurio bado.</div>'}
+   <button class="btn g" style="margin-top:10px" onclick="cl()">Funga</button>`)}
+async function startVisitExisting(id){try{const p=(await api('patients?select=*&id=eq.'+id))[0];await startVisit(p);view='mapokezi';render()}catch(e){toast(e.message)}}
+
+/* ---- drug stock ---- */
+async function loadDrugs(){view='dawa';DRUGS=[];render();try{DRUGS=await api('drugs?select=*&order=name')||[]}catch(e){window._secErr=e.message}render()}
+function drugsView(){return `<div class="wrap">${can('dawa')?`<button class="btn" onclick="drugDlg()">＋ Ongeza dawa</button>`:''}
+   <div class="sm mut" style="margin:12px 0 6px">Dawa ${DRUGS.length}</div>
+   ${DRUGS.length?DRUGS.map(d=>{const low=(+d.stock||0)<=(+d.reorder||0);return `<div class="card tap" onclick="drugDlg('${d.id}')"><div style="display:flex;justify-content:space-between"><div><span class="nm">${esc(d.name)}</span><div class="sub">${money(d.price)}/${esc(d.unit)}${d.expiry?' · exp '+esc(d.expiry):''}</div></div>
+     <div style="text-align:right"><b style="color:${low?'var(--red)':'var(--green)'}">${esc(String(d.stock||0))}</b><div class="sub">${esc(d.unit||'')}${low?' · pungufu':''}</div></div></div></div>`}).join(''):'<div class="empty">Hakuna dawa bado. Bonyeza "Ongeza dawa".</div>'}
+  </div>`}
+function drugDlg(id){const d=id?DRUGS.find(x=>x.id===id):{name:'',unit:'kidonge',price:'',stock:'',reorder:'',expiry:'',active:true};
+  md(`<h2>${id?'Hariri dawa':'Dawa mpya'}</h2>
+   <label>Jina la dawa</label><input id="g_name" value="${esc(d.name)}">
+   <div class="vg"><div><label>Kipimo</label><input id="g_unit" value="${esc(d.unit||'kidonge')}" list="unl"><datalist id="unl"><option value="kidonge"><option value="chupa"><option value="sindano"><option value="mrija"><option value="paketi"></datalist></div><div><label>Bei (TSh)</label><input id="g_price" type="number" inputmode="numeric" value="${d.price||''}"></div></div>
+   <div class="vg"><div><label>Kiasi kilichopo</label><input id="g_stock" type="number" inputmode="numeric" value="${d.stock||''}"></div><div><label>Kiwango cha tahadhari</label><input id="g_re" type="number" inputmode="numeric" value="${d.reorder||''}"></div></div>
+   <label>Tarehe ya mwisho (expiry)</label><input id="g_exp" type="date" value="${esc(d.expiry||'')}">
+   <button class="btn" onclick="saveDrug('${id||''}')">Hifadhi</button>
+   ${id?`<button class="btn red" onclick="delDrug('${id}')">Futa</button>`:''}
+   <button class="btn g" onclick="cl()">Ghairi</button>`)}
+async function saveDrug(id){const name=$('g_name').value.trim();if(!name)return toast('Andika jina.');const body={name,unit:$('g_unit').value.trim()||'kidonge',price:+$('g_price').value||0,stock:+$('g_stock').value||0,reorder:+$('g_re').value||0,expiry:$('g_exp').value||null,active:true,updated_at:new Date().toISOString()};
+  try{if(id)await api('drugs?id=eq.'+id,{m:'PATCH',b:body,h:{Prefer:'return=minimal'}});else await api('drugs',{m:'POST',b:body,h:{Prefer:'return=minimal'}});cl();toast('Imehifadhiwa');DRUGS=await api('drugs?select=*&order=name')||[];render()}catch(e){toast(e.message)}}
+async function delDrug(id){if(!confirm('Futa dawa hii?'))return;try{await api('drugs?id=eq.'+id,{m:'DELETE',h:{Prefer:'return=minimal'}});DRUGS=DRUGS.filter(x=>x.id!==id);cl();toast('Imefutwa');render()}catch(e){toast(e.message)}}
+
+/* ---- staff & roles (admin) ---- */
+async function loadStaff(){view='watumiaji';STAFF=[];PROFILES=[];render();try{STAFF=await api('hosp_staff?select=*')||[];PROFILES=await api('profiles?select=id,username,name,role')||[]}catch(e){window._secErr=e.message}render()}
+function staffView(){const roleOf=uid=>{const s=STAFF.find(x=>x.uid===uid);return s?s.role:null};
+  return `<div class="wrap"><p class="sm mut">Mpe kila mtumiaji wa Machembe jukumu kwenye hospitali. Wasio na jukumu hawawezi kuingia.</p>
+   ${PROFILES.map(p=>{const r=roleOf(p.id);return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><span class="nm">${esc(p.name||p.username)}</span><div class="sub">@${esc(p.username)}${r?' · <b style="color:var(--green)">'+esc(ROLES[r]||r)+'</b>':' · <span class="mut">hana jukumu</span>'}</div></div>
+     <select onchange="setRole('${p.id}','${esc(p.name||p.username)}',this.value)" style="width:auto"><option value="">—</option>${Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${r===k?'selected':''}>${v}</option>`).join('')}</select></div></div>`}).join('')}
+  </div>`}
+async function setRole(uid,name,role){try{if(!role){await api('hosp_staff?uid=eq.'+uid,{m:'DELETE',h:{Prefer:'return=minimal'}});STAFF=STAFF.filter(x=>x.uid!==uid)}
+   else{await api('hosp_staff',{m:'POST',b:{uid,role,name},h:{Prefer:'resolution=merge-duplicates,return=minimal'}});const ex=STAFF.find(x=>x.uid===uid);if(ex)ex.role=role;else STAFF.push({uid,role,name})}
+   toast('Jukumu limehifadhiwa');render()}catch(e){toast(e.message)}}
+
+/* ---- login ---- */
+function renderLogin(){$('app').innerHTML=`<div class="login"><div class="x">🏥</div><h1>Mac-Hospital</h1><p>Mfumo wa Kituo cha Afya. Ingia kwa jina lako la Mac POS.</p>
+   <input id="lu" type="text" autocapitalize="none" autocomplete="username" placeholder="Jina la mtumiaji">
+   <input id="lp" type="password" autocomplete="current-password" placeholder="Nenosiri">
+   <div class="err" id="le"></div>
+   <button class="btn" id="lb" onclick="doLogin()">Ingia</button></div>`}
+async function doLogin(){const u=$('lu').value.trim().toLowerCase(),p=$('lp').value,b=$('lb');if(!u||!p){$('le').textContent='Jaza vyote.';return}b.disabled=true;b.textContent='Inaingia…';try{await login(u,p);await boot()}catch(e){$('le').textContent=e.message;b.disabled=false;b.textContent='Ingia'}}
+
+Object.assign(window,{render,logout,boot,openSec,acctMenu,newPatientDlg,sxt,saveNewPatient,visitDlg,triageDlg,saveTriage,doctorDlg,addMedDlg,mdprice,addMed,rmMed,addSvcDlg,addSvc,rmSvc,saveDoctor,pharmDlg,dispense,billDlg,pyt,closeBill,patientsView,searchPatients,patientProfile,startVisitExisting,loadDrugs,drugDlg,saveDrug,delDrug,loadStaff,setRole,doLogin,refreshSec});
+if(SES)boot();else render();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
