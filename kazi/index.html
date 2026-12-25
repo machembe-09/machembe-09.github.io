@@ -247,5 +247,108 @@ Object.assign(window,{render,paint,taskDlg,selPri,selSt,saveTask,delTask,cycle,m
 if(SES)loadAll();else render();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
+<!--MACLOCK-->
+<style>
+#macLock{position:fixed;inset:0;z-index:2147483600;background:#f3f5f9;display:none;align-items:flex-start;justify-content:center;overflow:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#macLock .mlc{width:100%;max-width:360px;margin:11vh auto 0;padding:24px;box-sizing:border-box}
+#macLock h1{font-size:23px;color:#102a43;margin:0 0 6px;line-height:1.2}
+#macLock p{color:#5b7083;margin:0 0 14px;font-size:15px}
+#macLock input{width:100%;box-sizing:border-box;font-size:22px;text-align:center;letter-spacing:6px;padding:14px;border:2px solid #cfdbe8;border-radius:12px;margin:8px 0;background:#fff;color:#102a43}
+#macLock button{width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;margin-top:8px;cursor:pointer}
+#macLock .b-pri{background:#00377D;color:#fff}
+#macLock .b-sec{background:#fff;color:#00377D;border:2px solid #00377D}
+#macLock .b-link{background:none;color:#5b7083;font-weight:600;margin-top:14px}
+#macLock .ml-err{color:#c62828;font-size:14px;min-height:18px;margin:2px 0}
+</style>
+<div id="macLock"><div class="mlc" id="mlBody"></div></div>
+<script>
+(function(){
+  var KEY='machembe.lock', SALT='machembe:';
+  var el=document.getElementById('macLock'), body=document.getElementById('mlBody'), locked=false;
+  function L(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+  function save(v){localStorage.setItem(KEY,JSON.stringify(v))}
+  function appName(){var t=(document.title||'Machembe').split(/[\u2014\u00b7\-(]/)[0].trim();return t||'Machembe'}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  async function hash(p){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(SALT+p));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+  function show(){el.style.display='flex';document.documentElement.style.overflow='hidden'}
+  function hide(){el.style.display='none';document.documentElement.style.overflow=''}
+  function screenUnlock(){
+    var lk=L();
+    body.innerHTML='<h1>\uD83D\uDD12 '+esc(appName())+' imefungwa</h1><p>Weka PIN yako kuendelea.</p>'+
+      '<input id="mlPin" type="password" inputmode="numeric" maxlength="12" placeholder="PIN" autocomplete="off">'+
+      '<div class="ml-err" id="mlErr"></div>'+
+      '<button class="b-pri" id="mlGo">Fungua</button>'+
+      (lk&&lk.bio?'<button class="b-sec" id="mlBio">Tumia kidole / uso</button>':'')+
+      '<button class="b-link" id="mlForgot">Umesahau PIN? Toka</button>';
+    show();
+    var pin=document.getElementById('mlPin'); setTimeout(function(){pin&&pin.focus()},60);
+    document.getElementById('mlGo').onclick=doUnlock;
+    pin.onkeydown=function(e){if(e.key==='Enter')doUnlock()};
+    var b=document.getElementById('mlBio'); if(b)b.onclick=tryBio;
+    document.getElementById('mlForgot').onclick=forgot;
+    if(lk&&lk.bio)setTimeout(tryBio,400);
+  }
+  async function doUnlock(){
+    var pin=document.getElementById('mlPin'), err=document.getElementById('mlErr'), lk=L();
+    var h=await hash(pin.value);
+    if(lk&&h===lk.pin){locked=false;hide()} else{err.textContent='PIN si sahihi';pin.value='';pin.focus()}
+  }
+  async function tryBio(){
+    var lk=L(); if(!lk||!lk.bio||!(navigator.credentials&&navigator.credentials.get))return;
+    try{
+      var id=Uint8Array.from(atob(lk.bio),function(c){return c.charCodeAt(0)});
+      await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:id,transports:['internal']}],userVerification:'required',timeout:60000}});
+      locked=false;hide();
+    }catch(e){}
+  }
+  function forgot(){
+    if(confirm('Ukisahau PIN, utatoka kwenye app zote za Machembe na utahitaji kuingia upya. Endelea?')){
+      try{localStorage.clear()}catch(e){} location.reload();
+    }
+  }
+  function screenSetup(){
+    body.innerHTML='<h1>\uD83D\uDD12 Weka ufunguo</h1><p>Linda app kwa PIN. Ufunguo huu hutumika kwa app zote za Machembe.</p>'+
+      '<input id="mlP1" type="password" inputmode="numeric" maxlength="12" placeholder="PIN mpya (tarakimu 4+)" autocomplete="off">'+
+      '<input id="mlP2" type="password" inputmode="numeric" maxlength="12" placeholder="Rudia PIN" autocomplete="off">'+
+      '<div class="ml-err" id="mlErr"></div>'+
+      '<button class="b-pri" id="mlSave">Hifadhi PIN</button>'+
+      '<button class="b-link" id="mlSkip">Baadaye</button>';
+    show();
+    document.getElementById('mlSave').onclick=doSetup;
+    document.getElementById('mlSkip').onclick=function(){sessionStorage.setItem('ml.skip','1');hide()};
+  }
+  async function doSetup(){
+    var p1=document.getElementById('mlP1').value, p2=document.getElementById('mlP2').value, err=document.getElementById('mlErr');
+    if(!/^\d{4,}$/.test(p1)){err.textContent='PIN iwe tarakimu 4 au zaidi.';return}
+    if(p1!==p2){err.textContent='PIN hazifanani.';return}
+    var lk=L()||{}; lk.pin=await hash(p1); save(lk);
+    body.innerHTML='<h1>\u2705 PIN imehifadhiwa</h1><p>Je, uwashe kidole/uso kufungua haraka?</p>'+
+      '<button class="b-pri" id="mlEnBio">Washa kidole / uso</button>'+
+      '<button class="b-link" id="mlDone">Si sasa</button>';
+    document.getElementById('mlEnBio').onclick=enableBio;
+    document.getElementById('mlDone').onclick=function(){locked=false;hide()};
+  }
+  async function enableBio(){
+    if(!(navigator.credentials&&navigator.credentials.create)){alert('Kifaa hiki hakina biometriki');locked=false;hide();return}
+    try{
+      var cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Machembe'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'machembe',displayName:'Machembe'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
+      var lk=L()||{}; lk.bio=btoa(String.fromCharCode.apply(null,new Uint8Array(cred.rawId))); save(lk);
+      locked=false;hide();
+    }catch(e){alert('Haikuwezekana kuwasha biometriki');locked=false;hide()}
+  }
+  function boot(){
+    var lk=L();
+    if(lk&&lk.pin){locked=true;screenUnlock()}
+    else if(!sessionStorage.getItem('ml.skip')){screenSetup()}
+  }
+  document.addEventListener('visibilitychange',function(){
+    var lk=L();
+    if(document.hidden){if(lk&&lk.pin)locked=true} else if(locked){screenUnlock()}
+  });
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+<!--/MACLOCK-->
+
 </body>
 </html>
