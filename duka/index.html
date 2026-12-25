@@ -60,7 +60,7 @@ dialog::backdrop{background:rgba(10,20,40,.5)}
 <div class="toast" id="toast"></div>
 <dialog id="dlg"></dialog>
 <script>
-const SB='https://tajxjovqsagjxdxrdjrm.supabase.co',KEY='sb_publishable_2g_gKeXCe6QpETo6jmi4Uw_ti7vnrTO';
+const SB='https://tajxjovqsagjxdxrdjrm.supabase.co',KEY='sb_publishable_2g_gKeXCe6QpETo6jmi4Uw_ti7vnrTO',EM='@machembe.app';
 const $=id=>document.getElementById(id);
 const T=n=>'TSh '+Math.round(+n||0).toLocaleString('en-US');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -207,10 +207,10 @@ function prodView(id){const p=PROD.find(x=>x.id===id);if(!p)return;const imgs=im
 }
 
 /* ---------------- Owner ---------------- */
-function ownerEntry(){if(isOwner()){view='admin';render()}else md(`<h2>Ingia (mmiliki)</h2><p class="sm mut">Tumia akaunti yako ya Machembe (ileile ya POS).</p>
-  <label>Barua pepe</label><input id="oe" type="email"><label>Nenosiri</label><input id="op" type="password"><p class="sm" style="color:var(--red);min-height:18px" id="oer"></p>
+function ownerEntry(){if(isOwner()){view='admin';render()}else md(`<h2>Ingia (mmiliki)</h2><p class="sm mut">Tumia jina la mtumiaji na nenosiri lako la Mac POS (kama "admin").</p>
+  <label>Jina la mtumiaji</label><input id="oe" type="text" autocapitalize="none" autocomplete="username" placeholder="admin"><label>Nenosiri</label><input id="op" type="password"><p class="sm" style="color:var(--red);min-height:18px" id="oer"></p>
   <button class="btn" id="ob" onclick="doOwnerLogin()">Ingia</button><button class="btn g" style="margin-top:8px" onclick="cl()">Ghairi</button>`)}
-async function doOwnerLogin(){const e=$('oe').value.trim(),p=$('op').value,b=$('ob');if(!e||!p){$('oer').textContent='Jaza vyote.';return}b.disabled=true;b.textContent='Inaingia…';try{await login(e,p);cl();view='admin';await loadShop()}catch(x){$('oer').textContent=x.message;b.disabled=false;b.textContent='Ingia'}}
+async function doOwnerLogin(){const u=$('oe').value.trim().toLowerCase(),p=$('op').value,b=$('ob');if(!u||!p){$('oer').textContent='Jaza vyote.';return}const e=u.includes('@')?u:u+EM;b.disabled=true;b.textContent='Inaingia…';try{await login(e,p);cl();view='admin';await loadShop()}catch(x){$('oer').textContent=x.message;b.disabled=false;b.textContent='Ingia'}}
 const STAT=[['new','Mpya','t-new'],['confirmed','Imethibitishwa','t-ok'],['packed','Imeandaliwa','t-ok'],['out','Njiani','t-ok'],['delivered','Imefika','t-done'],['cancelled','Imeghairiwa','t-mut']];
 const statInfo=s=>STAT.find(x=>x[0]===s)||['new','Mpya','t-new'];
 let ofilter='';

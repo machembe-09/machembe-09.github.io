@@ -54,7 +54,7 @@ input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12
 <body>
 <div id="app"></div>
 <script>
-const SB='https://tajxjovqsagjxdxrdjrm.supabase.co',KEY='sb_publishable_2g_gKeXCe6QpETo6jmi4Uw_ti7vnrTO';
+const SB='https://tajxjovqsagjxdxrdjrm.supabase.co',KEY='sb_publishable_2g_gKeXCe6QpETo6jmi4Uw_ti7vnrTO',EM='@machembe.app';
 const $=id=>document.getElementById(id);
 const T=n=>'TSh '+Math.round(n||0).toLocaleString('en-US');
 const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -213,16 +213,17 @@ function render(){
 function renderLogin(){
   $('app').innerHTML=`<div class="login">
     <img src="./icon-192.png" alt="Mac-ABP">
-    <h1>Mac-ABP</h1><p>All Business Profit — ingia kwa akaunti yako ya Machembe (ileile ya POS/Mac Pesa).</p>
-    <input id="em" type="email" inputmode="email" autocomplete="username" placeholder="Barua pepe">
+    <h1>Mac-ABP</h1><p>All Business Profit — ingia kwa jina la mtumiaji na nenosiri lako la Mac POS/Mac Pesa (kama "admin").</p>
+    <input id="em" type="text" autocapitalize="none" autocomplete="username" placeholder="Jina la mtumiaji (kama admin)">
     <input id="pw" type="password" autocomplete="current-password" placeholder="Nenosiri">
     <div class="err" id="le"></div>
     <button class="btn" id="lb" onclick="doLogin()">Ingia</button>
   </div>`;
 }
 async function doLogin(){
-  const em=$('em').value.trim(),pw=$('pw').value,b=$('lb');
-  if(!em||!pw){$('le').textContent='Jaza barua pepe na nenosiri.';return}
+  const u=$('em').value.trim().toLowerCase(),pw=$('pw').value,b=$('lb');
+  if(!u||!pw){$('le').textContent='Jaza jina la mtumiaji na nenosiri.';return}
+  const em=u.includes('@')?u:u+EM;
   b.textContent='Inaingia…';b.disabled=true;
   try{await login(em,pw);const c=jget('abp.cache',null);if(c&&Date.now()-c.t<6e5){D=c.D}render();fetchAll()}
   catch(e){$('le').textContent=e.message;b.textContent='Ingia';b.disabled=false}
