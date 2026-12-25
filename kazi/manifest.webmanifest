@@ -1,0 +1,18 @@
+{
+  "id": "/kazi/",
+  "name": "Mac-Kazi — Usimamizi wa Kazi",
+  "short_name": "Mac-Kazi",
+  "description": "Panga, gawa na fuatilia kazi za timu ya Machembe",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "lang": "sw",
+  "background_color": "#2A50A8",
+  "theme_color": "#2A50A8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
