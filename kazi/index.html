@@ -79,7 +79,10 @@ const ST={todo:['Hazijaanza','st-todo'],doing:['Inaendelea','st-doing'],done:['I
 const STORD=['doing','todo','done'];
 
 let SES=jget('kazi.ses',null), ME=jget('kazi.me',null), TEAM=[], TASKS=[], loading=true;
-let fStatus='', fMine=false, fProj='', q='', vmode='list';
+let fStatus='', fMine=false, fProj='', q='', vmode='list', view='home', perfP='mwezi', PERF=null;
+const money=n=>'TSh '+Math.round(+n||0).toLocaleString('en-US');
+const roleLbl=r=>({ceo:'Mkurugenzi',meneja:'Meneja',muuzaji:'Muuzaji'}[r]||r||'');
+const PL={leo:'Leo',wiki:'Wiki hii',mwezi:'Mwezi huu',mwaka:'Mwaka huu'};
 
 async function login(u,pw){const email=u.includes('@')?u:u+EM;const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})});const j=await r.json();if(!r.ok||!j.access_token)throw new Error(j.error_description||j.msg||'Imeshindikana kuingia');SES={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user&&j.user.id};jset('kazi.ses',SES)}
 async function refresh(){if(!SES?.rt)throw 0;const r=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:SES.rt})});const j=await r.json();if(!r.ok||!j.access_token){SES=null;jset('kazi.ses',null);throw 0}SES={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user&&j.user.id};jset('kazi.ses',SES)}
@@ -109,9 +112,11 @@ function render(){const app=$('app');
   if(!SES){renderLogin();return}
   if(loading){app.innerHTML=`<div class="hd"><h1>Mac-Kazi</h1></div><div class="spin"></div>`;return}
   if(window._err){app.innerHTML=`<div class="hd"><h1>Mac-Kazi</h1><button class="ic" onclick="window._err=null;loadAll()">⟳</button></div><div class="empty"><p>${esc(window._err)}</p><button class="btn" style="max-width:220px;margin:0 auto" onclick="window._err=null;loadAll()">Jaribu tena</button></div>`;return}
+  if(view==='perf'){perfView();return}
   const over=TASKS.filter(isOver).length,leo=TASKS.filter(t=>t.status!=='done'&&t.due===today()).length,doing=TASKS.filter(t=>t.status==='doing').length;
   const projs=projects();
   app.innerHTML=`<div class="hd"><h1>Mac-Kazi</h1>
+    <button class="ic" onclick="view='perf';loadPerf()" title="Utendaji">📊</button>
     <button class="ic" onclick="vmode=vmode==='list'?'board':'list';render()" title="Mwonekano">${vmode==='list'?'▦':'☰'}</button>
     <button class="ic" onclick="loadAll()">⟳</button>
     <button class="ic" onclick="menu()">⋮</button></div>
@@ -179,6 +184,57 @@ function menu(){md(`<h2>${esc(ME?(ME.name||ME.username):'Menyu')}</h2><p class="
   <button class="btn g" style="margin-top:8px" onclick="logout();cl()">Toka</button>
   <button class="btn" style="margin-top:8px" onclick="cl()">Funga</button>`)}
 
+/* ---- Utendaji wa wafanyakazi ---- */
+function range(p){const d=new Date(),z=n=>String(n).padStart(2,'0'),ymd=dt=>dt.getFullYear()+'-'+z(dt.getMonth()+1)+'-'+z(dt.getDate());const b=ymd(d);let a;
+  if(p==='leo')a=b;else if(p==='wiki'){const t=new Date(d);t.setDate(d.getDate()-6);a=ymd(t)}else if(p==='mwaka')a=d.getFullYear()+'-01-01';else a=d.getFullYear()+'-'+z(d.getMonth()+1)+'-01';return[a,b]}
+function fmtRange(a,b){const f=x=>new Date(x+'T00:00').toLocaleDateString('sw-TZ',{day:'numeric',month:'short',year:'numeric'});return a===b?f(a):f(a)+' – '+f(b)}
+async function loadPerf(){PERF={loading:true};render();const [a,b]=range(perfP);
+  const byId={},byUser={},byName={};TEAM.forEach(p=>{byId[p.id]=p;byUser[p.username]=p;if(p.name)byName[p.name.toLowerCase()]=p});
+  const W={};const ensure=p=>{const id=p?p.id:'_';if(!W[id])W[id]={who:p,tasks:[],sales:[],loans:[]};return W[id]};
+  TEAM.forEach(p=>ensure(p));
+  TASKS.forEach(t=>{if(t.status!=='done'||!t.done_at)return;const dd=t.done_at.slice(0,10);if(dd<a||dd>b)return;ensure(byUser[t.assignee]||null).tasks.push(t)});
+  try{
+   const sales=await api('records?collection=eq.sales&deleted=eq.false&select=data&updated_at=gte.'+a+'T00:00:00&limit=10000')||[];
+   sales.forEach(r=>{const s=r.data||{};const dt=(s.date||'').slice(0,10);if(dt<a||dt>b)return;ensure(byId[s.user]||null).sales.push(s)});
+   const loans=await api('loan_records?c=eq.loans&select=data,updated_by&limit=10000')||[];
+   loans.forEach(r=>{const l=r.data||{};const dt=(l.start||'').slice(0,10);if(dt<a||dt>b)return;const p=(l.officer&&byName[l.officer.toLowerCase()])||byId[r.updated_by]||null;ensure(p).loans.push(l)});
+  }catch(e){PERF={err:e.message};render();return}
+  PERF={a,b,W};render();
+}
+function pmet(w){const done=w.tasks.length,late=w.tasks.filter(t=>t.due&&t.done_at.slice(0,10)>t.due).length;const salesN=w.sales.length,salesV=w.sales.reduce((s,x)=>s+(+x.paid||0),0),loansN=w.loans.length,loansV=w.loans.reduce((s,x)=>s+(+x.amount||0),0);return{done,late,ontime:done-late,salesN,salesV,loansN,loansV}}
+function perfView(){const app=$('app');
+  app.innerHTML=`<div class="hd"><button class="ic" onclick="view='home';render()">←</button><h1>Utendaji wa Wafanyakazi</h1><button class="ic" onclick="loadPerf()">⟳</button></div>
+   <div class="wrap"><div class="chips">${Object.entries(PL).map(([k,v])=>`<button class="chip ${perfP===k?'on':''}" onclick="perfP='${k}';loadPerf()">${v}</button>`).join('')}</div><div id="perfBody"></div></div>`;
+  const el=$('perfBody');if(!el)return;
+  if(!PERF||PERF.loading){el.innerHTML='<div class="spin"></div>';return}
+  if(PERF.err){el.innerHTML=`<div class="empty"><p>${esc(PERF.err)}</p><button class="btn" style="max-width:220px;margin:0 auto" onclick="loadPerf()">Jaribu tena</button></div>`;return}
+  const ws=Object.values(PERF.W).filter(w=>w.who);
+  let tDone=0,tSalesN=0,tSalesV=0,tLoansV=0,tLoansN=0;ws.forEach(w=>{const m=pmet(w);tDone+=m.done;tSalesN+=m.salesN;tSalesV+=m.salesV;tLoansV+=m.loansV;tLoansN+=m.loansN});
+  ws.sort((x,y)=>{const mx=pmet(x),my=pmet(y);return(my.salesV-mx.salesV)||(my.done-mx.done)});
+  el.innerHTML=`<p class="sm mut" style="margin:4px 0 10px">${esc(PL[perfP])} · ${esc(fmtRange(PERF.a,PERF.b))}</p>
+   <div class="stats"><div class="stat blue"><b>${tDone}</b><span>Kazi zimekamilika</span></div><div class="stat"><b>${tSalesN}</b><span>Mauzo</span></div></div>
+   <div class="tk" style="display:block;cursor:default"><div style="display:flex;justify-content:space-between"><span>Thamani ya mauzo</span><b style="color:var(--blue)">${money(tSalesV)}</b></div>${tLoansN?`<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><span>Mikopo iliyotolewa (${tLoansN})</span><b style="color:var(--blue)">${money(tLoansV)}</b></div>`:''}</div>
+   <div class="sechd">Kwa kila mfanyakazi</div>
+   ${ws.map(w=>{const m=pmet(w);return `<div class="tk" onclick="workerDlg('${w.who.id}')"><div class="t">
+     <div class="ti">${esc(w.who.name||w.who.username)} <span class="sm mut">· ${esc(roleLbl(w.who.role))}</span></div>
+     <div class="meta"><span>✅ ${m.done} kazi${m.late?` · <span style="color:var(--red)">${m.late} kuchelewa</span>`:''}</span>${m.salesN?`<span>🛒 ${m.salesN} · ${money(m.salesV)}</span>`:''}${m.loansN?`<span>💰 ${m.loansN} · ${money(m.loansV)}</span>`:''}${!m.done&&!m.salesN&&!m.loansN?'<span class="mut">Hakuna kumbukumbu</span>':''}</div>
+    </div><button class="stbtn">Kina »</button></div>`}).join('')}
+   <p class="sm mut" style="margin-top:14px">Mauzo yanachotwa Mac POS, mikopo Mac Pesa, kazi hapa Mac-Kazi. Muuzaji huona utendaji wake pekee.</p>`;
+}
+function workerDlg(id){const w=PERF.W[id];if(!w)return;const m=pmet(w);
+  md(`<h2 style="margin:0 0 2px">${esc(w.who.name||w.who.username)}</h2><div class="sm mut">${esc(roleLbl(w.who.role))} · ${esc(PL[perfP])}</div>
+   <div class="tk" style="display:block;cursor:default;margin-top:12px">
+    <div style="display:flex;justify-content:space-between"><span>Kazi kwa wakati</span><b style="color:var(--green)">${m.ontime}</b></div>
+    <div style="display:flex;justify-content:space-between;margin-top:5px"><span>Kazi zilizochelewa</span><b style="color:var(--red)">${m.late}</b></div>
+    <div style="display:flex;justify-content:space-between;margin-top:5px"><span>Mauzo (${m.salesN})</span><b>${money(m.salesV)}</b></div>
+    ${m.loansN?`<div style="display:flex;justify-content:space-between;margin-top:5px"><span>Mikopo (${m.loansN})</span><b>${money(m.loansV)}</b></div>`:''}</div>
+   ${w.tasks.length?`<div class="sechd">Kazi zilizokamilika (${w.tasks.length})</div>`+w.tasks.map(t=>`<div class="tk done" style="cursor:default"><div class="t"><div class="ti">${esc(t.title)}</div><div class="meta"><span>${esc(fmtDue(t.done_at.slice(0,10)))}</span>${t.due&&t.done_at.slice(0,10)>t.due?'<span class="due over">Imechelewa</span>':'<span style="color:var(--green)">Kwa wakati</span>'}</div></div></div>`).join(''):''}
+   ${w.sales.length?`<div class="sechd">Mauzo (${w.sales.length})</div>`+w.sales.slice(0,50).map(s=>`<div class="tk" style="cursor:default"><div class="t"><div class="ti">${money(s.paid)} <span class="sm mut">· ${s.type==='wh'?'Jumla':'Rejareja'}</span></div><div class="meta"><span>📅 ${esc(s.date||'')}</span></div></div></div>`).join(''):''}
+   ${w.loans.length?`<div class="sechd">Mikopo iliyotolewa (${w.loans.length})</div>`+w.loans.map(l=>`<div class="tk" style="cursor:default"><div class="t"><div class="ti">${money(l.amount)} <span class="sm mut">· ${esc(l.no||'')}</span></div><div class="meta"><span>📅 ${esc(l.start||'')}</span></div></div></div>`).join(''):''}
+   ${!w.tasks.length&&!w.sales.length&&!w.loans.length?'<div class="empty">Hakuna kumbukumbu kwa kipindi hiki.</div>':''}
+   <button class="btn g" style="margin-top:12px" onclick="cl()">Funga</button>`);
+}
+
 function renderLogin(){$('app').innerHTML=`<div class="login">
    <img src="./icon-192.png" alt="Mac-Kazi"><h1>Mac-Kazi</h1><p>Panga na gawa kazi za timu. Ingia kwa jina lako la Mac POS (kama "admin").</p>
    <input id="lu" type="text" autocapitalize="none" autocomplete="username" placeholder="Jina la mtumiaji">
@@ -187,7 +243,7 @@ function renderLogin(){$('app').innerHTML=`<div class="login">
    <button class="btn" id="lb" onclick="doLogin()">Ingia</button></div>`}
 async function doLogin(){const u=$('lu').value.trim().toLowerCase(),p=$('lp').value,b=$('lb');if(!u||!p){$('le').textContent='Jaza vyote.';return}b.disabled=true;b.textContent='Inaingia…';try{await login(u,p);await loadAll()}catch(e){$('le').textContent=e.message;b.disabled=false;b.textContent='Ingia'}}
 
-Object.assign(window,{render,paint,taskDlg,selPri,selSt,saveTask,delTask,cycle,menu,logout,loadAll,doLogin});
+Object.assign(window,{render,paint,taskDlg,selPri,selSt,saveTask,delTask,cycle,menu,logout,loadAll,doLogin,loadPerf,perfView,workerDlg});
 if(SES)loadAll();else render();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
