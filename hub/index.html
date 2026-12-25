@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Machembe</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#00377D">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f3f5f9;color:#102a43;min-height:100vh}
+  header{background:linear-gradient(135deg,#00377D,#0a4ea8);color:#fff;padding:26px 20px calc(26px + env(safe-area-inset-bottom,0)) 20px;
+         padding-top:calc(24px + env(safe-area-inset-top,0));text-align:center;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+  header img{width:62px;height:62px;border-radius:16px;background:#fff;padding:4px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  header h1{font-size:22px;font-weight:800;margin-top:10px;letter-spacing:.3px}
+  header p{font-size:13px;opacity:.9;margin-top:3px}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:18px}
+  a.app{background:#fff;border-radius:16px;padding:18px 12px 16px;text-decoration:none;color:inherit;
+        display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;overflow:hidden;
+        box-shadow:0 1px 6px rgba(16,42,67,.08);transition:transform .08s,box-shadow .15s}
+  a.app:active{transform:scale(.96);box-shadow:0 1px 4px rgba(16,42,67,.12)}
+  a.app .strip{position:absolute;top:0;left:0;right:0;height:5px}
+  a.app img{width:58px;height:58px;border-radius:14px;margin-top:4px}
+  a.app span{font-size:14px;font-weight:700;text-align:center;line-height:1.2}
+  a.app small{font-size:11px;color:#627d98;text-align:center;line-height:1.25}
+  footer{text-align:center;padding:10px 20px 28px;color:#9fb3c8;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <img src="icon-192.png" alt="Machembe">
+  <h1>Machembe</h1>
+  <p>App zote mahali pamoja</p>
+</header>
+<div class="grid" id="grid"></div>
+<footer>Machembe &middot; Tanzania</footer>
+<script>
+const apps=[
+ {n:'Mac POS',       d:'Mauzo ya duka',        u:'/',          i:'/icon-192.png',           c:'#00377D'},
+ {n:'Mac-Duka',      d:'Biashara mtandaoni',   u:'/duka/',     i:'/duka/icon-192.png',      c:'#0a7d2c'},
+ {n:'Mac-Agri Tech', d:'Masoko ya nafaka',     u:'/agri/',     i:'/agri/icon-192.png',      c:'#2e7d32'},
+ {n:'Mac-Hospital',  d:'Kituo cha afya',       u:'/hospital/', i:'/hospital/icon-192.png',  c:'#c62828'},
+ {n:'Mac-Kazi',      d:'Kazi za timu',         u:'/kazi/',     i:'/kazi/icon-192.png',      c:'#6a1b9a'},
+ {n:'Mac-ABP',       d:'Faida ya biashara',    u:'/abp/',      i:'/abp/icon-192.png',       c:'#ef6c00'},
+ {n:'Mac Ofisi',     d:'SMS na simu za ofisi', u:'/ofisi/',    i:'/ofisi/icon-192.png',     c:'#00695c'},
+ {n:'Mac Pesa',      d:'Mikopo',               u:'/mikopo/',   i:'/mikopo/icon-192.png',    c:'#1565c0'},
+];
+const g=document.getElementById('grid');
+g.innerHTML=apps.map(a=>`<a class="app" href="${a.u}">
+  <div class="strip" style="background:${a.c}"></div>
+  <img src="${a.i}" alt="${a.n}" onerror="this.style.visibility='hidden'">
+  <span>${a.n}</span><small>${a.d}</small></a>`).join('');
+</script>
+</body>
+</html>
