@@ -80,7 +80,7 @@ const UNITS=['gunia','debe','kg','tani','mfuko'];
 
 let tab='soko', listings=[], loading=true, SES=jget('agri.ses',null), isCeo=jget('agri.ceo',false);
 let fType='', fCrop='', fRegion='', q='';
-let wRegion=jget('agri.region','Dodoma'), WX=null, wLoading=false;
+let wRegion=jget('agri.region','Dodoma'), wLoc=jget('agri.loc',null), WX=null, wLoading=false, wxResults=[], wxTimer=null;
 
 /* ---- auth (owner moderation only) ---- */
 async function login(u,pw){const email=u.includes('@')?u:u+EM;const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})});const j=await r.json();if(!r.ok||!j.access_token)throw new Error(j.error_description||j.msg||'Imeshindikana kuingia');SES={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};jset('agri.ses',SES)}
@@ -97,11 +97,40 @@ async function loadListings(){loading=true;render();try{listings=await api('agri
 /* ---- weather ---- */
 const WC={0:['☀️','Jua kali'],1:['🌤️','Mawingu kidogo'],2:['⛅','Mawingu kiasi'],3:['☁️','Mawingu mengi'],45:['🌫️','Ukungu'],48:['🌫️','Ukungu'],51:['🌦️','Manyunyu hafifu'],53:['🌦️','Manyunyu'],55:['🌧️','Manyunyu mazito'],61:['🌧️','Mvua hafifu'],63:['🌧️','Mvua'],65:['🌧️','Mvua kubwa'],80:['🌦️','Mvua za ghafla'],81:['🌧️','Mvua za ghafla'],82:['⛈️','Mvua kubwa za ghafla'],95:['⛈️','Radi na mvua'],96:['⛈️','Radi na mvua ya mvua ya mawe'],99:['⛈️','Dhoruba ya radi']};
 const wc=c=>WC[c]||['🌡️','—'];
-async function loadWx(){wLoading=true;WX=null;render();const[lat,lon]=REGIONS[wRegion]||REGIONS.Dodoma;
-  try{const u='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=Africa%2FDar_es_Salaam&forecast_days=7';
-   const r=await fetch(u);if(!r.ok)throw 0;WX=await r.json();jset('agri.wx',{region:wRegion,t:Date.now(),data:WX})}
+function curLoc(){return wLoc||{lat:REGIONS[wRegion][0],lon:REGIONS[wRegion][1],label:wRegion}}
+async function loadWx(){wLoading=true;WX=null;render();const loc=curLoc();
+  try{const u='https://api.open-meteo.com/v1/forecast?latitude='+loc.lat+'&longitude='+loc.lon+'&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=Africa%2FDar_es_Salaam&forecast_days=7';
+   const r=await fetch(u);if(!r.ok)throw 0;WX=await r.json();jset('agri.wx',{loc,t:Date.now(),data:WX});wxSyncLoc()}
   catch(e){WX={err:1}}
   wLoading=false;render()}
+/* ---- utafutaji wa mahali (wilaya/kijiji) + GPS ---- */
+const WXR='style="padding:10px 12px;border:1px solid #d8e0ea;border-radius:10px;margin-top:6px;cursor:pointer;background:#fff;font-size:14px"';
+function wxSearch(qv){clearTimeout(wxTimer);const box=$('wxres');if(!qv||qv.trim().length<2){wxResults=[];if(box)box.innerHTML='';return}
+  wxTimer=setTimeout(async()=>{const b0=$('wxres');if(b0)b0.innerHTML='<div class="sm mut" style="padding:6px">Inatafuta…</div>';
+   try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(qv.trim())+'&count=10&language=sw&format=json');const j=await r.json();
+    wxResults=(j.results||[]).filter(x=>x.country_code==='TZ').map(x=>({lat:x.latitude,lon:x.longitude,label:[x.name,(x.admin3&&x.admin3!==x.name)?x.admin3:x.admin2,x.admin1].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ')}));
+    const b=$('wxres');if(!b)return;
+    b.innerHTML=wxResults.length?wxResults.map((x,i)=>'<div '+WXR+' onclick="pickIdx('+i+')">📍 '+esc(x.label)+'</div>').join(''):'<div class="sm mut" style="padding:6px">Hakuna mahali Tanzania.</div>';
+   }catch(e){const b=$('wxres');if(b)b.innerHTML='<div class="sm mut" style="padding:6px">Imeshindikana kutafuta. Angalia mtandao.</div>'}
+  },450)}
+function pickIdx(i){const x=wxResults[i];if(!x)return;wLoc={lat:+x.lat,lon:+x.lon,label:x.label};jset('agri.loc',wLoc);const q=$('wxq');if(q)q.value='';const b=$('wxres');if(b)b.innerHTML='';loadWx()}
+function useGps(){if(!navigator.geolocation)return toast('Simu haina GPS');toast('Inatafuta eneo lako…');
+  navigator.geolocation.getCurrentPosition(p=>{wLoc={lat:+p.coords.latitude.toFixed(4),lon:+p.coords.longitude.toFixed(4),label:'📍 Eneo langu'};jset('agri.loc',wLoc);loadWx()},
+   e=>toast('Imeshindikana kupata eneo. Ruhusu GPS kwa app hii.'),{enableHighAccuracy:true,timeout:10000,maximumAge:300000})}
+/* ---- arifa za hali ya hewa (push, mara 2 kwa siku) ---- */
+const WVAPID='BLlPBu4soUJQBylS1XcyLjLLfpxaJmMmOKkAKZCayhNSY4ovudu0oHMmiD_BnHvhkLrLeK5r4uVGdoecSBQ9Quw';
+const wb64u=x=>{x=x.replace(/-/g,'+').replace(/_/g,'/');const r=atob(x+'==='.slice((x.length+3)%4)),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a};
+function wxNotifOk(){try{return typeof Notification!=='undefined'&&Notification.permission==='granted'&&!!localStorage.getItem('agri_wx_push')}catch(e){return false}}
+async function wxNotifyOn(){const er=m=>{const e=$('wxne');if(e)e.textContent=m};
+  try{if(!('Notification'in window)||!navigator.serviceWorker||!('PushManager'in window))return er('Simu hii haiwezi kupokea arifa ndani ya app hii.');
+   const loc=curLoc();const pm=await Notification.requestPermission();if(pm!=='granted')return er('Arifa hazijaruhusiwa. Ruhusu arifa kwenye mipangilio ya simu kwa app hii.');
+   const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:wb64u(WVAPID)});
+   const j=sub.toJSON();await fetch(SB+'/rest/v1/agri_weather_subs?on_conflict=endpoint',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,lat:loc.lat,lon:loc.lon,place:loc.label})});
+   localStorage.setItem('agri_wx_push','1');toast('Arifa za hali ya hewa zimewashwa');render()}
+  catch(e){er('Imeshindwa kuwasha arifa: '+((e&&(e.msg||e.message))||''))}}
+async function wxNotifyOff(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){const ep=sub.endpoint;try{await fetch(SB+'/rest/v1/agri_weather_subs?endpoint=eq.'+encodeURIComponent(ep),{method:'DELETE',headers:{apikey:KEY}})}catch(e){}}localStorage.removeItem('agri_wx_push')}catch(e){}toast('Arifa zimezimwa');render()}
+async function wxSyncLoc(){if(!wxNotifOk())return;try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(!sub)return;const loc=curLoc();await fetch(SB+'/rest/v1/agri_weather_subs?endpoint=eq.'+encodeURIComponent(sub.endpoint),{method:'PATCH',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({lat:loc.lat,lon:loc.lon,place:loc.label})})}catch(e){}}
+function wxNotifyBtn(){const on=wxNotifOk();return '<button class="btn '+(on?'g':'blue')+'" style="margin-top:14px" onclick="'+(on?'wxNotifyOff()':'wxNotifyOn()')+'">'+(on?'🔕 Zima arifa za hali ya hewa':'🔔 Washa arifa (asubuhi na jioni)')+'</button><div class="sm mut center" id="wxne" style="margin-top:6px"></div>'}
 
 /* ---- render ---- */
 function render(){const app=$('app');
@@ -187,12 +216,19 @@ function wxView(){
        <div class="ds" style="margin-top:8px">💧 Unyevu ${c.relative_humidity_2m}% · 💨 Upepo ${Math.round(c.wind_speed_10m)} km/h</div></div>
      <div class="lc" style="padding:4px 13px">${d.time.map((t,i)=>{const w=wc(d.weather_code[i]);const dt=new Date(t+'T00:00');const lbl=i===0?'Leo':days[dt.getDay()];
         return `<div class="wrow"><span class="d">${lbl}</span><span class="ic2">${w[0]}</span><span class="rain">${d.precipitation_probability_max[i]!=null?'💧'+d.precipitation_probability_max[i]+'%':''}</span><span class="tt">${Math.round(d.temperature_2m_min[i])}° / ${Math.round(d.temperature_2m_max[i])}°</span></div>`}).join('')}</div>
-     <p class="sm mut center" style="margin-top:10px">Chanzo: Open-Meteo · ${esc(wRegion)}</p>`;
+     <p class="sm mut center" style="margin-top:10px">Chanzo: Open-Meteo · ${esc(curLoc().label)}</p>`;
   }
   return `<div class="wrap">
-    <label>Chagua mkoa</label>
-    <select onchange="wRegion=this.value;localStorage.setItem('agri.region',JSON.stringify(this.value));loadWx()">${Object.keys(REGIONS).map(r=>`<option ${wRegion===r?'selected':''}>${r}</option>`).join('')}</select>
-    <div style="margin-top:14px">${body}</div>
+    <label>Tafuta eneo (wilaya au kijiji)</label>
+    <input id="wxq" type="text" placeholder="mf. Madaba, Peramiho, Namtumbo…" autocomplete="off" oninput="wxSearch(this.value)">
+    <div id="wxres"></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:10px">
+      <select style="flex:1" onchange="wRegion=this.value;wLoc={lat:REGIONS[this.value][0],lon:REGIONS[this.value][1],label:this.value};jset('agri.loc',wLoc);localStorage.setItem('agri.region',JSON.stringify(this.value));loadWx()">${Object.keys(REGIONS).map(r=>`<option ${curLoc().label===r?'selected':''}>${r}</option>`).join('')}</select>
+      <button class="btn g" style="max-width:140px;white-space:nowrap" onclick="useGps()">📍 Eneo langu</button>
+    </div>
+    <div style="margin:10px 0 2px;font-size:15px">📍 <b>${esc(curLoc().label)}</b></div>
+    <div style="margin-top:12px">${body}</div>
+    ${wxNotifyBtn()}
   </div>`;
 }
 
