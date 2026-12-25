@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2A50A8">
+<title>Mac-Duka</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0e1c30;--mut:#5a6880;--line:#e6eaf2;--pan:#f4f6fb;--blue:#2A50A8;--red:#D7232A;--green:#1a7f37}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--pan)}
+a{color:var(--blue)}
+.hd{background:linear-gradient(155deg,#3a60c2,var(--blue) 55%,#1c3f86);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px}
+.hd h1{margin:0;font-size:18px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd button,.ic{background:rgba(255,255,255,.18);border:0;color:#fff;width:40px;height:40px;border-radius:50%;font-size:18px;position:relative;flex:0 0 auto}
+.badge{position:absolute;top:-3px;right:-3px;background:var(--red);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 4px;font-weight:700}
+.wrap{max-width:860px;margin:0 auto;padding:14px}
+.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:15px;background:#fff}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
+.cat{flex:0 0 auto;border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.cat.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.pc .img{aspect-ratio:1;background:#eef2f9 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#b6c2d6;font-size:30px}
+.pc .b{padding:10px;display:flex;flex-direction:column;gap:4px;flex:1}
+.pc .nm{font-size:14px;font-weight:600;line-height:1.25}.pc .pr{color:var(--blue);font-weight:800}
+.pc .cat2{font-size:11px;color:var(--mut)}
+.add{margin-top:auto;border:0;background:var(--blue);color:#fff;border-radius:10px;padding:9px;font-weight:700;font-size:14px}
+.qty{display:flex;align-items:center;gap:10px;margin-top:auto;justify-content:space-between}
+.qty button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:18px;font-weight:700;color:var(--blue)}
+.qty b{font-size:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(16,32,60,.04)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.row:first-child{border-top:0}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-size:16px;font-weight:700;text-align:center;box-shadow:0 4px 14px rgba(42,80,168,.28)}
+.btn:disabled{opacity:.5}.btn.g{background:#fff;color:var(--blue);border:1px solid var(--line);box-shadow:none}.btn.red{background:var(--red)}.btn.ok{background:var(--green)}
+label{font-size:13px;color:var(--mut);display:block;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;font-size:16px;background:#fff;color:var(--ink);font-family:inherit}
+.seg{display:flex;gap:8px}.seg button{flex:1;padding:11px;border:1px solid var(--line);background:#fff;border-radius:11px;font-weight:600;color:var(--ink)}.seg button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.empty{text-align:center;color:var(--mut);padding:50px 16px}
+.spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:s 1s linear infinite;margin:40px auto}@keyframes s{to{transform:rotate(360deg)}}
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.tabs button{flex:1;padding:14px;border:0;background:none;font-weight:700;color:var(--mut);font-size:14px;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--blue);border-bottom-color:var(--blue)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+.t-new{background:#fde8e9;color:var(--red)}.t-ok{background:#e6f0ff;color:var(--blue)}.t-done{background:#e4f5ea;color:var(--green)}.t-mut{background:#eef1f6;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0e1c30;color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;z-index:50;opacity:0;transition:.25s;max-width:90%}
+.toast.on{opacity:1}
+.fab{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(env(safe-area-inset-bottom) + 12px);background:linear-gradient(#fff0,#fff 30%);max-width:860px;margin:0 auto}
+.mut{color:var(--mut)}.sm{font-size:13px}.b{font-weight:700}.center{text-align:center}
+dialog{border:0;border-radius:16px;padding:0;max-width:460px;width:94%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,20,40,.5)}
+.dlg{padding:18px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<dialog id="dlg"></dialog>
+<script>
+const SB='https://tajxjovqsagjxdxrdjrm.supabase.co',KEY='sb_publishable_2g_gKeXCe6QpETo6jmi4Uw_ti7vnrTO';
+const $=id=>document.getElementById(id);
+const T=n=>'TSh '+Math.round(+n||0).toLocaleString('en-US');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
+function md(h){$('dlg').innerHTML='<div class="dlg">'+h+'</div>';if(!$('dlg').open)$('dlg').showModal()}
+function cl(){if($('dlg').open)$('dlg').close()}
+const telN=p=>{let x=String(p||'').replace(/\D/g,'');return x.startsWith('0')?'255'+x.slice(1):x.length===9?'255'+x:x};
+const pubImg=p=>p?(/^https?:/.test(p)?p:SB+'/storage/v1/object/public/duka/'+p):'';
+const imgsOf=p=>Array.isArray(p.images)&&p.images.length?p.images:(p.image?[p.image]:[]);
+const cover=p=>imgsOf(p)[0]||'';
+
+let PROD=[], SET={}, CART=jget('duka.cart',{}), view='shop', cat='', q='', SES=jget('duka.ses',null), ORDERS=[], atab='orders', loading=true;
+
+/* ---------------- Auth (owner) ---------------- */
+async function login(email,pw){const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})});const j=await r.json();if(!r.ok||!j.access_token)throw new Error(j.error_description||j.msg||'Imeshindikana kuingia');SES={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};jset('duka.ses',SES)}
+async function refresh(){if(!SES?.rt)throw 0;const r=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:SES.rt})});const j=await r.json();if(!r.ok||!j.access_token){SES=null;jset('duka.ses',null);throw 0}SES={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};jset('duka.ses',SES)}
+async function tok(){if(SES&&SES.exp<Date.now()+60000)await refresh();return SES?.at}
+const isOwner=()=>!!SES;
+function logout(){SES=null;jset('duka.ses',null);view='shop';render()}
+
+/* ---------------- Data ---------------- */
+async function api(path,opt={}){
+  const h={apikey:KEY,'Content-Type':'application/json',...(opt.h||{})};
+  if(opt.auth){const t=await tok();if(t)h.Authorization='Bearer '+t}
+  const r=await fetch(SB+'/rest/v1/'+path,{method:opt.m||'GET',headers:h,body:opt.b?JSON.stringify(opt.b):undefined});
+  if(r.status===401&&opt.auth){await refresh();return api(path,opt)}
+  if(!r.ok){let e='';try{e=(await r.json()).message}catch{}throw new Error(e||('Hitilafu '+r.status))}
+  if(r.status===204)return null;const t=await r.text();return t?JSON.parse(t):null;
+}
+async function loadShop(){
+  loading=true;render();
+  try{
+    const owner=isOwner();
+    PROD=await api('duka_products?select=*&'+(owner?'':'active=eq.true&')+'order=sort,name',{auth:owner});
+    const s=await api('duka_settings?id=eq.main&select=data');SET=(s&&s[0]&&s[0].data)||{};
+    if(owner)ORDERS=await api('duka_orders?select=*&order=created_at.desc&limit=300',{auth:true});
+  }catch(e){SET._err=e.message}
+  loading=false;render();
+}
+
+/* ---------------- Cart ---------------- */
+const cartCount=()=>Object.values(CART).reduce((s,q)=>s+q,0);
+const cartItems=()=>PROD.filter(p=>CART[p.id]>0).map(p=>({id:p.id,name:p.name,price:+p.price,qty:CART[p.id],image:p.image}));
+const subtotal=()=>cartItems().reduce((s,i)=>s+i.price*i.qty,0);
+function setQty(id,q){if(q<=0)delete CART[id];else CART[id]=q;jset('duka.cart',CART);render()}
+
+/* ---------------- Storefront ---------------- */
+function catList(){const set=new Set();PROD.forEach(p=>p.category&&set.add(p.category));return[...set].sort()}
+function shopView(){
+  const cats=catList();
+  const list=PROD.filter(p=>(!cat||p.category===cat)&&(!q||p.name.toLowerCase().includes(q.toLowerCase())));
+  return `<div class="wrap">
+    <input class="search" placeholder="Tafuta bidhaa…" value="${esc(q)}" oninput="q=this.value;renderGrid()">
+    <div class="cats"><button class="cat ${!cat?'on':''}" onclick="cat='';render()">Zote</button>${cats.map(c=>`<button class="cat ${cat===c?'on':''}" onclick="cat='${esc(c)}';render()">${esc(c)}</button>`).join('')}</div>
+    <div id="grid">${grid(list)}</div>
+    <div style="height:90px"></div>
+    <div class="center sm mut" style="padding:10px"><a href="#" onclick="ownerEntry();return false">Mimi ni mmiliki wa duka</a></div>
+  </div>
+  ${cartCount()?`<div class="fab"><button class="btn" onclick="view='cart';render()">Kikapu (${cartCount()}) · ${T(subtotal())}</button></div>`:''}`;
+}
+function grid(list){
+  if(!list.length)return '<div class="empty">Hakuna bidhaa' + (q||cat?' zinazolingana.':' bado. Mmiliki ataongeza hivi karibuni.')+'</div>';
+  return `<div class="grid">${list.map(p=>{const qn=CART[p.id]||0,cv=cover(p),n=imgsOf(p).length;return `<div class="pc">
+    <div class="img" onclick="prodView('${p.id}')" style="${cv?`background-image:url('${esc(pubImg(cv))}')`:''}">${cv?(n>1?`<span style="align-self:flex-end;margin:6px;background:rgba(14,28,48,.6);color:#fff;font-size:11px;padding:2px 7px;border-radius:999px">📷 ${n}</span>`:''):'🛒'}</div>
+    <div class="b"><div class="nm" onclick="prodView('${p.id}')">${esc(p.name)}</div><div class="cat2">${esc(p.category||'')}</div><div class="pr">${T(p.price)}</div>
+    ${qn>0?`<div class="qty"><button onclick="setQty('${p.id}',${qn-1})">−</button><b>${qn}</b><button onclick="setQty('${p.id}',${qn+1})">+</button></div>`:`<button class="add" onclick="setQty('${p.id}',1)">Ongeza</button>`}
+    </div></div>`}).join('')}</div>`;
+}
+function renderGrid(){const el=$('grid');if(el){const list=PROD.filter(p=>(!cat||p.category===cat)&&(!q||p.name.toLowerCase().includes(q.toLowerCase())));el.innerHTML=grid(list)}}
+function cartView(){
+  const items=cartItems();
+  if(!items.length)return `<div class="wrap"><div class="empty">Kikapu ni tupu.</div><button class="btn g" onclick="view='shop';render()">Rudi dukani</button></div>`;
+  return `<div class="wrap">
+    ${items.map(i=>`<div class="card"><div class="row" style="border:0;align-items:center"><div style="flex:1"><div class="b">${esc(i.name)}</div><div class="sm mut">${T(i.price)} kila moja</div></div>
+     <div class="qty" style="margin:0"><button onclick="setQty('${i.id}',${i.qty-1})">−</button><b>${i.qty}</b><button onclick="setQty('${i.id}',${i.qty+1})">+</button></div></div>
+     <div class="row"><span>Jumla</span><b>${T(i.price*i.qty)}</b></div></div>`).join('')}
+    <div class="card"><div class="row" style="border:0"><span>Bidhaa</span><b>${T(subtotal())}</b></div></div>
+    <div style="height:90px"></div>
+    <div class="fab"><button class="btn" onclick="view='checkout';render()">Endelea kuagiza · ${T(subtotal())}</button></div>
+  </div>`;
+}
+let CO={dtype:'delivery',pay:'cod',zone:'',name:'',phone:'',addr:'',note:''};
+function zones(){return Array.isArray(SET.zones)?SET.zones:[]}
+function deliveryFee(){if(CO.dtype!=='delivery')return 0;const z=zones().find(z=>z.name===CO.zone);return z?+z.fee||0:0}
+function checkoutView(){
+  const zs=zones();const sub=subtotal(),fee=deliveryFee();
+  return `<div class="wrap">
+    <div class="card">
+      <div class="seg"><button class="${CO.dtype==='delivery'?'on':''}" onclick="CO.dtype='delivery';render()">Niletewe</button><button class="${CO.dtype==='pickup'?'on':''}" onclick="CO.dtype='pickup';render()">Nitachukua mwenyewe</button></div>
+      <label>Jina lako</label><input value="${esc(CO.name)}" oninput="CO.name=this.value">
+      <label>Namba ya simu</label><input type="tel" inputmode="tel" value="${esc(CO.phone)}" oninput="CO.phone=this.value" placeholder="07...">
+      ${CO.dtype==='delivery'?`<label>Eneo (gharama ya usafirishaji)</label><select onchange="CO.zone=this.value;render()"><option value="">Chagua eneo…</option>${zs.map(z=>`<option ${CO.zone===z.name?'selected':''} value="${esc(z.name)}">${esc(z.name)} — ${T(z.fee)}</option>`).join('')}</select>
+      <label>Anwani kamili / maelezo ya mahali</label><textarea rows="2" oninput="CO.addr=this.value">${esc(CO.addr)}</textarea>`:'<p class="sm mut" style="margin-top:10px">Utachukua oda yako dukani.</p>'}
+      <label>Njia ya malipo</label>
+      <div class="seg" style="flex-wrap:wrap"><button class="${CO.pay==='cod'?'on':''}" onclick="CO.pay='cod';render()">${CO.dtype==='delivery'?'Lipa ukipokea':'Lipa dukani'}</button><button class="${CO.pay==='mobile'?'on':''}" onclick="CO.pay='mobile';render()">Mobile money</button>
+      <button disabled style="flex:1 1 100%;opacity:.5;cursor:not-allowed">💳 Lipa sasa ndani ya app · inakuja hivi karibuni</button></div>
+      ${CO.pay==='mobile'&&SET.payinfo?`<p class="sm" style="margin-top:8px;background:var(--pan);padding:10px;border-radius:10px">${esc(SET.payinfo)}</p>`:''}
+      <label>Maelezo ya ziada (si lazima)</label><input value="${esc(CO.note)}" oninput="CO.note=this.value">
+    </div>
+    <div class="card">
+      <div class="row"><span>Bidhaa</span><b>${T(sub)}</b></div>
+      ${CO.dtype==='delivery'?`<div class="row"><span>Usafirishaji${CO.zone?' ('+esc(CO.zone)+')':''}</span><b>${T(fee)}</b></div>`:''}
+      <div class="row" style="font-size:18px"><span class="b">Jumla</span><b style="color:var(--blue)">${T(sub+fee)}</b></div>
+    </div>
+    <div style="height:90px"></div>
+    <div class="fab"><button class="btn ok" id="placeBtn" onclick="placeOrder()">Weka oda · ${T(sub+fee)}</button></div>
+  </div>`;
+}
+async function placeOrder(){
+  if(!CO.name.trim()||CO.phone.replace(/\D/g,'').length<9)return toast('Jaza jina na namba ya simu sahihi.');
+  if(CO.dtype==='delivery'&&!CO.zone)return toast('Chagua eneo la usafirishaji.');
+  const b=$('placeBtn');b.disabled=true;b.textContent='Inatuma…';
+  const items=cartItems(),sub=subtotal(),fee=deliveryFee(),no='D'+Date.now().toString(36).slice(-6).toUpperCase();
+  const order={no,customer:CO.name.trim(),phone:CO.phone.trim(),items,subtotal:sub,delivery_fee:fee,total:sub+fee,dtype:CO.dtype,zone:CO.zone||null,address:CO.addr||null,note:CO.note||null,pay:CO.pay,status:'new'};
+  try{
+    await api('duka_orders',{m:'POST',b:order,h:{Prefer:'return=minimal'}});
+    CART={};jset('duka.cart',CART);view='done';window._lastOrder=order;render();
+  }catch(e){toast('Imeshindikana kuweka oda: '+e.message);b.disabled=false;b.textContent='Weka oda'}
+}
+function doneView(){
+  const o=window._lastOrder||{};const owner=SET.phone||'';
+  const txt=`Habari, nimeweka oda ${o.no} kwenye ${SET.shop||'duka'}.%0AJina: ${o.customer}%0AJumla: ${T(o.total)}%0A${o.dtype==='delivery'?'Niletewe: '+(o.zone||'')+' - '+(o.address||''):'Nitachukua mwenyewe'}`;
+  return `<div class="wrap center" style="padding-top:40px">
+    <div style="font-size:60px">✅</div>
+    <h2>Oda imepokelewa!</h2>
+    <p class="mut">Namba ya oda: <b>${esc(o.no)}</b><br>Jumla: <b>${T(o.total)}</b></p>
+    <p class="sm mut">Mmiliki atawasiliana nawe hivi karibuni kukamilisha oda.</p>
+    ${owner?`<a class="btn" style="margin-top:16px" target="_blank" href="https://wa.me/${telN(owner)}?text=${txt}">Thibitisha kwa WhatsApp</a>`:''}
+    <button class="btn g" style="margin-top:10px" onclick="view='shop';render()">Rudi dukani</button>
+  </div>`;
+}
+
+function prodView(id){const p=PROD.find(x=>x.id===id);if(!p)return;const imgs=imgsOf(p);let i=0;
+  window.__pv=(k)=>{i=k;md(`<div style="margin:-18px -18px 0">${imgs.length?`<div style="aspect-ratio:1;background:#eef2f9 center/cover no-repeat;background-image:url('${esc(pubImg(imgs[i]))}')"></div>${imgs.length>1?`<div style="display:flex;gap:6px;padding:8px;overflow-x:auto">${imgs.map((im,n)=>`<img src="${esc(pubImg(im))}" onclick="window.__pv(${n})" style="width:54px;height:54px;border-radius:8px;object-fit:cover;flex:0 0 auto;border:2px solid ${n===i?'var(--blue)':'transparent'}">`).join('')}</div>`:''}`:`<div style="aspect-ratio:1.6;background:#eef2f9;display:flex;align-items:center;justify-content:center;font-size:50px">🛒</div>`}</div>
+   <h2 style="margin:12px 0 2px">${esc(p.name)}</h2><div class="sm mut">${esc(p.category||'')}</div>
+   <div class="pr" style="font-size:22px;margin:8px 0;color:var(--blue);font-weight:800">${T(p.price)}</div>
+   ${p.description?`<p class="sm">${esc(p.description)}</p>`:''}
+   ${(CART[p.id]||0)>0?`<div class="qty" style="justify-content:center;gap:20px;margin:14px 0"><button onclick="setQty('${p.id}',${(CART[p.id]||0)-1});window.__pv(${i})">−</button><b style="font-size:20px">${CART[p.id]}</b><button onclick="setQty('${p.id}',${(CART[p.id]||0)+1});window.__pv(${i})">+</button></div>`:`<button class="btn" style="margin-top:14px" onclick="setQty('${p.id}',1);window.__pv(${i})">Ongeza kikapuni</button>`}
+   <button class="btn g" style="margin-top:8px" onclick="cl()">Funga</button>`)};
+  window.__pv(0);
+}
+
+/* ---------------- Owner ---------------- */
+function ownerEntry(){if(isOwner()){view='admin';render()}else md(`<h2>Ingia (mmiliki)</h2><p class="sm mut">Tumia akaunti yako ya Machembe (ileile ya POS).</p>
+  <label>Barua pepe</label><input id="oe" type="email"><label>Nenosiri</label><input id="op" type="password"><p class="sm" style="color:var(--red);min-height:18px" id="oer"></p>
+  <button class="btn" id="ob" onclick="doOwnerLogin()">Ingia</button><button class="btn g" style="margin-top:8px" onclick="cl()">Ghairi</button>`)}
+async function doOwnerLogin(){const e=$('oe').value.trim(),p=$('op').value,b=$('ob');if(!e||!p){$('oer').textContent='Jaza vyote.';return}b.disabled=true;b.textContent='Inaingia…';try{await login(e,p);cl();view='admin';await loadShop()}catch(x){$('oer').textContent=x.message;b.disabled=false;b.textContent='Ingia'}}
+const STAT=[['new','Mpya','t-new'],['confirmed','Imethibitishwa','t-ok'],['packed','Imeandaliwa','t-ok'],['out','Njiani','t-ok'],['delivered','Imefika','t-done'],['cancelled','Imeghairiwa','t-mut']];
+const statInfo=s=>STAT.find(x=>x[0]===s)||['new','Mpya','t-new'];
+let ofilter='';
+function adminView(){
+  return `<div class="tabs">
+    <button class="${atab==='orders'?'on':''}" onclick="atab='orders';render()">Oda${ORDERS.filter(o=>o.status==='new').length?' ('+ORDERS.filter(o=>o.status==='new').length+')':''}</button>
+    <button class="${atab==='prods'?'on':''}" onclick="atab='prods';render()">Bidhaa</button>
+    <button class="${atab==='set'?'on':''}" onclick="atab='set';render()">Mipangilio</button>
+  </div><div class="wrap">${atab==='orders'?adminOrders():atab==='prods'?adminProds():adminSet()}
+  <div class="center sm" style="padding:14px"><a href="#" onclick="logout();return false">Toka · rudi dukani</a></div></div>`;
+}
+function adminOrders(){
+  const list=ORDERS.filter(o=>!ofilter||o.status===ofilter);
+  return `<div class="cats"><button class="cat ${!ofilter?'on':''}" onclick="ofilter='';render()">Zote</button>${STAT.map(s=>`<button class="cat ${ofilter===s[0]?'on':''}" onclick="ofilter='${s[0]}';render()">${s[1]}</button>`).join('')}</div>
+   ${list.length?list.map(o=>{const si=statInfo(o.status);return `<div class="card" onclick="orderDlg('${o.id}')" style="cursor:pointer">
+     <div class="row" style="border:0;align-items:center"><div><b>${esc(o.customer)}</b> <span class="tag ${si[2]}">${si[1]}</span><div class="sm mut">${esc(o.no||'')} · ${new Date(o.created_at).toLocaleString('sw-TZ')}</div></div><b style="color:var(--blue)">${T(o.total)}</b></div>
+     <div class="sm mut" style="padding-top:6px">${(o.items||[]).reduce((s,i)=>s+i.qty,0)} bidhaa · ${o.dtype==='delivery'?'Usafirishaji'+(o.zone?' ('+esc(o.zone)+')':''):'Kuchukua'}</div></div>`}).join(''):'<div class="empty">Hakuna oda.</div>'}`;
+}
+function orderDlg(id){const o=ORDERS.find(x=>x.id===id);if(!o)return;const si=statInfo(o.status);
+  md(`<h2 style="margin:0 0 2px">${esc(o.customer)}</h2><div class="sm mut">${esc(o.no||'')} · <span class="tag ${si[2]}">${si[1]}</span></div>
+   <div class="card" style="margin-top:12px">${(o.items||[]).map(i=>`<div class="row"><span>${esc(i.name)} ×${i.qty}</span><b>${T(i.price*i.qty)}</b></div>`).join('')}
+    <div class="row"><span>Usafirishaji</span><b>${T(o.delivery_fee)}</b></div><div class="row b"><span>Jumla</span><b style="color:var(--blue)">${T(o.total)}</b></div></div>
+   <div class="sm"><b>Simu:</b> ${esc(o.phone)} · <b>Malipo:</b> ${o.pay==='mobile'?'Mobile money':'Lipa ukipokea'}<br>
+   <b>${o.dtype==='delivery'?'Anwani':'Kuchukua'}:</b> ${esc(o.dtype==='delivery'?((o.zone?o.zone+' — ':'')+(o.address||'')):'Dukani')}${o.note?'<br><b>Maelezo:</b> '+esc(o.note):''}</div>
+   <div class="seg" style="margin-top:12px;flex-wrap:wrap;gap:6px">${STAT.map(s=>`<button class="${o.status===s[0]?'on':''}" style="flex:1 1 30%" onclick="setStatus('${o.id}','${s[0]}')">${s[1]}</button>`).join('')}</div>
+   <a class="btn" style="margin-top:12px" href="tel:+${telN(o.phone)}">Piga simu</a>
+   <a class="btn g" style="margin-top:8px" target="_blank" href="https://wa.me/${telN(o.phone)}?text=${encodeURIComponent('Habari '+o.customer+', kuhusu oda yako '+(o.no||'')+' ')}">WhatsApp</a>
+   <button class="btn g" style="margin-top:8px" onclick="cl()">Funga</button>`);
+}
+async function setStatus(id,s){try{await api('duka_orders?id=eq.'+id,{m:'PATCH',auth:true,b:{status:s,updated_at:new Date().toISOString()},h:{Prefer:'return=minimal'}});const o=ORDERS.find(x=>x.id===id);if(o)o.status=s;cl();toast('Hali imebadilishwa');render()}catch(e){toast(e.message)}}
+
+function adminProds(){
+  return `<div class="row" style="border:0;gap:8px;padding:0 0 12px"><button class="btn" style="flex:1" onclick="prodDlg()">+ Bidhaa mpya</button><button class="btn g" style="flex:1" onclick="importPOS()">Ingiza kutoka POS</button></div>
+   ${PROD.length?PROD.map(p=>`<div class="card" onclick="prodDlg('${p.id}')" style="cursor:pointer"><div class="row" style="border:0;align-items:center">
+     <div class="img" style="width:46px;height:46px;border-radius:10px;background:#eef2f9 center/cover;${p.image?`background-image:url('${esc(pubImg(p.image))}')`:''};flex:0 0 auto;display:flex;align-items:center;justify-content:center">${p.image?'':'🛒'}</div>
+     <div style="flex:1"><b>${esc(p.name)}</b><div class="sm mut">${esc(p.category||'')} · ${p.active?'<span style="color:var(--green)">Inaonekana</span>':'<span class="mut">Imefichwa</span>'}</div></div>
+     <b style="color:var(--blue)">${T(p.price)}</b></div></div>`).join(''):'<div class="empty">Hakuna bidhaa. Bonyeza "Ingiza kutoka POS" au "Bidhaa mpya".</div>'}`;
+}
+function prodDlg(id){const p=id?PROD.find(x=>x.id===id):{name:'',category:'',price:'',active:true};
+  window._pimgs=id?imgsOf(p).slice():[];
+  md(`<h2>${id?'Hariri bidhaa':'Bidhaa mpya'}</h2>
+   <div id="pimgs"></div>
+   <label>Jina</label><input id="pn" value="${esc(p.name)}">
+   <label>Kundi</label><input id="pcat" value="${esc(p.category||'')}" list="catl"><datalist id="catl">${catList().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+   <label>Bei (TSh)</label><input id="ppr" type="number" inputmode="numeric" value="${p.price||''}">
+   <label>Maelezo ya bidhaa (si lazima)</label><textarea id="pds" rows="2">${esc(p.description||'')}</textarea>
+   <label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input type="checkbox" id="pac" ${p.active!==false?'checked':''} style="width:auto"> Ionekane dukani</label>
+   <button class="btn" style="margin-top:12px" onclick="saveProd('${id||''}')">Hifadhi</button>
+   ${id?`<button class="btn red" style="margin-top:8px" onclick="delProd('${id}')">Futa</button>`:''}
+   <button class="btn g" style="margin-top:8px" onclick="cl()">Ghairi</button>`);
+  drawPimgs();
+}
+function drawPimgs(){const el=$('pimgs');if(!el)return;const a=window._pimgs||[];
+  el.innerHTML=`<div class="sm mut" style="margin:4px 0">Picha ${a.length}/8${a.length?' · ya kwanza ndiyo picha kuu':''}</div><div style="display:flex;flex-wrap:wrap;gap:8px">
+   ${a.map((im,k)=>`<div style="position:relative"><img src="${esc(pubImg(im))}" style="width:66px;height:66px;object-fit:cover;border-radius:10px;border:${k===0?'2px solid var(--blue)':'1px solid var(--line)'}">
+    <button onclick="rmPimg(${k})" style="position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--red);color:#fff;font-weight:700;line-height:1">×</button></div>`).join('')}
+   ${a.length<8?`<button onclick="addPimg()" style="width:66px;height:66px;border-radius:10px;border:1px dashed var(--blue);background:#f4f6fb;color:var(--blue);font-size:26px">＋</button>`:''}</div>`;
+}
+function rmPimg(k){window._pimgs.splice(k,1);drawPimgs()}
+function addPimg(){const a=window._pimgs||[];if(a.length>=8)return toast('Picha 8 ndio kikomo.');const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const im=new Image();im.onload=async()=>{const mx=900,s=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const data=c.toDataURL('image/jpeg',0.72);try{toast('Inapakia picha…');const path='p/'+uid()+'.jpg',blob=await(await fetch(data)).blob();const t=await tok();const r=await fetch(SB+'/storage/v1/object/duka/'+path,{method:'POST',headers:{Authorization:'Bearer '+t,'x-upsert':'true','Content-Type':'image/jpeg'},body:blob});if(!r.ok)throw 0;window._pimgs.push(path);drawPimgs();toast('Picha imewekwa')}catch(e){toast('Picha haikupakuliwa')}};im.src=URL.createObjectURL(f)};i.click()}
+async function saveProd(id){const n=$('pn').value.trim();if(!n)return toast('Jaza jina.');const imgs=window._pimgs||[];const body={name:n,category:$('pcat').value.trim()||null,price:+$('ppr').value||0,active:$('pac').checked,images:imgs,image:imgs[0]||null,description:$('pds').value.trim()||null};
+  try{if(id)await api('duka_products?id=eq.'+id,{m:'PATCH',auth:true,b:{...body,updated_at:new Date().toISOString()},h:{Prefer:'return=minimal'}});else await api('duka_products',{m:'POST',auth:true,b:body,h:{Prefer:'return=minimal'}});cl();toast('Imehifadhiwa');await loadShop()}catch(e){toast(e.message)}}
+async function delProd(id){if(!confirm('Futa bidhaa hii?'))return;try{await api('duka_products?id=eq.'+id,{m:'DELETE',auth:true,h:{Prefer:'return=minimal'}});cl();toast('Imefutwa');await loadShop()}catch(e){toast(e.message)}}
+async function importPOS(){try{toast('Inachota kutoka POS…');const recs=await api('records?collection=eq.products&deleted=eq.false&select=data&limit=1000',{auth:true});
+   const have=new Set(PROD.map(p=>p.pos_id).filter(Boolean));
+   window._pos=recs.map(r=>r.data).filter(d=>d&&d.n).map(d=>({id:d.id,n:d.n,cat:d.cat||'',rj:+d.rj||0,cost:+d.cost||null,have:have.has(d.id)}));
+   window._posSel={};importDlg('');
+  }catch(e){toast('Imeshindikana: '+e.message)}}
+function importDlg(f){const all=window._pos||[];const list=all.filter(p=>!f||p.n.toLowerCase().includes(f.toLowerCase()));const sel=window._posSel;
+  const avail=all.filter(p=>!p.have);const allSel=avail.length&&avail.every(p=>sel[p.id]);
+  md(`<h2>Ingiza kutoka POS</h2><p class="sm mut">Chagua bidhaa zipi za Mac POS zionekane Mac-Duka. (${avail.length} zinapatikana, ${all.length-avail.length} zipo tayari)</p>
+   <input class="search" placeholder="Tafuta…" oninput="importDlg(this.value)" value="${esc(f)}" style="margin-bottom:8px">
+   <label style="display:flex;align-items:center;gap:8px;font-weight:600"><input type="checkbox" ${allSel?'checked':''} onchange="importAll(this.checked)" style="width:auto"> Chagua zote zinazopatikana</label>
+   <div style="max-height:44vh;overflow:auto;margin:8px 0;border:1px solid var(--line);border-radius:10px">
+   ${list.length?list.map(p=>`<label style="display:flex;align-items:center;gap:10px;padding:10px;border-top:1px solid var(--line)">
+     <input type="checkbox" ${p.have?'disabled':(sel[p.id]?'checked':'')} onchange="importTick('${esc(p.id)}',this.checked)" style="width:auto">
+     <span style="flex:1">${esc(p.n)}<div class="sm mut">${esc(p.cat)} · ${T(p.rj)}${p.have?' · <span style=\"color:var(--green)\">ipo tayari</span>':''}</div></span></label>`).join(''):'<div class="empty">Hakuna.</div>'}</div>
+   <button class="btn" onclick="doImport()">Ingiza zilizochaguliwa (<span id="icnt">${Object.values(sel).filter(Boolean).length}</span>)</button>
+   <button class="btn g" style="margin-top:8px" onclick="cl()">Ghairi</button>`);
+}
+function importTick(id,v){window._posSel[id]=v;const c=$('icnt');if(c)c.textContent=Object.values(window._posSel).filter(Boolean).length}
+function importAll(v){const avail=(window._pos||[]).filter(p=>!p.have);avail.forEach(p=>window._posSel[p.id]=v);importDlg('')}
+async function doImport(){const sel=window._posSel,all=window._pos||[];const pick=all.filter(p=>!p.have&&sel[p.id]);if(!pick.length)return toast('Hujachagua bidhaa.');
+  try{toast('Inaingiza…');const add=pick.map(p=>({name:p.n,category:p.cat||null,price:p.rj,cost:p.cost,pos_id:p.id,active:true,images:[]}));
+   for(let i=0;i<add.length;i+=100)await api('duka_products',{m:'POST',auth:true,b:add.slice(i,i+100),h:{Prefer:'return=minimal'}});
+   cl();toast('Zimeingizwa: '+add.length);await loadShop();
+  }catch(e){toast('Imeshindikana: '+e.message)}}
+
+function adminSet(){const z=zones();
+  return `<div class="card">
+    <label>Jina la duka</label><input id="sShop" value="${esc(SET.shop||'')}">
+    <label>Namba ya WhatsApp ya duka (oda zinakuja hapa)</label><input id="sPh" type="tel" value="${esc(SET.phone||'')}" placeholder="07...">
+    <label>Maelekezo ya malipo (mobile money)</label><textarea id="sPay" rows="2">${esc(SET.payinfo||'')}</textarea>
+    <button class="btn" style="margin-top:12px" onclick="saveSet()">Hifadhi mipangilio</button>
+  </div>
+  <div class="card"><div class="b" style="margin-bottom:6px">Maeneo ya usafirishaji na gharama</div>
+    <div id="zlist">${z.map((zz,k)=>`<div class="row" style="align-items:center;gap:8px"><span style="flex:1">${esc(zz.name)}</span><b>${T(zz.fee)}</b><button class="btn g" style="width:auto;padding:6px 12px" onclick="rmZone(${k})">Ondoa</button></div>`).join('')||'<div class="sm mut">Hakuna eneo bado.</div>'}</div>
+    <div class="row" style="border-top:1px solid var(--line);padding-top:10px;gap:8px"><input id="zn" placeholder="Jina la eneo" style="flex:2"><input id="zf" type="number" placeholder="Gharama" style="flex:1"><button class="btn" style="width:auto;padding:12px 16px" onclick="addZone()">+</button></div>
+  </div>`;
+}
+async function saveSet(){SET.shop=$('sShop').value.trim();SET.phone=$('sPh').value.trim();SET.payinfo=$('sPay').value.trim();await putSet()}
+async function putSet(){try{await api('duka_settings?id=eq.main',{m:'PATCH',auth:true,b:{data:SET},h:{Prefer:'return=minimal'}});toast('Imehifadhiwa');render()}catch(e){toast(e.message)}}
+function addZone(){const n=$('zn').value.trim(),f=+$('zf').value||0;if(!n)return toast('Jaza jina la eneo.');SET.zones=zones().concat({name:n,fee:f});putSet()}
+function rmZone(k){SET.zones=zones().filter((_,i)=>i!==k);putSet()}
+
+/* ---------------- Render ---------------- */
+function render(){
+  const app=$('app');
+  if(loading){app.innerHTML='<div class="spin"></div>';return}
+  if(SET._err){app.innerHTML=`<div class="wrap"><div class="empty"><p>${esc(SET._err)}</p><button class="btn" onclick="loadShop()">Jaribu tena</button></div></div>`;return}
+  let title=SET.shop||'Mac-Duka', body='';
+  if(view==='admin'&&isOwner()){title='Usimamizi wa duka';body=adminView();
+    app.innerHTML=`<div class="hd"><button onclick="view='shop';render()">←</button><h1>${esc(title)}</h1><button class="ic" onclick="loadShop()">⟳</button></div>${body}`;return}
+  if(view==='cart')body=cartView();
+  else if(view==='checkout')body=checkoutView();
+  else if(view==='done')body=doneView();
+  else body=shopView();
+  const back=(view==='cart'||view==='checkout')?`<button onclick="view='${view==='checkout'?'cart':'shop'}';render()">←</button>`:'<div style="width:40px"></div>';
+  const title2=view==='cart'?'Kikapu':view==='checkout'?'Agiza':view==='done'?'Imekamilika':title;
+  app.innerHTML=`<div class="hd">${back}<h1>${esc(title2)}</h1>${view==='shop'?`<button class="ic" onclick="view='cart';render()">🛒${cartCount()?`<span class="badge">${cartCount()}</span>`:''}</button>`:'<div style="width:40px"></div>'}</div>${body}`;
+}
+// expose
+Object.assign(window,{setQty,render,renderGrid,placeOrder,ownerEntry,doOwnerLogin,logout,orderDlg,setStatus,prodDlg,drawPimgs,rmPimg,addPimg,prodView,saveProd,delProd,importPOS,importDlg,importTick,importAll,doImport,saveSet,addZone,rmZone,loadShop});
+/* boot */
+render();loadShop();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
