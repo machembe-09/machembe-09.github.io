@@ -221,12 +221,13 @@ async function persistCard(v){try{await api('visits?id=eq.'+v.id,{m:'PATCH',b:{h
 function cardSet(id,has){const v=VIS.find(x=>x.id===id);if(!v)return;stashStation(v);v.has_card=has;v.charges=(v.charges||[]).filter(c=>c.cat!=='kadi');persistCard(v);visitDlg(id);}
 function payCard(id){const v=VIS.find(x=>x.id===id);if(!v)return;stashStation(v);v.has_card=true;const f=cardFee();if(f&&!(v.charges||[]).some(c=>c.cat==='kadi'))v.charges=(v.charges||[]).concat({name:f.name,price:+f.price,cat:'kadi'});persistCard(v);toast('Kadi imelipiwa');visitDlg(id);}
 function backToReception(id){const v=VIS.find(x=>x.id===id);if(!v)return;api('visits?id=eq.'+id,{m:'PATCH',b:{status:'mapokezi',updated_at:new Date().toISOString()},h:{Prefer:'return=minimal'}}).then(()=>{v.status='mapokezi';cl();toast('Amerudishwa mapokezi — hana kadi');render();}).catch(e=>toast(e.message));}
+function reroute(id,status,msg){const v=VIS.find(x=>x.id===id);if(!v)return;if(!confirm('Rudisha ombi hili?'))return;api('visits?id=eq.'+id,{m:'PATCH',b:{status,updated_at:new Date().toISOString()},h:{Prefer:'return=minimal'}}).then(()=>{v.status=status;cl();toast(msg||'Imerudishwa');render();}).catch(e=>toast(e.message));}
 
 /* ---- visit router ---- */
 function visitDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;
   if(v.status==='mapokezi')triageDlg(id);else if(v.status==='daktari')doctorDlg(id);else if(v.status==='maabara')labDlg(id);else if(v.status==='famasi')pharmDlg(id);else if(v.status==='malipo')billDlg(id);}
 function stashStation(v){
-  if($('d_dx')){v.diagnosis=$('d_dx').value.trim()||null;const dn=$('d_notes');if(dn)v.dx_notes=dn.value.trim()||null}
+  if($('d_dx')){v.diagnosis=$('d_dx').value.trim()||null;const dn=$('d_notes');if(dn)v.dx_notes=dn.value.trim()||null;const dn2=$('d_notes2');if(dn2)v.dx_notes2=dn2.value.trim()||null}
   if($('t_comp')){v.complaint=$('t_comp').value.trim()||v.complaint||null;v.vitals=Object.assign({},v.vitals,{temp:$('t_temp').value||null,weight:$('t_wt').value||null,bp_sys:$('t_sys').value||null,bp_dia:$('t_dia').value||null,pulse:$('t_pulse').value||null,resp:$('t_resp').value||null,spo2:$('t_spo2').value||null})}
 }
 
@@ -263,6 +264,12 @@ async function smsReceipt(rec,amt,method){const p=rec.patients||{};if(!p.phone)r
 async function smsThanks(rec){const p=rec.patients||{};if(!p.phone)return;
   const body='Asante kwa kutuchagua, tunayo furaha kubwa kukuhudumia. Tunakutakia kupona mapema iwezekanavyo. Mac-Hospital';
   try{await api('sms_queue',{m:'POST',b:{to_num:p.phone,body,status:'pending',created_by:SES.uid},h:{Prefer:'return=minimal'}})}catch(e){}}
+async function smsWard(rec,wardName){const p=rec.patients||{};if(!p.phone)return;
+  const body=`Habari ${p.name||''}, umelazwa wodi ${wardName||''}. Karibu, tutakuhudumia vyema. Mac-Hospital`;
+  try{await api('sms_queue',{m:'POST',b:{to_num:p.phone,body,status:'pending',created_by:SES.uid},h:{Prefer:'return=minimal'}})}catch(e){}}
+async function smsPharmacy(rec){const p=rec.patients||{};if(!p.phone)return;
+  const body=`Habari ${p.name||''}, tafadhali fuata dawa zako sehemu ya famasi. Mac-Hospital`;
+  try{await api('sms_queue',{m:'POST',b:{to_num:p.phone,body,status:'pending',created_by:SES.uid},h:{Prefer:'return=minimal'}})}catch(e){}}
 
 /* ---- triage ---- */
 function triageDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;const p=v.patients||{};const vt=v.vitals||{};
@@ -295,15 +302,16 @@ async function doctorDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;const p
    ${labDone.length?`<div class="card" style="background:#f6f1fc;border-color:#e3d6f3"><div class="sm b" style="color:var(--purple)">🧪 Majibu ya maabara</div>${labDone.map(l=>`<div class="sm">• ${esc(l.name)}: <b>${esc(l.result||'—')}</b></div>`).join('')}</div>`:''}
    ${hist.length?`<div class="sm mut" style="margin:4px 0">Historia: ${hist.map(h=>esc((h.diagnosis||'—')+' ('+(h.created_at||'').slice(0,10)+')')).join('; ')}</div>`:''}
    <label>Utambuzi (diagnosis)</label><input id="d_dx" value="${esc(v.diagnosis||'')}">
-   <label>Maelezo / maelekezo</label><textarea id="d_notes" rows="2">${esc(v.dx_notes||'')}</textarea>
+   <label>Maelezo / maelekezo${labDone.length?' (ya kwanza — kwenda maabara)':''}</label><textarea id="d_notes" rows="2" ${labDone.length?'readonly style="background:var(--pan);color:#667"':''}>${esc(v.dx_notes||'')}</textarea>
    <div class="sm b" style="margin-top:12px">🧪 Vipimo vya maabara <button class="btn g" style="display:inline-block;width:auto;padding:5px 12px;margin:0 0 0 6px" onclick="orderLabDlg('${id}')">＋ Agiza</button></div>
    <div id="d_lab">${labLines(v)}</div>
    ${(labDone.length||(v.meds&&v.meds.length))?`<div class="sm b" style="margin-top:12px">💊 Dawa <button class="btn g" style="display:inline-block;width:auto;padding:5px 12px;margin:0 0 0 6px" onclick="addMedDlg('${id}')">＋ Ongeza</button></div>
-   <div id="d_meds">${medLines(v)}</div>`:`<div class="sm mut" style="margin-top:12px">💊 Dawa zitapatikana baada ya mgonjwa kufanyiwa vipimo vya maabara.</div>`}
+   <div id="d_meds">${medLines(v)}</div>
+   <label>Maelezo baada ya majibu ya maabara</label><textarea id="d_notes2" rows="2" placeholder="Maelekezo ya dawa / ushauri">${esc(v.dx_notes2||'')}</textarea>`:`<div class="sm mut" style="margin-top:12px">💊 Dawa zitapatikana baada ya mgonjwa kufanyiwa vipimo vya maabara.</div>`}
    ${billBar(v)}
    <button class="btn" id="db" onclick="saveDoctor('${id}',true)">Hifadhi & peleka →</button>
    <button class="btn g" onclick="saveDoctor('${id}',false)">Hifadhi tu</button>
-   ${(labDone.length||(v.meds&&v.meds.length))?`<button class="btn pur" onclick="admitDlg('${id}')">🛏️ Lazwa wodini</button>`:''}
+   ${(labDone.length||(v.meds&&v.meds.length))?`<button class="btn pur" onclick="admitDlg('${id}')">🛏️ Lazwa wodini${v.meds&&v.meds.length?' + 💊 Famasi':''}</button>`:''}
    <button class="btn g" onclick="cl()">Funga</button>`);
   const db=$('db');if(db){const pend=v.lab.some(l=>!l.done);db.textContent=!labDone.length?(pend?'Hifadhi & peleka Maabara →':'Agiza kipimo kwanza →'):(v.meds.length?'Hifadhi & peleka Famasi →':'Hifadhi & peleka Malipo →')}
 }
@@ -335,7 +343,7 @@ async function saveDoctor(id,forward){const v=VIS.find(x=>x.id===id);
   if(forward&&!carded(v)){stashStation(v);toast('Mgonjwa hana kadi — rudisha mapokezi kwanza.');return doctorDlg(id);}
   {const _pend=v.lab.some(l=>!l.done),_done=v.lab.some(l=>l.done);if(forward&&!_pend&&!_done){stashStation(v);toast('Mgonjwa lazima afanyiwe vipimo vya maabara kwanza — agiza kipimo.');return doctorDlg(id);}}
   if(!v.charges.some(c=>c.cat==='uchunguzi')){const f=feeBy('uchunguzi');if(f)v.charges.push({name:f.name,price:+f.price,cat:'uchunguzi'})}
-  const body={diagnosis:$('d_dx').value.trim()||null,dx_notes:$('d_notes').value.trim()||null,meds:v.meds,lab:v.lab,charges:v.charges,doctor_uid:SES.uid,doctor_name:ME?ME.name||ME.username:null,total:due(v),paid:bal(v)<=0,updated_at:new Date().toISOString()};
+  const body={diagnosis:$('d_dx').value.trim()||null,dx_notes:$('d_notes').value.trim()||null,dx_notes2:($('d_notes2')?$('d_notes2').value.trim():v.dx_notes2)||null,meds:v.meds,lab:v.lab,charges:v.charges,doctor_uid:SES.uid,doctor_name:ME?ME.name||ME.username:null,total:due(v),paid:bal(v)<=0,updated_at:new Date().toISOString()};
   if(forward){const pend=v.lab.some(l=>!l.done);body.status=pend?'maabara':(v.meds.length?'famasi':'malipo')}
   const b=$('db');if(b)b.disabled=true;
   try{await api('visits?id=eq.'+id,{m:'PATCH',b:body,h:{Prefer:'return=minimal'}});Object.assign(v,body);cl();toast(forward?'Imehifadhiwa & kupelekwa':'Imehifadhiwa');render()}catch(e){toast(e.message);if(b)b.disabled=false}}
@@ -354,10 +362,12 @@ async function saveLab(id){const v=VIS.find(x=>x.id===id);(v.lab||[]).forEach((l
 /* ---- pharmacy ---- */
 function pharmDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;const p=v.patients||{};
   md(`<h2 style="margin:0">${esc(p.name)}</h2><div class="sm mut">${esc(p.pno)} · Dawa alizoandikiwa</div>
+   ${v.dx_notes2?`<div class="sm" style="margin-top:6px"><b>Maelekezo ya daktari:</b> ${esc(v.dx_notes2)}</div>`:''}
    <div style="margin-top:10px">${(v.meds||[]).length?v.meds.map(m=>`<div class="mi"><div><div class="b sm">${esc(m.name)} ${m.dispensed?'<span style="color:var(--green)">✓</span>':''}</div><div class="sub">${esc(String(m.qty))} ${esc(m.unit||'')} · ${esc(m.instr||'')} · ${money((+m.price||0)*(+m.qty||0))}</div></div></div>`).join(''):'<div class="sm mut">Hakuna dawa.</div>'}</div>
    ${cardRow(v)}
    ${billBar(v)}
    <button class="btn amber" id="fb" onclick="dispense('${id}')">Toa dawa & peleka malipo →</button>
+   <button class="btn g" onclick="reroute('${id}','daktari','Ombi limerudishwa kwa daktari')">↩︎ Rudisha kwa daktari</button>
    <button class="btn g" onclick="cl()">Funga</button>`)}
 async function dispense(id){const v=VIS.find(x=>x.id===id);const b=$('fb');b.disabled=true;b.textContent='Inatoa…';
   try{for(const m of (v.meds||[])){if(m.drug_id&&!m.dispensed){const d=DRUGS.find(x=>x.id===m.drug_id);if(d){const ns=Math.max(0,(+d.stock||0)-(+m.qty||0));await api('drugs?id=eq.'+m.drug_id,{m:'PATCH',b:{stock:ns,updated_at:new Date().toISOString()},h:{Prefer:'return=minimal'}});d.stock=ns}}m.dispensed=true}
@@ -374,6 +384,7 @@ function billDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;const p=v.patie
    ${(v.payments||[]).length?`<div class="sm mut">Malipo: ${v.payments.map(x=>money(x.amount)+' ('+(PM[x.method]||x.method)+')').join(', ')}</div>`:''}
    ${b>0?`<button class="btn ok" onclick="collectDlg('${id}')">Pokea malipo (${money(b)})</button>`:'<p class="sm center" style="color:var(--green);margin-top:10px">✓ Deni limelipwa kikamilifu</p>'}
    <button class="btn" id="bb" onclick="closeBill('${id}')" ${b>0?'disabled':''}>Funga mahudhurio</button>
+   <button class="btn g" onclick="reroute('${id}','daktari','Ombi limerudishwa kwa daktari')">↩︎ Rudisha kwa daktari</button>
    <button class="btn g" onclick="cl()">Funga dirisha</button>`)}
 async function closeBill(id){const v=VIS.find(x=>x.id===id);if(bal(v)>0)return toast('Bado kuna deni '+money(bal(v))+'.');
   const b=$('bb');b.disabled=true;const lastm=(v.payments||[]).slice(-1)[0];
@@ -494,6 +505,7 @@ async function delWard(id){if(!confirm('Futa wodi hii?'))return;try{await api('h
 function admitDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;stashStation(v);
   if(!WARDS.length){api('hosp_wards?select=*&active=eq.true&order=name').then(w=>{WARDS=w||[];admitDlg(id)});return}
   md(`<h2>Lazwa mgonjwa</h2><p class="sm mut">${esc((v.patients||{}).name||'')}</p>
+   ${(v.meds&&v.meds.length)?`<p class="sm" style="color:var(--purple)">💊 Faili litaenda famasi kuchukua dawa; mgonjwa atalazwa wodini. Kila mmoja atapokea ujumbe.</p>`:''}
    <label>Wodi</label><select id="ad_ward">${WARDS.length?WARDS.map((w,i)=>`<option value="${i}">${esc(w.name)} — ${money(w.bed_fee)}/siku</option>`).join(''):'<option value="">(Hakuna wodi)</option>'}</select>
    <label>Namba ya kitanda</label><input id="ad_bed" placeholder="mf. 3">
    <button class="btn pur" onclick="doAdmit('${id}')" ${WARDS.length?'':'disabled'}>Lazwa</button><button class="btn g" onclick="doctorDlg('${id}')">Rudi</button>`)}
@@ -504,7 +516,8 @@ async function doAdmit(id){const v=VIS.find(x=>x.id===id);const w=WARDS[+$('ad_w
    if(!v.charges.some(c=>c.cat==='uchunguzi')){const f=feeBy('uchunguzi');if(f)v.charges.push({name:f.name,price:+f.price,cat:'uchunguzi'})}
    const ns=(v.meds&&v.meds.length)?'famasi':'malipo';
    await api('visits?id=eq.'+id,{m:'PATCH',b:{diagnosis:dx,status:ns,charges:v.charges,total:due(v),updated_at:new Date().toISOString()},h:{Prefer:'return=minimal'}});
-   Object.assign(v,{diagnosis:dx,status:ns});cl();toast('Mgonjwa amelazwa '+w.name);render()}catch(e){toast(e.message)}}
+   await smsWard(v,w.name);if(ns==='famasi')await smsPharmacy(v);
+   Object.assign(v,{diagnosis:dx,status:ns});cl();toast(ns==='famasi'?'Amelazwa '+w.name+' · faili limeenda famasi':'Mgonjwa amelazwa '+w.name);render()}catch(e){toast(e.message)}}
 function admBillBar(a){const d=due(a),p=paidAmt(a),b=bal(a);
   return `<div class="bill"><div class="l"><span>Deni</span><b>${money(d)}</b></div><div class="l"><span>Amelipa</span><b style="color:var(--green)">${money(p)}</b></div><div class="l" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><span class="b">Baki</span><b style="color:${b>0?'var(--red)':'var(--green)'}">${money(b)}</b></div>
    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn g" style="margin:0;flex:1;padding:9px" onclick="admChargeDlg('${a.id}')">＋ Ada</button><button class="btn" style="margin:0;flex:1;padding:9px" onclick="admCollectDlg('${a.id}')">Pokea malipo</button></div></div>`}
