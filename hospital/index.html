@@ -298,8 +298,8 @@ async function doctorDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;const p
    <label>Maelezo / maelekezo</label><textarea id="d_notes" rows="2">${esc(v.dx_notes||'')}</textarea>
    <div class="sm b" style="margin-top:12px">🧪 Vipimo vya maabara <button class="btn g" style="display:inline-block;width:auto;padding:5px 12px;margin:0 0 0 6px" onclick="orderLabDlg('${id}')">＋ Agiza</button></div>
    <div id="d_lab">${labLines(v)}</div>
-   <div class="sm b" style="margin-top:12px">💊 Dawa <button class="btn g" style="display:inline-block;width:auto;padding:5px 12px;margin:0 0 0 6px" onclick="addMedDlg('${id}')">＋ Ongeza</button></div>
-   <div id="d_meds">${medLines(v)}</div>
+   ${(labDone.length||(v.meds&&v.meds.length))?`<div class="sm b" style="margin-top:12px">💊 Dawa <button class="btn g" style="display:inline-block;width:auto;padding:5px 12px;margin:0 0 0 6px" onclick="addMedDlg('${id}')">＋ Ongeza</button></div>
+   <div id="d_meds">${medLines(v)}</div>`:`<div class="sm mut" style="margin-top:12px">💊 Dawa zitapatikana baada ya mgonjwa kufanyiwa vipimo vya maabara.</div>`}
    ${billBar(v)}
    <button class="btn" id="db" onclick="saveDoctor('${id}',true)">Hifadhi & peleka →</button>
    <button class="btn g" onclick="saveDoctor('${id}',false)">Hifadhi tu</button>
