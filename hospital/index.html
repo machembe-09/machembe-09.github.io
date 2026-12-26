@@ -502,8 +502,9 @@ function wardDlg(id){const w=id?WARDS.find(x=>x.id===id):{name:'',type:'kawaida'
 async function saveWard(id){const name=$('w_name').value.trim();if(!name)return toast('Andika jina.');const body={name,type:$('w_type').value.trim()||'kawaida',beds:+$('w_beds').value||0,bed_fee:+$('w_fee').value||0,active:true,updated_at:new Date().toISOString()};
   try{if(id)await api('hosp_wards?id=eq.'+id,{m:'PATCH',b:body,h:{Prefer:'return=minimal'}});else await api('hosp_wards',{m:'POST',b:body,h:{Prefer:'return=minimal'}});WARDS=await api('hosp_wards?select=*&order=name')||[];wardAdminDlg();toast('Imehifadhiwa')}catch(e){toast(e.message)}}
 async function delWard(id){if(!confirm('Futa wodi hii?'))return;try{await api('hosp_wards?id=eq.'+id,{m:'DELETE',h:{Prefer:'return=minimal'}});WARDS=WARDS.filter(x=>x.id!==id);wardAdminDlg();toast('Imefutwa')}catch(e){toast(e.message)}}
-function admitDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;stashStation(v);
-  if(!WARDS.length){api('hosp_wards?select=*&active=eq.true&order=name').then(w=>{WARDS=w||[];admitDlg(id)});return}
+function admitDlg(id,fetched){const v=VIS.find(x=>x.id===id);if(!v)return;stashStation(v);
+  if(!WARDS.length&&!fetched){api('hosp_wards?select=*&active=eq.true&order=name').then(w=>{WARDS=w||[];admitDlg(id,true)}).catch(()=>{toast('Imeshindikana kupakia wodi');doctorDlg(id)});return}
+  if(!WARDS.length)return md(`<h2>Lazwa mgonjwa</h2><p class="sm mut" style="margin-top:8px">Hakuna wodi iliyosajiliwa bado. ${ROLE==='admin'?'Nenda <b>Wodi → Simamia wodi</b> kuongeza wodi.':'Mwambie admin aongeze wodi.'}</p><button class="btn g" onclick="doctorDlg('${id}')">Rudi</button>`);
   md(`<h2>Lazwa mgonjwa</h2><p class="sm mut">${esc((v.patients||{}).name||'')}</p>
    ${(v.meds&&v.meds.length)?`<p class="sm" style="color:var(--purple)">💊 Faili litaenda famasi kuchukua dawa; mgonjwa atalazwa wodini. Kila mmoja atapokea ujumbe.</p>`:''}
    <label>Wodi</label><select id="ad_ward">${WARDS.length?WARDS.map((w,i)=>`<option value="${i}">${esc(w.name)} — ${money(w.bed_fee)}/siku</option>`).join(''):'<option value="">(Hakuna wodi)</option>'}</select>
