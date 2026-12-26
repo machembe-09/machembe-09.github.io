@@ -189,7 +189,8 @@ function newPatientDlg(){NP={sex:'me'};md(`<h2>Msajili mgonjwa</h2>
   <label>Kijiji/Mtaa</label><input id="np_village" list="np_vlist" autocomplete="off" placeholder="Andika; mfumo unakumbuka"><datalist id="np_vlist"></datalist>
   <div class="vg" style="grid-template-columns:1fr 1fr"><div><label>Ndugu wa karibu</label><input id="np_nok"></div><div><label>Simu ya ndugu</label><input id="np_nokp" type="tel"></div></div>
   <label>Bima (hiari)</label><div class="vg" style="grid-template-columns:1fr 1fr"><select id="np_ins"><option value="">Taslimu / hakuna</option><option value="nhif">NHIF</option><option value="chf">CHF/iCHF</option></select><input id="np_card" placeholder="Namba ya kadi"></div>
-  ${feeBy('usajili')?`<p class="sm mut" style="margin-top:8px">Ada ya usajili: <b>${money(feeBy('usajili').price)}</b> itaongezwa kwenye bili.</p>`:''}
+  <label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input type="checkbox" id="np_hascard" style="width:auto"> Mgonjwa ana kadi tayari (wa zamani)</label>
+  ${feeBy('usajili')?`<p class="sm mut" style="margin-top:6px">Asiye na kadi, ada ya kadi: <b>${money(feeBy('usajili').price)}</b> itaongezwa kwenye bili.</p>`:''}
   <button class="btn" id="npb" onclick="saveNewPatient()">Sajili & anza mahudhurio</button>
   <button class="btn g" onclick="cl()">Ghairi</button>
   <p class="sm mut center" style="margin-top:8px">Mgonjwa wa zamani? <a href="#" onclick="cl();view='wagonjwa';render();return false">Mtafute hapa</a></p>`)}
@@ -198,12 +199,25 @@ function npRegCh(){const r=$('np_region').value,dd=$('np_district'),ds=TZDIST[r]
 function npDistCh(){const d=$('np_district').value,ws=TZWARD[d]||[],wr=$('np_wardrow'),we=$('np_ward');if(ws.length){we.innerHTML='<option value="">—</option>'+ws.map(x=>`<option>${esc(x)}</option>`).join('');wr.style.display='';}else{wr.style.display='none';we.innerHTML='<option value="">—</option>';}npVilLoad();}
 async function npVilLoad(){const d=$('np_district').value,w=$('np_ward')?$('np_ward').value:'',dl=$('np_vlist');if(!dl)return;if(!d){dl.innerHTML='';return;}try{let q='patients?select=village&village=not.is.null&district=eq.'+encodeURIComponent(d);if(w)q+='&ward=eq.'+encodeURIComponent(w);q+='&limit=500';const rows=await api(q)||[];const seen=new Set(),opts=[];rows.forEach(r=>{const v=(r.village||'').trim();if(v&&!seen.has(v.toLowerCase())){seen.add(v.toLowerCase());opts.push(v);}});dl.innerHTML=opts.sort().slice(0,200).map(v=>`<option value="${esc(v)}">`).join('');}catch(e){}}
 async function saveNewPatient(){const name=[$('np_fn').value.trim(),$('np_mn').value.trim(),$('np_sn').value.trim()].filter(Boolean).join(' ');if(!name)return toast('Andika jina.');
-  const body={name,sex:NP.sex,age_years:+$('np_age').value||null,phone:$('np_phone').value.trim()||null,region:$('np_region').value||null,district:$('np_district').value||null,ward:($('np_ward')?$('np_ward').value:'')||null,village:$('np_village').value.trim()||null,nok:$('np_nok').value.trim()||null,nok_phone:$('np_nokp').value.trim()||null,ins_type:$('np_ins').value||null,ins_card:$('np_card').value.trim()||null};
+  const body={name,sex:NP.sex,age_years:+$('np_age').value||null,phone:$('np_phone').value.trim()||null,region:$('np_region').value||null,district:$('np_district').value||null,ward:($('np_ward')?$('np_ward').value:'')||null,village:$('np_village').value.trim()||null,nok:$('np_nok').value.trim()||null,nok_phone:$('np_nokp').value.trim()||null,ins_type:$('np_ins').value||null,ins_card:$('np_card').value.trim()||null,has_card:$('np_hascard').checked};
   const b=$('npb');b.disabled=true;b.textContent='Inasajili…';
   try{const rows=await api('patients',{m:'POST',b:body,h:{Prefer:'return=representation'}});await startVisit(rows[0])}catch(e){toast(e.message);b.disabled=false;b.textContent='Sajili & anza mahudhurio'}}
 async function startVisit(pt){
-  const f=feeBy('usajili');const charges=f?[{name:f.name,price:+f.price,cat:'usajili'}]:[];
-  try{const rows=await api('visits',{m:'POST',b:{patient_id:pt.id,status:'mapokezi',charges},h:{Prefer:'return=representation'}});const v=rows[0];v.patients=pt;VIS.push(v);cl();toast('Mgonjwa '+pt.pno+' amesajiliwa');triageDlg(v.id)}catch(e){toast(e.message)}}
+  const hc=!!pt.has_card;const f=feeBy('usajili');const charges=(!hc&&f)?[{name:f.name,price:+f.price,cat:'usajili'}]:[];
+  try{const rows=await api('visits',{m:'POST',b:{patient_id:pt.id,status:'mapokezi',charges,has_card:hc},h:{Prefer:'return=representation'}});const v=rows[0];v.patients=pt;VIS.push(v);cl();toast('Mgonjwa '+pt.pno+' amesajiliwa');triageDlg(v.id)}catch(e){toast(e.message)}}
+/* ---- kadi ya mgonjwa ---- */
+function cardFee(){return feeBy('usajili')}
+function carded(v){return !!v.has_card||(v.charges||[]).some(c=>c.cat==='usajili')}
+function cardRow(v){const f=cardFee(),amt=f?+f.price:0;
+  if(carded(v))return `<div class="card" style="background:#eafaf1;border-color:#bfe8d0;padding:10px;margin:10px 0"><label style="display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" checked onchange="cardSet('${v.id}',this.checked)" style="width:auto"> <span class="b sm">✓ Ana kadi ya mgonjwa</span></label></div>`;
+  const back=(v.status&&v.status!=='mapokezi')?`<button class="btn red" style="margin-top:8px" onclick="backToReception('${v.id}')">↩︎ Rudisha mapokezi (hana kadi)</button>`:'';
+  return `<div class="card" style="background:#fdecea;border-color:#f5c6c0;padding:10px;margin:10px 0"><div class="sm b" style="color:var(--red)">⚠ Mgonjwa hana kadi</div>
+   <label style="display:flex;align-items:center;gap:8px;margin:8px 0 0"><input type="checkbox" onchange="cardSet('${v.id}',this.checked)" style="width:auto"> <span>Ana kadi tayari (hahitaji kulipia)</span></label>
+   <button class="btn" style="margin-top:8px" onclick="payCard('${v.id}')">Lipia kadi${amt?' ('+money(amt)+')':''}</button>${back}</div>`;}
+async function persistCard(v){try{await api('visits?id=eq.'+v.id,{m:'PATCH',b:{has_card:v.has_card,charges:v.charges,updated_at:new Date().toISOString()},h:{Prefer:'return=minimal'}});if(v.patient_id)await api('patients?id=eq.'+v.patient_id,{m:'PATCH',b:{has_card:v.has_card},h:{Prefer:'return=minimal'}});if(v.patients)v.patients.has_card=v.has_card;}catch(e){toast(e.message)}}
+function cardSet(id,has){const v=VIS.find(x=>x.id===id);if(!v)return;stashStation(v);v.has_card=has;v.charges=(v.charges||[]).filter(c=>c.cat!=='usajili');persistCard(v);visitDlg(id);}
+function payCard(id){const v=VIS.find(x=>x.id===id);if(!v)return;stashStation(v);v.has_card=true;const f=cardFee();if(f&&!(v.charges||[]).some(c=>c.cat==='usajili'))v.charges=(v.charges||[]).concat({name:f.name,price:+f.price,cat:'usajili'});persistCard(v);toast('Kadi imelipiwa');visitDlg(id);}
+function backToReception(id){const v=VIS.find(x=>x.id===id);if(!v)return;api('visits?id=eq.'+id,{m:'PATCH',b:{status:'mapokezi',updated_at:new Date().toISOString()},h:{Prefer:'return=minimal'}}).then(()=>{v.status='mapokezi';cl();toast('Amerudishwa mapokezi — hana kadi');render();}).catch(e=>toast(e.message));}
 
 /* ---- visit router ---- */
 function visitDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;
@@ -251,11 +265,14 @@ function triageDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;const p=v.pat
    <div class="vg"><div><label>Joto (°C)</label><input id="t_temp" type="number" step="0.1" inputmode="decimal" value="${vt.temp||''}"></div><div><label>Uzito (kg)</label><input id="t_wt" type="number" step="0.1" inputmode="decimal" value="${vt.weight||''}"></div></div>
    <div class="vg"><div><label>BP (juu/chini)</label><div style="display:flex;gap:6px"><input id="t_sys" type="number" inputmode="numeric" placeholder="120" value="${vt.bp_sys||''}"><input id="t_dia" type="number" inputmode="numeric" placeholder="80" value="${vt.bp_dia||''}"></div></div><div><label>Mapigo (/min)</label><input id="t_pulse" type="number" inputmode="numeric" value="${vt.pulse||''}"></div></div>
    <div class="vg"><div><label>Pumzi (/min)</label><input id="t_resp" type="number" inputmode="numeric" value="${vt.resp||''}"></div><div><label>SpO₂ (%)</label><input id="t_spo2" type="number" inputmode="numeric" value="${vt.spo2||''}"></div></div>
+   ${cardRow(v)}
    ${billBar(v)}
    <button class="btn" id="tb" onclick="saveTriage('${id}')">Peleka kwa daktari →</button>
    <button class="btn g" onclick="cl()">Funga</button>`)}
 async function saveTriage(id){const v=VIS.find(x=>x.id===id);const vitals={temp:$('t_temp').value||null,weight:$('t_wt').value||null,bp_sys:$('t_sys').value||null,bp_dia:$('t_dia').value||null,pulse:$('t_pulse').value||null,resp:$('t_resp').value||null,spo2:$('t_spo2').value||null};
-  const body={complaint:$('t_comp').value.trim()||null,vitals,status:'daktari',updated_at:new Date().toISOString()};
+  v.complaint=$('t_comp').value.trim()||null;v.vitals=vitals;
+  if(!carded(v)){toast('Mgonjwa hana kadi — lipia au thibitisha kadi kwanza.');return triageDlg(id);}
+  const body={complaint:v.complaint,vitals,status:'daktari',updated_at:new Date().toISOString()};
   const b=$('tb');b.disabled=true;try{await api('visits?id=eq.'+id,{m:'PATCH',b:body,h:{Prefer:'return=minimal'}});Object.assign(v,body);cl();toast('Amepelekwa kwa daktari');render()}catch(e){toast(e.message);b.disabled=false}}
 
 /* ---- doctor ---- */
@@ -266,6 +283,7 @@ async function doctorDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;const p
   let hist=[];try{hist=await api('visits?select=vno,diagnosis,created_at&patient_id=eq.'+p.id+'&status=eq.imekamilika&order=created_at.desc&limit=5')||[]}catch(e){}
   const labDone=v.lab.filter(l=>l.done);
   md(`<h2 style="margin:0">${esc(p.name)}</h2><div class="sm mut">${esc(p.pno)} · ${esc(ageOf(p))} ${sexL(p.sex)?'· '+sexL(p.sex):''}</div>
+   ${cardRow(v)}
    <div class="card" style="margin-top:10px;background:var(--pan)"><div class="sm b">Vipimo</div><div class="sm">🌡️ ${vt.temp||'—'}°C · ⚖️ ${vt.weight||'—'}kg · 🩸 ${vt.bp_sys||'—'}/${vt.bp_dia||'—'} · 💓 ${vt.pulse||'—'} · 🫁 ${vt.resp||'—'} · SpO₂ ${vt.spo2||'—'}%</div>${v.complaint?`<div class="sm" style="margin-top:6px"><b>Malalamiko:</b> ${esc(v.complaint)}</div>`:''}</div>
    ${labDone.length?`<div class="card" style="background:#f6f1fc;border-color:#e3d6f3"><div class="sm b" style="color:var(--purple)">🧪 Majibu ya maabara</div>${labDone.map(l=>`<div class="sm">• ${esc(l.name)}: <b>${esc(l.result||'—')}</b></div>`).join('')}</div>`:''}
    ${hist.length?`<div class="sm mut" style="margin:4px 0">Historia: ${hist.map(h=>esc((h.diagnosis||'—')+' ('+(h.created_at||'').slice(0,10)+')')).join('; ')}</div>`:''}
@@ -288,21 +306,26 @@ function medLines(v){if(!v.meds||!v.meds.length)return '<div class="sm mut">Haku
   return v.meds.map((m,i)=>`<div class="mi"><div><div class="b sm">${esc(m.name)}</div><div class="sub">${esc(String(m.qty))} ${esc(m.unit||'')} · ${esc(m.instr||'')} · ${money((+m.price||0)*(+m.qty||0))}</div></div><button class="ic" style="background:var(--pan);color:var(--red)" onclick="rmMed('${v.id}',${i})">×</button></div>`).join('')}
 function orderLabDlg(id){const v=VIS.find(x=>x.id===id);stashStation(v);const labs=FEES.filter(f=>f.category==='maabara'&&f.active);
   md(`<h2>Agiza kipimo cha maabara</h2>${labs.length?`<label>Chagua kipimo</label><select id="lb_sel">${labs.map((f,i)=>`<option value="${i}">${esc(f.name)} — ${money(f.price)}</option>`).join('')}</select>`:'<p class="sm mut">Hakuna vipimo kwenye orodha. Ongeza kwenye "Bei za Huduma".</p>'}
-   <button class="btn" onclick="addLab('${id}')" ${labs.length?'':'disabled'}>Agiza</button><button class="btn g" onclick="doctorDlg('${id}')">Rudi</button>`)}
+   <button class="btn" onclick="addLab('${id}')" ${labs.length?'':'disabled'}>＋ Agiza kipimo</button>
+   <div id="lb_added" style="margin-top:10px">${(v.lab||[]).length?'<div class="sm b">Vilivyoagizwa ('+v.lab.length+')</div>'+v.lab.map(l=>`<div class="sm">• ${esc(l.name)} — ${money(l.price)}</div>`).join(''):'<div class="sm mut">Bado hakuna kipimo.</div>'}</div>
+   <button class="btn g" onclick="doctorDlg('${id}')">✓ Maliza / Rudi</button>`)}
 function addLab(id){const v=VIS.find(x=>x.id===id);const labs=FEES.filter(f=>f.category==='maabara'&&f.active);const f=labs[+$('lb_sel').value];if(!f)return;
   v.lab=(v.lab||[]).concat({name:f.name,price:+f.price,sid:f.id,result:null,done:false});
-  v.charges=(v.charges||[]).concat({name:f.name,price:+f.price,cat:'maabara'});doctorDlg(id)}
+  v.charges=(v.charges||[]).concat({name:f.name,price:+f.price,cat:'maabara'});toast('Kipimo kimeagizwa');orderLabDlg(id)}
 function rmLab(id,i){const v=VIS.find(x=>x.id===id);stashStation(v);const l=v.lab[i];v.lab.splice(i,1);const ci=(v.charges||[]).findIndex(c=>c.cat==='maabara'&&c.name===l.name);if(ci>=0)v.charges.splice(ci,1);doctorDlg(id)}
 function addMedDlg(id){const v=VIS.find(x=>x.id===id);stashStation(v);
   md(`<h2>Ongeza dawa</h2><label>Chagua dawa</label><select id="m_drug" onchange="mdprice()">${DRUGS.length?'<option value="">— chagua —</option>'+DRUGS.map((d,i)=>`<option value="${i}">${esc(d.name)} (${money(d.price)}/${esc(d.unit)})</option>`).join(''):'<option value="">(Hakuna dawa kwenye stoo)</option>'}</select>
    <div class="vg"><div><label>Kiasi</label><input id="m_qty" type="number" inputmode="numeric" value="1"></div><div><label>Bei kwa kipimo</label><input id="m_price" type="number" inputmode="numeric"></div></div>
    <label>Maelekezo</label><input id="m_instr" placeholder="mf. 1x3 kwa siku 5">
-   <button class="btn" onclick="addMed('${id}')">Ongeza</button><button class="btn g" onclick="doctorDlg('${id}')">Rudi</button>`)}
+   <button class="btn" onclick="addMed('${id}')">＋ Ongeza dawa</button>
+   <div id="m_added" style="margin-top:10px">${(v.meds||[]).length?'<div class="sm b">Zilizoongezwa ('+v.meds.length+')</div>'+v.meds.map(m=>`<div class="sm">• ${esc(m.name)} — ${esc(String(m.qty))} ${esc(m.unit||'')}${m.instr?' · '+esc(m.instr):''}</div>`).join(''):'<div class="sm mut">Bado hakuna dawa.</div>'}</div>
+   <button class="btn g" onclick="doctorDlg('${id}')">✓ Maliza / Rudi</button>`)}
 function mdprice(){const i=$('m_drug').value;if(i!==''){$('m_price').value=DRUGS[+i].price||0}}
 function addMed(id){const v=VIS.find(x=>x.id===id);const i=$('m_drug').value;if(i===''&&!DRUGS.length)return toast('Ongeza dawa kwenye stoo kwanza.');if(i==='')return toast('Chagua dawa.');const d=DRUGS[+i];
-  v.meds.push({drug_id:d.id,name:d.name,unit:d.unit,qty:+$('m_qty').value||1,price:+$('m_price').value||0,instr:$('m_instr').value.trim()||'',dispensed:false});doctorDlg(id)}
+  v.meds.push({drug_id:d.id,name:d.name,unit:d.unit,qty:+$('m_qty').value||1,price:+$('m_price').value||0,instr:$('m_instr').value.trim()||'',dispensed:false});toast('Dawa imeongezwa');addMedDlg(id)}
 function rmMed(id,i){const v=VIS.find(x=>x.id===id);stashStation(v);v.meds.splice(i,1);doctorDlg(id)}
 async function saveDoctor(id,forward){const v=VIS.find(x=>x.id===id);
+  if(forward&&!carded(v)){stashStation(v);toast('Mgonjwa hana kadi — rudisha mapokezi kwanza.');return doctorDlg(id);}
   if(!v.charges.some(c=>c.cat==='uchunguzi')){const f=feeBy('uchunguzi');if(f)v.charges.push({name:f.name,price:+f.price,cat:'uchunguzi'})}
   const body={diagnosis:$('d_dx').value.trim()||null,dx_notes:$('d_notes').value.trim()||null,meds:v.meds,lab:v.lab,charges:v.charges,doctor_uid:SES.uid,doctor_name:ME?ME.name||ME.username:null,total:due(v),paid:bal(v)<=0,updated_at:new Date().toISOString()};
   if(forward){const pend=v.lab.some(l=>!l.done);body.status=pend?'maabara':(v.meds.length?'famasi':'malipo')}
@@ -313,6 +336,7 @@ async function saveDoctor(id,forward){const v=VIS.find(x=>x.id===id);
 function labDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;const p=v.patients||{};
   md(`<h2 style="margin:0">${esc(p.name)}</h2><div class="sm mut">${esc(p.pno)} · Vipimo vilivyoagizwa</div>
    <div style="margin-top:10px">${(v.lab||[]).map((l,i)=>`<label>${esc(l.name)} <span class="sub">(${money(l.price)})</span></label><input id="lab_${i}" value="${esc(l.result||'')}" placeholder="Jibu la kipimo">`).join('')||'<div class="sm mut">Hakuna kipimo.</div>'}</div>
+   ${cardRow(v)}
    ${billBar(v)}
    <button class="btn pur" id="lbb" onclick="saveLab('${id}')">Hifadhi majibu & rudisha kwa daktari →</button>
    <button class="btn g" onclick="cl()">Funga</button>`)}
@@ -323,6 +347,7 @@ async function saveLab(id){const v=VIS.find(x=>x.id===id);(v.lab||[]).forEach((l
 function pharmDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;const p=v.patients||{};
   md(`<h2 style="margin:0">${esc(p.name)}</h2><div class="sm mut">${esc(p.pno)} · Dawa alizoandikiwa</div>
    <div style="margin-top:10px">${(v.meds||[]).length?v.meds.map(m=>`<div class="mi"><div><div class="b sm">${esc(m.name)} ${m.dispensed?'<span style="color:var(--green)">✓</span>':''}</div><div class="sub">${esc(String(m.qty))} ${esc(m.unit||'')} · ${esc(m.instr||'')} · ${money((+m.price||0)*(+m.qty||0))}</div></div></div>`).join(''):'<div class="sm mut">Hakuna dawa.</div>'}</div>
+   ${cardRow(v)}
    ${billBar(v)}
    <button class="btn amber" id="fb" onclick="dispense('${id}')">Toa dawa & peleka malipo →</button>
    <button class="btn g" onclick="cl()">Funga</button>`)}
@@ -333,6 +358,7 @@ async function dispense(id){const v=VIS.find(x=>x.id===id);const b=$('fb');b.dis
 /* ---- billing ---- */
 function billDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;const p=v.patients||{};const b=bal(v);
   md(`<h2 style="margin:0">${esc(p.name)}</h2><div class="sm mut">${esc(p.pno)} · Ankara ${esc(v.vno||'')}</div>
+   ${cardRow(v)}
    <div class="card" style="margin-top:10px">${(v.charges||[]).map(c=>`<div class="row"><span>${esc(c.name)}</span><b>${money(c.price)}</b></div>`).join('')}${(v.meds||[]).map(m=>`<div class="row"><span>${esc(m.name)} ×${esc(String(m.qty))}</span><b>${money((+m.price||0)*(+m.qty||0))}</b></div>`).join('')}
      <div class="row b"><span>JUMLA</span><b>${money(due(v))}</b></div>
      <div class="row" style="color:var(--green)"><span>Amelipa</span><b>${money(paidAmt(v))}</b></div>
