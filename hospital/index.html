@@ -101,8 +101,11 @@ async function boot(){loading=true;render();
   loading=false;render()}
 async function loadHome(){
   VIS=await api("visits?select=*,patients(pno,name,sex,phone,age_years,dob,ins_type,ins_card)&status=neq.imekamilika&order=created_at&limit=500")||[];
-  const t=await api("visits?select=payments&closed_at=gte."+today()+"T00:00:00&limit=1000")||[];
-  TODAY={n:t.length,rev:t.reduce((s,v)=>s+(v.payments||[]).reduce((a,p)=>a+(+p.amount||0),0),0)};
+  const td=today();
+  const t=await api("visits?select=payments&closed_at=gte."+td+"T00:00:00&limit=1000")||[];
+  let rev=t.reduce((s,v)=>s+(v.payments||[]).reduce((a,p)=>a+(+p.amount||0),0),0);
+  try{const adp=await api("hosp_admissions?select=payments&updated_at=gte."+td+"T00:00:00&limit=2000")||[];adp.forEach(a=>(a.payments||[]).forEach(p=>{if(String(p.ts||'').slice(0,10)===td)rev+=(+p.amount||0)}));}catch(e){}
+  TODAY={n:t.length,rev};
   try{ADMR=await api("hosp_admissions?select=id,ward_name,bed,doses,given,received,patients(name,pno)&status=eq.admitted&limit=500")||[]}catch(e){ADMR=[]}
 }
 const qcount=s=>VIS.filter(v=>v.status===s).length;
@@ -455,10 +458,14 @@ async function delFee(id){if(!confirm('Futa huduma hii?'))return;try{await api('
 
 /* ---- reports ---- */
 async function loadReports(){view='ripoti';REP=null;render();try{
-   const vs=await api("visits?select=created_at,status,diagnosis,charges,payments,meds,patient_id&created_at=gte."+today()+"T00:00:00&limit=2000")||[];
+   const td=today();
+   const vs=await api("visits?select=created_at,status,diagnosis,charges,payments,meds,patient_id&created_at=gte."+td+"T00:00:00&limit=2000")||[];
    const done=vs.filter(v=>v.status==='imekamilika');
-   const rev=vs.reduce((s,v)=>s+(v.payments||[]).reduce((a,p)=>a+(+p.amount||0),0),0);
+   let rev=vs.reduce((s,v)=>s+(v.payments||[]).reduce((a,p)=>a+(+p.amount||0),0),0);
    const byCat={};vs.forEach(v=>{(v.charges||[]).forEach(c=>{byCat[c.cat||'huduma']=(byCat[c.cat||'huduma']||0)+(+c.price||0)});const mt=(v.meds||[]).reduce((s,m)=>s+(+m.price||0)*(+m.qty||0),0);if(mt)byCat.dawa=(byCat.dawa||0)+mt});
+   const ad=await api("hosp_admissions?select=payments&updated_at=gte."+td+"T00:00:00&limit=2000")||[];
+   let wardRev=0;ad.forEach(a=>(a.payments||[]).forEach(p=>{if(String(p.ts||'').slice(0,10)===td)wardRev+=(+p.amount||0)}));
+   if(wardRev){rev+=wardRev;byCat.kulazwa=(byCat.kulazwa||0)+wardRev;}
    const dx={};vs.forEach(v=>{if(v.diagnosis){const d=v.diagnosis.trim();dx[d]=(dx[d]||0)+1}});
    REP={n:vs.length,done:done.length,rev,byCat,dx:Object.entries(dx).sort((a,b)=>b[1]-a[1]).slice(0,8)};
   }catch(e){REP={err:e.message}}render()}
