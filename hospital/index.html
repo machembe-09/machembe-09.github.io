@@ -77,7 +77,7 @@ const can=s=>(SECS[s]||[]).includes(ROLE);
 const PM={cash:'Taslimu',nhif:'NHIF',chf:'CHF/iCHF',mkopo:'Mkopo'};
 
 let SES=jget('hosp.ses',null), ROLE='none', ME=jget('hosp.me',null);
-let view='home', loading=true, VIS=[], TODAY={n:0,rev:0}, DRUGS=[], STAFF=[], PROFILES=[], FEES=[], REP=null;
+let view='home', loading=true, VIS=[], TODAY={n:0,rev:0}, DRUGS=[], STAFF=[], PROFILES=[], FEES=[], REP=null, ADMR=[];
 
 /* ---- auth ---- */
 async function login(u,pw){const email=u.includes('@')?u:u+EM;const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})});const j=await r.json();if(!r.ok||!j.access_token)throw new Error(j.error_description||j.msg||'Imeshindikana kuingia');SES={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user&&j.user.id};jset('hosp.ses',SES)}
@@ -103,8 +103,12 @@ async function loadHome(){
   VIS=await api("visits?select=*,patients(pno,name,sex,phone,age_years,dob,ins_type,ins_card)&status=neq.imekamilika&order=created_at&limit=500")||[];
   const t=await api("visits?select=payments&closed_at=gte."+today()+"T00:00:00&limit=1000")||[];
   TODAY={n:t.length,rev:t.reduce((s,v)=>s+(v.payments||[]).reduce((a,p)=>a+(+p.amount||0),0),0)};
+  try{ADMR=await api("hosp_admissions?select=id,ward_name,bed,doses,given,received,patients(name,pno)&status=eq.admitted&limit=500")||[]}catch(e){ADMR=[]}
 }
 const qcount=s=>VIS.filter(v=>v.status===s).length;
+const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function dueDoses(a){const out=[],nd=today(),nh=nowHM(),g=new Set(a.given||[]);(a.doses||[]).forEach(d=>{(d.times||[]).forEach(t=>{const key=nd+' '+t;if(t<=nh&&!g.has(key))out.push({drug:d.drug,time:t,key})})});return out;}
+const dueCount=()=>ADMR.reduce((s,a)=>s+dueDoses(a).length,0);
 
 /* ---- billing helpers ---- */
 const feeBy=cat=>FEES.find(f=>f.category===cat&&f.active&&(+f.price>0));
@@ -153,8 +157,9 @@ function homeView(){
      <div class="tile tap" style="cursor:pointer" onclick="queueBreakdown()"><span class="ico">👥</span><div class="big">${VIS.length}</div><div class="lb">Foleni (wanaosubiri) ›</div></div>
      <div class="tile"><span class="ico">💵</span><div class="big">${money(TODAY.rev)}</div><div class="lb">Mapato leo · ${TODAY.n} wamekamilisha</div></div>
    </div>
+   ${dueCount()&&can('wodi')?`<div class="card tap" style="background:#fff7e6;border-color:#ffd98a;margin-bottom:6px" onclick="openSec('wodi')"><div class="sm b" style="color:#9a6b00">⏰ Dozi ${dueCount()} za dawa zinazodaiwa wodini — bonyeza kufungua Wodi</div></div>`:''}
    <div class="menu">
-     ${stations.filter(s=>can(s[0])).map(s=>{const c=['mapokezi','daktari','maabara','famasi','malipo'].includes(s[0])?qcount(s[0]):0;return `<button class="mbtn" onclick="openSec('${s[0]}')"><span class="e">${s[1]}</span>${esc(s[2])}${c?`<span class="cnt">${c}</span>`:''}</button>`}).join('')}
+     ${stations.filter(s=>can(s[0])).map(s=>{const c=['mapokezi','daktari','maabara','famasi','malipo'].includes(s[0])?qcount(s[0]):(s[0]==='wodi'?ADMR.length:0);return `<button class="mbtn" onclick="openSec('${s[0]}')"><span class="e">${s[1]}</span>${esc(s[2])}${c?`<span class="cnt">${c}</span>`:''}</button>`}).join('')}
    </div>
    <p class="sm mut center" style="margin-top:16px">Umeingia kama <b>${esc(ME?ME.name||ME.username:'')}</b> · ${esc(ROLES[ROLE]||ROLE)}</p>
   </div>`;
@@ -487,7 +492,9 @@ let WARDS=[], ADM=[];
 const days=(from,to)=>Math.max(1,Math.ceil(((to?new Date(to):new Date())-new Date(from))/864e5));
 async function loadWard(){view='wodi';WARDS=[];ADM=[];render();try{WARDS=await api('hosp_wards?select=*&order=name')||[];ADM=await api("hosp_admissions?select=*,patients(pno,name,sex,age_years,dob,phone)&status=eq.admitted&order=admit_at")||[]}catch(e){}render()}
 function wardView(){const occ=w=>ADM.filter(a=>a.ward_id===w.id).length;
+  const due=[];ADM.forEach(a=>dueDoses(a).forEach(x=>due.push({a,x})));
   return `<div class="wrap">${ROLE==='admin'?`<button class="btn g" onclick="wardAdminDlg()">⚙️ Simamia wodi</button>`:''}
+   ${due.length?`<div class="card" style="background:#fff7e6;border-color:#ffd98a"><div class="sm b" style="color:#9a6b00">⏰ Dawa zinazodaiwa sasa (${due.length})</div>${due.map(({a,x})=>`<div class="sm" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><span>${esc((a.patients||{}).name||'')} · ${esc(a.ward_name||'')}${a.bed?' Kitanda '+esc(a.bed):''} · <b>${esc(x.drug)}</b> (${x.time})</span><button class="btn ok" style="width:auto;margin:0;padding:4px 10px" onclick="doseGivenW('${a.id}','${x.key}')">Nimempa</button></div>`).join('')}</div>`:''}
    <div class="sm mut" style="margin:12px 0 6px">Wodi ${WARDS.length} · Waliolazwa ${ADM.length}</div>
    ${WARDS.length?WARDS.map(w=>`<div class="card"><div style="display:flex;justify-content:space-between"><div><span class="nm">${esc(w.name)}</span><div class="sub">${esc(w.type||'')} · ${money(w.bed_fee)}/siku</div></div><b>${occ(w)}/${w.beds||0}</b></div>
      ${ADM.filter(a=>a.ward_id===w.id).map(a=>{const p=a.patients||{};return `<div class="card tap" style="margin:8px 0 0;background:var(--pan)" onclick="admDlg('${a.id}')"><div style="display:flex;justify-content:space-between"><div><span class="b sm">${esc(p.name||'')}</span> ${a.bed?'<span class="sub">Kitanda '+esc(a.bed)+'</span>':''}<div class="sub">${esc((a.diagnosis||'').slice(0,28))} · siku ${days(a.admit_at)}</div></div>${bal(a)>0?`<span class="sub" style="color:var(--red)">Baki ${money(bal(a))}</span>`:''}</div></div>`}).join('')}
@@ -525,6 +532,10 @@ function admBillBar(a){const d=due(a),p=paidAmt(a),b=bal(a);
 function admDlg(id){const a=ADM.find(x=>x.id===id);if(!a)return;const p=a.patients||{};
   md(`<h2 style="margin:0">${esc(p.name)}</h2><div class="sm mut">${esc(p.pno||'')} · ${esc(a.ward_name||'')}${a.bed?' · Kitanda '+esc(a.bed):''} · Siku ${days(a.admit_at)}</div>
    ${a.diagnosis?`<div class="sm" style="margin-top:6px"><b>Utambuzi:</b> ${esc(a.diagnosis)}</div>`:''}
+   ${a.received?`<div class="sm" style="color:var(--green);margin-top:8px">✓ Amepokewa wodini${a.received_by?' na '+esc(a.received_by):''}</div>`:`<button class="btn ok" style="margin-top:10px" onclick="admReceive('${id}')">✓ Idhinisha — nimepokea mgonjwa</button>`}
+   ${dueDoses(a).length?`<div class="card" style="background:#fff7e6;border-color:#ffd98a;margin-top:10px"><div class="sm b" style="color:#9a6b00">⏰ Dawa zinazodaiwa sasa</div>${dueDoses(a).map(x=>`<div class="sm" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><span><b>${esc(x.drug)}</b> (${x.time})</span><button class="btn ok" style="width:auto;margin:0;padding:4px 10px" onclick="doseGiven('${id}','${x.key}')">Nimempa</button></div>`).join('')}</div>`:''}
+   <div class="sm b" style="margin-top:12px">💊 Ratiba ya dawa <button class="btn g" style="display:inline-block;width:auto;padding:5px 12px;margin:0 0 0 6px" onclick="doseDlg('${id}')">＋ Ongeza</button></div>
+   ${(a.doses||[]).length?a.doses.map((d,i)=>`<div class="mi"><div><div class="b sm">${esc(d.drug)}</div><div class="sub">Saa: ${esc((d.times||[]).join(', '))}${d.note?' · '+esc(d.note):''}</div></div><button class="ic" style="background:var(--pan);color:var(--red)" onclick="rmDose('${id}',${i})">×</button></div>`).join(''):'<div class="sm mut">Hakuna ratiba ya dawa.</div>'}
    <div class="sm b" style="margin-top:12px">Ziara za wodi <button class="btn g" style="display:inline-block;width:auto;padding:5px 12px;margin:0 0 0 6px" onclick="roundDlg('${id}')">＋ Ziara</button></div>
    ${(a.rounds||[]).length?a.rounds.slice().reverse().map(r=>`<div class="card" style="padding:9px;cursor:default"><div class="sub">${esc((r.date||'').slice(0,16).replace('T',' '))} · ${esc(r.by||'')}</div><div class="sm">${r.vitals?esc(r.vitals)+' · ':''}${esc(r.note||'')}</div></div>`).join(''):'<div class="sm mut">Hakuna ziara.</div>'}
    <button class="btn g" style="margin-top:8px" onclick="admBedDay('${id}')">＋ Siku ya kitanda (${money(a.bed_fee)})</button>
@@ -536,6 +547,20 @@ async function admSave(a){await api('hosp_admissions?id=eq.'+a.id,{m:'PATCH',b:{
 async function admBedDay(id){const a=ADM.find(x=>x.id===id);a.charges=(a.charges||[]).concat({name:'Kitanda - '+a.ward_name,price:+a.bed_fee||0,cat:'kulazwa'});try{await admSave(a);toast('Imeongezwa');admDlg(id)}catch(e){toast(e.message)}}
 function roundDlg(id){md(`<h2>Ziara ya wodi</h2><label>Vipimo (hiari)</label><input id="r_vit" placeholder="mf. Joto 37, BP 120/80"><label>Maelezo / matibabu</label><textarea id="r_note" rows="3"></textarea><button class="btn" onclick="addRound('${id}')">Hifadhi</button><button class="btn g" onclick="admDlg('${id}')">Rudi</button>`)}
 async function addRound(id){const a=ADM.find(x=>x.id===id);a.rounds=(a.rounds||[]).concat({date:new Date().toISOString(),vitals:$('r_vit').value.trim()||null,note:$('r_note').value.trim()||null,by:ME?ME.name||ME.username:null});try{await admSave(a);toast('Ziara imehifadhiwa');admDlg(id)}catch(e){toast(e.message)}}
+function admReceive(id){const a=ADM.find(x=>x.id===id);if(!a)return;const by=ME?ME.name||ME.username:null,at=new Date().toISOString();api('hosp_admissions?id=eq.'+id,{m:'PATCH',b:{received:true,received_by:by,received_at:at,updated_at:at},h:{Prefer:'return=minimal'}}).then(()=>{a.received=true;a.received_by=by;a.received_at=at;toast('Umethibitisha kupokea mgonjwa');admDlg(id)}).catch(e=>toast(e.message));}
+function doseDlg(id){md(`<h2>Ratiba ya dawa</h2><label>Dawa</label><input id="ds_drug" placeholder="mf. Tinidazole">
+   <label>Nyakati za kumpa (tenga kwa koma)</label><input id="ds_times" placeholder="mf. 08:00, 14:00, 20:00">
+   <label>Maelezo (hiari)</label><input id="ds_note" placeholder="mf. baada ya chakula">
+   <button class="btn" onclick="addDose('${id}')">Hifadhi</button><button class="btn g" onclick="admDlg('${id}')">Rudi</button>`)}
+function addDose(id){const a=ADM.find(x=>x.id===id);const drug=$('ds_drug').value.trim();if(!drug)return toast('Andika dawa.');
+   const times=$('ds_times').value.split(',').map(s=>s.trim()).filter(s=>/^\d{1,2}:\d{2}$/.test(s)).map(s=>s.length===4?'0'+s:s);
+   if(!times.length)return toast('Weka nyakati sahihi, mf. 08:00.');
+   a.doses=(a.doses||[]).concat({drug,times,note:$('ds_note').value.trim()||null});
+   admSaveDoses(a).then(()=>{toast('Ratiba imehifadhiwa');admDlg(id)}).catch(e=>toast(e.message));}
+function rmDose(id,i){const a=ADM.find(x=>x.id===id);if(!confirm('Ondoa ratiba hii?'))return;a.doses.splice(i,1);admSaveDoses(a).then(()=>admDlg(id)).catch(e=>toast(e.message));}
+function doseGiven(id,key){const a=ADM.find(x=>x.id===id);a.given=(a.given||[]).concat(key);admSaveDoses(a).then(()=>{toast('Imerekodiwa — mgonjwa amepewa dawa');admDlg(id)}).catch(e=>toast(e.message));}
+function doseGivenW(id,key){const a=ADM.find(x=>x.id===id);if(!a)return;a.given=(a.given||[]).concat(key);admSaveDoses(a).then(()=>{toast('Imerekodiwa');render()}).catch(e=>toast(e.message));}
+async function admSaveDoses(a){await api('hosp_admissions?id=eq.'+a.id,{m:'PATCH',b:{doses:a.doses,given:a.given||[],updated_at:new Date().toISOString()},h:{Prefer:'return=minimal'}});}
 function admChargeDlg(id){md(`<h2>Ongeza ada</h2><label>Chagua</label><select id="ac_sel" onchange="acPick2()"><option value="">— au andika —</option>${FEES.filter(f=>f.active).map((f,i)=>`<option value="${i}">${esc(f.name)} — ${money(f.price)}</option>`).join('')}</select><label>Jina</label><input id="ac_name"><label>Bei</label><input id="ac_price" type="number" inputmode="numeric"><button class="btn" onclick="admAddCharge('${id}')">Ongeza</button><button class="btn g" onclick="admDlg('${id}')">Rudi</button>`)}
 function acPick2(){const i=$('ac_sel').value;if(i!==''){const f=FEES.filter(x=>x.active)[+i];$('ac_name').value=f.name;$('ac_price').value=f.price}}
 async function admAddCharge(id){const a=ADM.find(x=>x.id===id);const n=$('ac_name').value.trim();if(!n)return toast('Andika jina.');a.charges=(a.charges||[]).concat({name:n,price:+$('ac_price').value||0,cat:'huduma'});try{await admSave(a);toast('Imeongezwa');admDlg(id)}catch(e){toast(e.message)}}
