@@ -122,12 +122,25 @@ const WVAPID='BLlPBu4soUJQBylS1XcyLjLLfpxaJmMmOKkAKZCayhNSY4ovudu0oHMmiD_BnHvhkL
 const wb64u=x=>{x=x.replace(/-/g,'+').replace(/_/g,'/');const r=atob(x+'==='.slice((x.length+3)%4)),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a};
 function wxNotifOk(){try{return typeof Notification!=='undefined'&&Notification.permission==='granted'&&!!localStorage.getItem('agri_wx_push')}catch(e){return false}}
 async function wxNotifyOn(){const er=m=>{const e=$('wxne');if(e)e.textContent=m};
-  try{if(!('Notification'in window)||!navigator.serviceWorker||!('PushManager'in window))return er('Simu hii haiwezi kupokea arifa ndani ya app hii.');
-   const loc=curLoc();const pm=await Notification.requestPermission();if(pm!=='granted')return er('Arifa hazijaruhusiwa. Ruhusu arifa kwenye mipangilio ya simu kwa app hii.');
-   const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:wb64u(WVAPID)});
-   const j=sub.toJSON();await fetch(SB+'/rest/v1/agri_weather_subs?on_conflict=endpoint',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,lat:loc.lat,lon:loc.lon,place:loc.label})});
-   localStorage.setItem('agri_wx_push','1');toast('Arifa za hali ya hewa zimewashwa');render()}
-  catch(e){er('Imeshindwa kuwasha arifa: '+((e&&(e.msg||e.message))||''))}}
+  try{
+   if(!('Notification'in window))return er('HITILAFU 1: Notification haipo kwenye kivinjari hiki.');
+   if(!navigator.serviceWorker)return er('HITILAFU 2: serviceWorker haipo.');
+   if(!('PushManager'in window))return er('HITILAFU 3: PushManager haipo.');
+   const loc=curLoc();
+   er('Hatua 1: inaomba ruhusa… (sasa: '+Notification.permission+')');
+   const pm=await Notification.requestPermission();
+   if(pm!=='granted')return er('HATUA 1 imeshindwa: ruhusa="'+pm+'". Washa arifa: Settings→Apps→app→Notifications, au Chrome 🔒→Notifications→Allow.');
+   er('Hatua 2: inaandaa huduma (service worker)…');
+   const reg=await navigator.serviceWorker.ready;
+   er('Hatua 3: inajiandikisha kwa push…');
+   let sub=await reg.pushManager.getSubscription();
+   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:wb64u(WVAPID)});
+   er('Hatua 4: inahifadhi kwenye server…');
+   const j=sub.toJSON();
+   const r=await fetch(SB+'/rest/v1/agri_weather_subs?on_conflict=endpoint',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,lat:loc.lat,lon:loc.lon,place:loc.label})});
+   if(!r.ok){let t='';try{t=await r.text()}catch(e){}return er('HATUA 4 imeshindwa ('+r.status+'): '+t.slice(0,140));}
+   localStorage.setItem('agri_wx_push','1');toast('Arifa za hali ya hewa zimewashwa ✅');render()}
+  catch(e){er('HITILAFU: '+((e&&((e.name?e.name+': ':'')+(e.message||e.msg)))||e||'haijulikani'))}}
 async function wxNotifyOff(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){const ep=sub.endpoint;try{await fetch(SB+'/rest/v1/agri_weather_subs?endpoint=eq.'+encodeURIComponent(ep),{method:'DELETE',headers:{apikey:KEY}})}catch(e){}}localStorage.removeItem('agri_wx_push')}catch(e){}toast('Arifa zimezimwa');render()}
 async function wxSyncLoc(){if(!wxNotifOk())return;try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(!sub)return;const loc=curLoc();await fetch(SB+'/rest/v1/agri_weather_subs?endpoint=eq.'+encodeURIComponent(sub.endpoint),{method:'PATCH',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({lat:loc.lat,lon:loc.lon,place:loc.label})})}catch(e){}}
 function wxNotifyBtn(){const on=wxNotifOk();return '<button class="btn '+(on?'g':'blue')+'" style="margin-top:14px" onclick="'+(on?'wxNotifyOff()':'wxNotifyOn()')+'">'+(on?'🔕 Zima arifa za hali ya hewa':'🔔 Washa arifa (asubuhi na jioni)')+'</button><div class="sm mut center" id="wxne" style="margin-top:6px"></div>'}
