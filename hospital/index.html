@@ -303,9 +303,9 @@ async function doctorDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;const p
    ${billBar(v)}
    <button class="btn" id="db" onclick="saveDoctor('${id}',true)">Hifadhi & peleka →</button>
    <button class="btn g" onclick="saveDoctor('${id}',false)">Hifadhi tu</button>
-   <button class="btn pur" onclick="admitDlg('${id}')">🛏️ Lazwa wodini</button>
+   ${(labDone.length||(v.meds&&v.meds.length))?`<button class="btn pur" onclick="admitDlg('${id}')">🛏️ Lazwa wodini</button>`:''}
    <button class="btn g" onclick="cl()">Funga</button>`);
-  const db=$('db');if(db){const pend=v.lab.some(l=>!l.done);db.textContent=pend?'Hifadhi & peleka Maabara →':(v.meds.length?'Hifadhi & peleka Famasi →':'Hifadhi & peleka Malipo →')}
+  const db=$('db');if(db){const pend=v.lab.some(l=>!l.done);db.textContent=!labDone.length?(pend?'Hifadhi & peleka Maabara →':'Agiza kipimo kwanza →'):(v.meds.length?'Hifadhi & peleka Famasi →':'Hifadhi & peleka Malipo →')}
 }
 function labLines(v){if(!v.lab||!v.lab.length)return '<div class="sm mut">Hakuna kipimo.</div>';
   return v.lab.map((l,i)=>`<div class="mi"><div><div class="b sm">${esc(l.name)} ${l.done?'<span style="color:var(--green)">✓ '+esc(l.result||'')+'</span>':'<span class="mut">(inasubiri)</span>'}</div><div class="sub">${money(l.price)}</div></div>${l.done?'':`<button class="ic" style="background:var(--pan);color:var(--red)" onclick="rmLab('${v.id}',${i})">×</button>`}</div>`).join('')}
@@ -333,6 +333,7 @@ function addMed(id){const v=VIS.find(x=>x.id===id);const i=$('m_drug').value;if(
 function rmMed(id,i){const v=VIS.find(x=>x.id===id);stashStation(v);v.meds.splice(i,1);doctorDlg(id)}
 async function saveDoctor(id,forward){const v=VIS.find(x=>x.id===id);
   if(forward&&!carded(v)){stashStation(v);toast('Mgonjwa hana kadi — rudisha mapokezi kwanza.');return doctorDlg(id);}
+  {const _pend=v.lab.some(l=>!l.done),_done=v.lab.some(l=>l.done);if(forward&&!_pend&&!_done){stashStation(v);toast('Mgonjwa lazima afanyiwe vipimo vya maabara kwanza — agiza kipimo.');return doctorDlg(id);}}
   if(!v.charges.some(c=>c.cat==='uchunguzi')){const f=feeBy('uchunguzi');if(f)v.charges.push({name:f.name,price:+f.price,cat:'uchunguzi'})}
   const body={diagnosis:$('d_dx').value.trim()||null,dx_notes:$('d_notes').value.trim()||null,meds:v.meds,lab:v.lab,charges:v.charges,doctor_uid:SES.uid,doctor_name:ME?ME.name||ME.username:null,total:due(v),paid:bal(v)<=0,updated_at:new Date().toISOString()};
   if(forward){const pend=v.lab.some(l=>!l.done);body.status=pend?'maabara':(v.meds.length?'famasi':'malipo')}
