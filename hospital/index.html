@@ -150,7 +150,7 @@ function homeView(){
   const stations=[['mapokezi','🩺','Mapokezi'],['daktari','👨‍⚕️','Daktari'],['maabara','🧪','Maabara'],['famasi','💊','Famasi'],['malipo','💵','Malipo'],['wodi','🛏️','Wodi'],['mch','🤰','Mama na Mtoto'],['miadi','📅','Miadi'],['bima','🧾','Bima & Madai'],['wagonjwa','📋','Wagonjwa'],['dawa','📦','Stoo ya Dawa'],['bei','🏷️','Bei za Huduma'],['ripoti','📊','Ripoti'],['watumiaji','👥','Watumiaji']];
   return `<div class="wrap">
    <div class="grid2">
-     <div class="tile"><span class="ico">👥</span><div class="big">${VIS.length}</div><div class="lb">Foleni (wanaosubiri)</div></div>
+     <div class="tile tap" style="cursor:pointer" onclick="queueBreakdown()"><span class="ico">👥</span><div class="big">${VIS.length}</div><div class="lb">Foleni (wanaosubiri) ›</div></div>
      <div class="tile"><span class="ico">💵</span><div class="big">${money(TODAY.rev)}</div><div class="lb">Mapato leo · ${TODAY.n} wamekamilisha</div></div>
    </div>
    <div class="menu">
@@ -159,6 +159,8 @@ function homeView(){
    <p class="sm mut center" style="margin-top:16px">Umeingia kama <b>${esc(ME?ME.name||ME.username:'')}</b> · ${esc(ROLES[ROLE]||ROLE)}</p>
   </div>`;
 }
+function queueBreakdown(){const qs=[['mapokezi','🩺','Mapokezi'],['daktari','👨‍⚕️','Daktari'],['maabara','🧪','Maabara'],['famasi','💊','Famasi'],['malipo','💵','Malipo']];
+  md(`<h2>Foleni · ${VIS.length} wanaosubiri</h2>${qs.map(q=>{const c=VIS.filter(v=>v.status===q[0]).length,ok=can(q[0]);return `<div class="card${ok?' tap':''}" style="padding:12px${ok?'':';opacity:.6'}" ${ok?`onclick="cl();openSec('${q[0]}')"`:''}><div style="display:flex;justify-content:space-between;align-items:center"><span>${q[1]} ${esc(q[2])}</span><b style="color:var(--blue);font-size:17px">${c}</b></div></div>`}).join('')}<button class="btn g" onclick="cl()">Funga</button>`)}
 function openSec(s){view=s;if(s==='dawa')return loadDrugs();if(s==='watumiaji')return loadStaff();if(s==='bei')return loadFees();if(s==='ripoti')return loadReports();if(s==='wodi')return loadWard();if(s==='mch')return loadMch();if(s==='miadi')return loadAppts();if(s==='bima')return loadClaims();render()}
 function acctMenu(){md(`<h2>${esc(ME?ME.name||ME.username:'')}</h2><p class="sm mut">${esc(ROLES[ROLE]||ROLE)}</p>
   <button class="btn g" onclick="cl();boot()">Sasisha</button>
@@ -253,8 +255,12 @@ async function doPay(id){const v=VIS.find(x=>x.id===id);const amt=+$('pay_amt').
    toast('Malipo yamepokelewa · '+money(amt));visitDlg(id)}catch(e){toast(e.message)}}
 async function makeClaim(rec,amt,ins){const p=rec.patients||{};const items=[...(rec.charges||[]),...(rec.meds||[]).map(m=>({name:m.name+' ×'+m.qty,price:(+m.price||0)*(+m.qty||0)}))];
   try{await api('hosp_claims',{m:'POST',b:{patient_id:rec.patient_id,patient_name:p.name||null,visit_id:rec.id,ins_type:ins,ins_card:p.ins_card||null,items,amount:amt,status:'draft',period:today().slice(0,7),created_by:SES.uid},h:{Prefer:'return=minimal'}})}catch(e){}}
-async function smsReceipt(rec,amt,method){const p=rec.patients||{};if(!p.phone)return;const b=Math.max(0,bal(rec));const n=x=>Math.round(x||0).toLocaleString('en-US');
-  const body=`Habari ${p.name||''}, tumepokea malipo ya TSh ${n(amt)}${PM[method]?' ('+PM[method]+')':''}. Baki: TSh ${n(b)}. Asante - Mac-Hospital.`;
+function svcList(rec){const L={usajili:'Usajili/Kadi',uchunguzi:'Uchunguzi',maabara:'Vipimo',huduma:'Huduma',kulazwa:'Kulazwa'};const s=[],seen=new Set();(rec.charges||[]).forEach(c=>{const t=L[c.cat]||c.cat||'Huduma';if(!seen.has(t)){seen.add(t);s.push(t)}});if((rec.meds||[]).length&&!seen.has('Dawa'))s.push('Dawa');return s.join(', ');}
+async function smsReceipt(rec,amt,method){const p=rec.patients||{};if(!p.phone)return;const b=Math.max(0,bal(rec));const n=x=>Math.round(x||0).toLocaleString('en-US');const sv=svcList(rec);
+  const body=`Habari ${p.name||''}, tumepokea malipo ya TSh ${n(amt)}${PM[method]?' ('+PM[method]+')':''}${sv?' kwa: '+sv:''}. Baki: TSh ${n(b)}. Asante - Mac-Hospital.`;
+  try{await api('sms_queue',{m:'POST',b:{to_num:p.phone,body,status:'pending',created_by:SES.uid},h:{Prefer:'return=minimal'}})}catch(e){}}
+async function smsThanks(rec){const p=rec.patients||{};if(!p.phone)return;
+  const body='Asante kwa kutuchagua, tunayo furaha kubwa kukuhudumia. Tunakutakia kupona mapema iwezekanavyo. Mac-Hospital';
   try{await api('sms_queue',{m:'POST',b:{to_num:p.phone,body,status:'pending',created_by:SES.uid},h:{Prefer:'return=minimal'}})}catch(e){}}
 
 /* ---- triage ---- */
@@ -370,6 +376,7 @@ function billDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;const p=v.patie
 async function closeBill(id){const v=VIS.find(x=>x.id===id);if(bal(v)>0)return toast('Bado kuna deni '+money(bal(v))+'.');
   const b=$('bb');b.disabled=true;const lastm=(v.payments||[]).slice(-1)[0];
   try{await api('visits?id=eq.'+id,{m:'PATCH',b:{paid:true,status:'imekamilika',pay_type:lastm?lastm.method:'cash',total:due(v),closed_at:new Date().toISOString(),updated_at:new Date().toISOString()},h:{Prefer:'return=minimal'}});
+   await smsThanks(v);
    VIS=VIS.filter(x=>x.id!==id);TODAY.n++;TODAY.rev+=paidAmt(v);cl();toast('Mahudhurio yamekamilika');render()}catch(e){toast(e.message);b.disabled=false}}
 
 /* ---- patients + EMR ---- */
