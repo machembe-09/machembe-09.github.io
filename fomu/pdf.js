@@ -22,13 +22,14 @@ window.fomuPDF=async o=>{const d=o.d,L=50,R=545,pg=[],im=[];let c,y;
  sec('Ndugu wa karibu',[['Jina',d.kin],['Uhusiano',d.kinRel],['Simu',d.kinPhone]]);
  sec('Mdhamini',[['Jina',d.gua],['Simu',d.guaPhone],['Kazi yake',d.guaJob]]);
  sec('Utambulisho',[['Kitambulisho',d.idt],['Namba',d.idno],['TIN',d.tin],['NSSF',d.nssf]]);
+ sec('Vyeti vilivyoambatishwa',(d.certs||[]).map((x,i)=>['Cheti '+(i+1),x.t]));
  sec('Njia ya malipo',[['Hulipwa kupitia',d.payVia],['Namba',d.payNo],['Jina la akaunti',d.payName]]);
  if(o.job)sec('Kazi (imejazwa na ofisi)',o.job);
  np();tx('Masharti ya kazi',L,y,14,1,'0 0.184 0.58');y-=20;
  for(const t of (o.terms||'').split('\n').map(x=>x.trim()).filter(Boolean)){const m=/^(\d+\.)\s*(.*)$/.exec(t);if(!m){room(50);y-=6;tx(t,L,y,11,1);y-=16;continue}const w=wrap(m[2],10.5,0,R-L-24);room(w.length*14+4);tx(m[1],L,y,10.5);for(const s of w){tx(s,L+24,y,10.5);y-=14}y-=3}
  room(170);y-=14;c.push(`0.83 0.87 0.94 RG 0.8 w ${L} ${y} m ${R} ${y} l S`);y-=18;for(const s of wrap('Mimi, '+d.name+', nimesoma na kuelewa masharti haya, na ninakubali kuyafuata. Nathibitisha kuwa taarifa nilizojaza kwenye fomu hii ni za kweli.',10.5,1,R-L)){tx(s,L,y,10.5,1);y-=14}
  const sg=await pic(d.sig,900),k=Math.min(220/sg.w,80/sg.h);y-=sg.h*k+6;put(sg,L,y,sg.w*k,sg.h*k);c.push(`0 0.106 0.341 RG 0.8 w ${L} ${y-3} m ${L+240} ${y-3} l S`);tx('Saini ya mfanyakazi',L,y-16,9.5,0,'0.34 0.38 0.5');tx('Tarehe: '+dts(o.at),L+270,y-16,9.5,0,'0.34 0.38 0.5');
- if(d.idimg){np();tx('Nakala ya kitambulisho ('+(d.idt||'')+')',L,y,14,1,'0 0.184 0.58');const j=await pic(d.idimg,1500),q=Math.min((R-L)/j.w,660/j.h);put(j,L,y-16-j.h*q,j.w*q,j.h*q)}
+ const ids=[d.idimg,d.idimg2].filter(Boolean);if(ids.length){np();tx('Nakala ya kitambulisho ('+(d.idt||'')+')',L,y,14,1,'0 0.184 0.58');y-=16;for(const s of ids){const j=await pic(s,1500),q=Math.min((R-L)/j.w,(ids.length>1?335:660)/j.h);y-=j.h*q;put(j,L,y,j.w*q,j.h*q);y-=14}}
  pg.forEach((a,i)=>{c=a;tx(cln(d.name)+' - ukurasa '+(i+1)+' kati ya '+pg.length,L,30,8.5,0,'0.34 0.38 0.5')});
  const ob=[],n0=5,ni=n0+im.length;ob[1]='<</Type/Catalog/Pages 2 0 R>>';ob[2]=`<</Type/Pages/Count ${pg.length}/Kids[${pg.map((_,i)=>ni+i*2+' 0 R').join(' ')}]>>`;
  ob[3]='<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>';ob[4]='<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>';
