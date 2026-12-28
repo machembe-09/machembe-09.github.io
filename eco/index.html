@@ -34,6 +34,8 @@ html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-syste
 .sec{font-size:13px;font-weight:700;color:var(--mu);margin:20px 4px 8px}
 .foot{text-align:center;color:var(--mu);font-size:11px;margin-top:22px}
 .foot a{color:var(--bl);text-decoration:none}
+.bar{height:9px;background:#1a2535;border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;border-radius:6px}
+.ins{background:var(--card);border-radius:14px;padding:11px 14px;margin-top:8px;font-size:12.5px;color:#A7B4C2}.ins b{color:var(--tx)}
 .spin{width:30px;height:30px;border:3px solid #233;border-top-color:var(--gr);border-radius:50%;animation:sp 1s linear infinite;margin:60px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 .login{max-width:360px;margin:12vh auto;padding:24px;text-align:center}
@@ -82,6 +84,12 @@ function receivables(){let d=0;for(const s of (D.pos.sales||[])){const tot=(s.it
 function loanOut(){const loans=D.loan.loans||[],pays=D.loan.payments||[];let out=0;for(const l of loans){if(l.status==='pending'||l.status==='rejected')continue;const owed=(l.sched||[]).reduce((s,q)=>s+(+q.p||0)+(+q.i||0),0);const paid=pays.filter(p=>p.lid===l.id&&!p.void).reduce((s,p)=>s+(+p.amount||0),0);out+=Math.max(0,owed-paid)}return out;}
 function monthlyNet(){const out=[];const now=new Date();for(let k=11;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth()-k,1),a=d.toISOString().slice(0,10),b=new Date(d.getFullYear(),d.getMonth()+1,0).toISOString().slice(0,10);out.push({m:d.toLocaleDateString('sw',{month:'short'}),v:computePOS(a,b,monthlySalary()).net+computePesa(a,b).net});}return out;}
 function cumTrend(){const mn=monthlyNet(),cum=cumNet(),sum12=mn.reduce((s,x)=>s+x.v,0);let run=cum-sum12;return mn.map(x=>{run+=x.v;return run;});}
+function prevRange(p){const now=new Date(),y=now.getFullYear(),m=now.getMonth(),d=now.getDate(),iso=dt=>dt.toISOString().slice(0,10);if(p==='today'){const s=new Date(y,m,d-1);return[iso(s),iso(s),1]}if(p==='week'){const wd=(now.getDay()+6)%7,s=new Date(y,m,d-wd-7),e=new Date(y,m,d-wd-1);return[iso(s),iso(e),7]}if(p==='month')return[iso(new Date(y,m-1,1)),iso(new Date(y,m,0)),new Date(y,m,0).getDate()];if(p==='year')return[iso(new Date(y-1,0,1)),iso(new Date(y-1,11,31)),365];return null;}
+function chg(cur,prev){if(prev==null||prev===0)return null;return (cur-prev)/Math.abs(prev)*100;}
+function expenseByCat(a,b){const m={};for(const e of (D.pos.expenses||[])){if(!inR(e.date,a,b))continue;const k=e.c||e.n||'Mengine';m[k]=(m[k]||0)+(+e.a||0)}return Object.entries(m).sort((x,y)=>y[1]-x[1]);}
+function bestMonth(){const mn=monthlyNet();let best=mn[0]||{m:'—',v:0};for(const x of mn)if(x.v>best.v)best=x;return best;}
+function setGoal(){const cur=jget('eco.goal',0);const v=prompt('Lengo la faida kwa mwezi (TSh):',cur||'');if(v===null)return;jset('eco.goal',Math.max(0,Math.round(+v||0)));render();}
+window.setGoal=setGoal;
 
 /* ---- Area chart ---- */
 function area(data,w,h,up){const n=data.length;if(n<2)return'';const mn=Math.min(...data),mx=Math.max(...data),rng=(mx-mn)||1,sx=w/(n-1);const P=data.map((v,i)=>[(i*sx),(h-(v-mn)/rng*h)]);const line='M'+P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');const fill=line+` L${w.toFixed(1)} ${h.toFixed(1)} L0 ${h.toFixed(1)} Z`;const c=up?'#22C55E':'#F87171';const e=P[n-1];return `<svg viewBox="0 0 ${w} ${h+8}" width="100%" height="${h+8}" preserveAspectRatio="none"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="0.4"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><path d="${fill}" fill="url(#ag)"/><path d="${line}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/><circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="4" fill="${c}" stroke="#0A0E14" stroke-width="2"/></svg>`;}
@@ -103,14 +111,35 @@ function render(){
   const pos=computePOS(a,b,salCost(period,days)),pesa=computePesa(a,b);
   const rec=receivables(), lo=loanOut();
   const plabel=PERIODS.find(p=>p[0]===period)[1].toLowerCase();
+  // previous-period comparison
+  const pr=prevRange(period);let ppos=null,ppesa=null;
+  if(pr){ppos=computePOS(pr[0],pr[1],salCost(period,pr[2]));ppesa=computePesa(pr[0],pr[1]);}
+  const revC=ppos?chg(pos.rev,ppos.rev):null, netC=ppos?chg(pos.net+pesa.net,ppos.net+ppesa.net):null, expC=ppos?chg(pos.exp+pos.sal,ppos.exp+ppos.sal):null;
   const cards=[
-    ['Mapato',T(pos.rev),'',''],
-    ['Faida halisi',T(pos.net+pesa.net),'',''],
-    ['Matumizi',T(pos.exp+pos.sal),'',''],
-    ['Riba ya mikopo',T(pesa.interest),'',''],
-    ['Deni la wateja',T(rec),'wanaodaiwa','mu'],
-    ['Mikopo nje',T(lo),'bado hawajalipa','mu'],
+    ['Mapato',T(pos.rev),revC,false],
+    ['Faida halisi',T(pos.net+pesa.net),netC,false],
+    ['Matumizi',T(pos.exp+pos.sal),expC,true],
+    ['Riba ya mikopo',T(pesa.interest),null,false],
+    ['Deni la wateja',T(rec),'wanaodaiwa','info'],
+    ['Mikopo nje',T(lo),'bado hawajalipa','info'],
   ];
+  // mgawanyo (POS vs Pesa this period)
+  const posN=pos.net,pesN=pesa.net,totN=Math.max(1,Math.abs(posN)+Math.abs(pesN));
+  const mgaw=`<div class="sec">Mgawanyo wa faida · ${plabel}</div><div class="c">
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Mac POS (biashara)</span><b>${T(posN)}</b></div>
+    <div class="bar"><i style="width:${Math.abs(posN)/totN*100}%;background:#3B82F6"></i></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin:10px 0 4px"><span>Mac Pesa (mikopo)</span><b>${T(pesN)}</b></div>
+    <div class="bar"><i style="width:${Math.abs(pesN)/totN*100}%;background:#22C55E"></i></div></div>`;
+  // angalizo (insights)
+  const bm=bestMonth(),ec=expenseByCat(a,b),ins=[];
+  ins.push(`📅 Mwezi bora wa mwaka: <b>${esc(bm.m)}</b> (${T(bm.v)})`);
+  if(ec.length)ins.push(`💸 Matumizi makubwa: <b>${esc(ec[0][0])}</b> (${T(ec[0][1])})`);
+  if(rec>0)ins.push(`🧾 Una deni la wateja <b>${T(rec)}</b> bado hujakusanya`);
+  if(lo>0)ins.push(`🤝 Mikopo ya <b>${T(lo)}</b> bado nje kwa wateja`);
+  const angalizo=`<div class="sec">Angalizo</div>${ins.map(x=>`<div class="ins">${x}</div>`).join('')}`;
+  // lengo la faida (mwezi huu)
+  const goal=jget('eco.goal',0);const [ma,mb]=range('month');const mNet=computePOS(ma,mb,salCost('month')).net+computePesa(ma,mb).net;const gp=goal>0?Math.min(100,mNet/goal*100):0;
+  const lengo=`<div class="sec">Lengo la faida · mwezi huu <button onclick="setGoal()" style="float:right;background:#1a2535;border:0;color:var(--tx);font-size:11px;padding:4px 10px;border-radius:10px">${goal>0?'Badili':'Weka'}</button></div><div class="c">${goal>0?`<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span>${T(mNet)} / ${T(goal)}</span><b class="${gp>=100?'pos':''}">${gp.toFixed(0)}%</b></div><div class="bar"><i style="width:${Math.max(0,gp)}%;background:${gp>=100?'#22C55E':'#3B82F6'}"></i></div>${gp>=100?'<div class="d pos" style="margin-top:6px">🎉 Umefikia lengo lako!</div>':''}`:'<div class="mu" style="font-size:12px">Weka lengo la faida la mwezi ili ufuatilie ufikiaji.</div>'}</div>`;
   const assess=up
     ?`<div class="assess" style="background:#0E2A1A"><div class="h pos">🟢 Uchumi wako unakua</div><div class="b">Thamani imeongezeka <b>${T(pn)}</b> (${grow.toFixed(1)}%) kipindi cha ${plabel}. Endelea hivyo!</div></div>`
     :`<div class="assess" style="background:#2A1414"><div class="h neg">🔴 Uchumi umeshuka</div><div class="b">Thamani imepungua <b>${T(-pn)}</b> (${Math.abs(grow).toFixed(1)}%) kipindi cha ${plabel}. Angalia matumizi na madeni.</div></div>`;
@@ -124,7 +153,10 @@ function render(){
    <div class="chart">${area(trend,320,120,trend[trend.length-1]>=trend[0])}</div>
    ${assess}
    <div class="sec">Vipimo · ${plabel}</div>
-   <div class="grid">${cards.map(c=>`<div class="c"><div class="t">${c[0]}</div><div class="v">${c[1]}</div>${c[2]?`<div class="d ${c[3]||'pos'}">${c[2]}</div>`:''}</div>`).join('')}</div>
+   <div class="grid">${cards.map(c=>{let d='';if(typeof c[2]==='number'){const upc=c[2]>=0,good=c[3]===true?!upc:upc;d=`<div class="d ${good?'pos':'neg'}">${upc?'▲':'▼'} ${Math.abs(c[2]).toFixed(1)}% vs iliyopita</div>`;}else if(typeof c[2]==='string'&&c[2]){d=`<div class="d mu">${c[2]}</div>`;}return `<div class="c"><div class="t">${c[0]}</div><div class="v">${c[1]}</div>${d}</div>`;}).join('')}</div>
+   ${mgaw}
+   ${lengo}
+   ${angalizo}
    <div class="sec">Mwenendo wa thamani · miezi 12</div>
    <div class="c">${area(trend,320,90,true)}</div>
    <div class="foot">Data: ${D.at?new Date(D.at).toLocaleString('sw-TZ'):'—'} · <a href="#" onclick="logout();return false">Toka</a></div>`;
