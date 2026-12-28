@@ -1,4 +1,4 @@
-const V='eco-v5',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const V='eco-v6',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 async function nav(e,r){try{const n=await fetch(r);const c=n.clone();caches.open(V).then(x=>x.put('./index.html',c));return n}catch(_){return (await caches.match('./index.html'))||Response.error()}}
