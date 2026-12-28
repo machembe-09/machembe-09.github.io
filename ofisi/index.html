@@ -220,12 +220,12 @@ if(!SS)login();else{if(L.length){devBar();render()}pull()}
     }catch(e){}
   }
   function forgot(){
-    if(confirm('Ukisahau PIN, utatoka kwenye app zote za Machembe na utahitaji kuingia upya. Endelea?')){
-      try{localStorage.clear()}catch(e){} location.reload();
+    if(confirm('Ukisahau PIN, utatoka kwenye Mac-Employers na Mac Ofisi, na utahitaji kuingia upya. Endelea?')){
+      try{Object.keys(localStorage).forEach(function(k){if(k===KEY||/^(empl|ofisi)\./.test(k))localStorage.removeItem(k)})}catch(e){} location.reload();
     }
   }
   function screenSetup(){
-    body.innerHTML='<h1>\uD83D\uDD12 Weka ufunguo</h1><p>Linda app kwa PIN. Ufunguo huu hutumika kwa app zote za Machembe.</p>'+
+    body.innerHTML='<h1>\uD83D\uDD12 Weka ufunguo</h1><p>Linda app kwa PIN. Ufunguo huu hutumika kwa Mac-Employers na Mac Ofisi.</p>'+
       '<input id="mlP1" type="password" inputmode="numeric" maxlength="12" placeholder="PIN mpya (tarakimu 4+)" autocomplete="off">'+
       '<input id="mlP2" type="password" inputmode="numeric" maxlength="12" placeholder="Rudia PIN" autocomplete="off">'+
       '<div class="ml-err" id="mlErr"></div>'+
