@@ -484,9 +484,9 @@ function reportsView(){
   </div>`}
 
 /* ---- staff & roles ---- */
-async function loadStaff(){view='watumiaji';STAFF=[];PROFILES=[];render();try{STAFF=await api('hosp_staff?select=*')||[];PROFILES=await api('profiles?select=id,username,name,role')||[]}catch(e){}render()}
+async function loadStaff(){view='watumiaji';STAFF=[];PROFILES=[];render();try{STAFF=await api('hosp_staff?select=*')||[];PROFILES=(await api('profiles?select=id,username,name,role,places,active')||[]).filter(p=>p.role==='ceo'||(p.active&&(p.places||[]).includes('hospital')))}catch(e){}render()}
 function staffView(){const roleOf=uid=>{const s=STAFF.find(x=>x.uid===uid);return s?s.role:null};
-  return `<div class="wrap"><p class="sm mut">Mpe kila mtumiaji wa Machembe jukumu kwenye hospitali. Wasio na jukumu hawawezi kuingia.</p>
+  return `<div class="wrap"><p class="sm mut">Hawa ni wafanyakazi waliopangiwa Mac-Hospital. Kuongeza mfanyakazi, fungua <a href="/employers/"><b>Mac-Employers</b></a>, kisha mpe jukumu hapa. Wasio na jukumu hawawezi kuingia.</p>
    ${PROFILES.map(p=>{const r=roleOf(p.id);return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><span class="nm">${esc(p.name||p.username)}</span><div class="sub">@${esc(p.username)}${r?' · <b style="color:var(--green)">'+esc(ROLES[r]||r)+'</b>':' · <span class="mut">hana jukumu</span>'}</div></div>
      <select onchange="setRole('${p.id}','${esc((p.name||p.username).replace(/'/g,''))}',this.value)" style="width:auto"><option value="">—</option>${Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${r===k?'selected':''}>${v}</option>`).join('')}</select></div></div>`}).join('')}
   </div>`}
