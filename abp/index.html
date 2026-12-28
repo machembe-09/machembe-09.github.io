@@ -95,7 +95,7 @@ async function fetchAll(){
   loading=true;render();
   try{
     const pos=await page('records','collection,data','deleted','collection=in.(sales,expenses,staffpay,shops)');
-    const loan=await page('loan_records','c,data','del','c=in.(loans,payments,config)');
+    const loan=await page('loan_records','c,data','del','c=in.(loans,payments,config,cash)');
     D={pos:{},loan:{}};
     for(const r of pos)(D.pos[r.collection]??=[]).push(r.data);
     for(const r of loan)(D.loan[r.c]??=[]).push(r.data);
@@ -138,7 +138,7 @@ function computePesa(a,b){
   const lmap={};for(const l of loans)lmap[l.id]=l;
   const ratio=l=>{const P=(l.sched||[]).reduce((s,q)=>s+(+q.p||0),0),I=(l.sched||[]).reduce((s,q)=>s+(+q.i||0),0);return (P+I)>0?I/(P+I):0};
   let interest=0;for(const p of pays){if(!inR(p.date,a,b)||p.void)continue;const l=lmap[p.lid];if(l)interest+=(+p.amount||0)*ratio(l)}
-  const fees=loans.filter(l=>inR(l.start,a,b)&&l.status!=='pending'&&l.status!=='rejected').reduce((s,l)=>s+(+l.fee||0)+(l.goods&&l.goods.cost!=null?(+l.amount||0)-(+l.goods.cost||0):0),0);
+  const fees=loans.filter(l=>inR(l.start,a,b)&&l.status!=='pending'&&l.status!=='rejected').reduce((s,l)=>s+(+l.fee||0)+(l.goods&&l.goods.cost!=null?(+l.amount||0)-(+l.goods.cost||0):0),0)+(D.loan.cash||[]).filter(x=>x.type==='crop'&&inR(x.date,a,b)).reduce((s,x)=>s+(+x.amount||0)-(+x.cost||0),0)+pays.filter(p=>p.got!=null&&!p.void&&inR(p.date,a,b)).reduce((s,p)=>s+p.got-p.amount,0);
   let loss=0;for(const l of loans){if(l.status!=='bad'||!inR(l.start,a,b))continue;const paid=pays.filter(p=>p.lid===l.id&&!p.void).reduce((s,p)=>s+(+p.amount||0),0);const owed=(l.sched||[]).reduce((s,q)=>s+(+q.p||0)+(+q.i||0),0);loss+=Math.max(0,owed-paid)}
   return{interest,fees,loss,net:interest+fees-loss};
 }
