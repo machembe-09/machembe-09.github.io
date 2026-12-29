@@ -1,4 +1,4 @@
-const V='hub-v2.0',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png',...['sms','call','contacts','home','gallery','wallet'].map(x=>`./i/${x}.png`),'../icon-192.png',...['duka','agri','hospital','kazi','abp','eco','ofisi','mikopo','employers','daftari'].map(x=>`../${x}/icon-192.png`)];
+const V='hub-v3.0',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png',...['sms','call','contacts','home','gallery','wallet'].map(x=>`./i/${x}.png`),'../icon-192.png',...['duka','agri','hospital','kazi','abp','eco','ofisi','mikopo','employers','daftari'].map(x=>`../${x}/icon-192.png`)];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('hub-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('.apk'))return;

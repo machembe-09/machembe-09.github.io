@@ -131,7 +131,7 @@ function login(m){$('#bell').hidden=true;$('#back').hidden=true;$('#dev').hidden
  $('#view').innerHTML=`<div class="wrap"><form class="f" id="lg"><p style="margin:0">Ingia kwa akaunti ya Mkurugenzi ya Machembe POS.</p><label>Username<input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Password<input id="lp" type="password" autocomplete="current-password"></label><button class="b y" id="lb">Ingia</button><p class="err" id="le" role="alert">${esc(m||'')}</p></form></div>`;
  $('#lg').onsubmit=async e=>{e.preventDefault();const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value;if(!u||!p)return $('#le').textContent='Weka username na password.';$('#lb').disabled=true;
   try{const j=await api('/auth/v1/token?grant_type=password',{m:'POST',anon:1,b:{email:u+EM,password:p}});ses(j);
-   const me=await api('/rest/v1/profiles?select=role&id=eq.'+j.user.id);if(me?.[0]?.role!='ceo'){SS=null;jset('ofisi.ses',null);$('#le').textContent='Mac Ofisi ni ya Mkurugenzi tu.';$('#lb').disabled=false;return}
+   const me=await api('/rest/v1/profiles?select=role&id=eq.'+j.user.id);if(me?.[0]?.role!='ceo'){SS=null;jset('ofisi.ses',null);$('#le').textContent='Huna ruhusa. Wasiliana na mkurugenzi akupe ruhusa ya kutumia app hii.';$('#lb').disabled=false;return}
    if(jget('ofisi.uid','')!=j.user.id){L=[];jset('ofisi.log',[]);jset('ofisi.uid',j.user.id)}
    $('#view').innerHTML='<div class="wrap empty"><b>Inapakua…</b></div>';await pull();render()}
   catch(x){$('#le').textContent=x.net?x.msg:'Username au password si sahihi.';$('#lb').disabled=false}}}

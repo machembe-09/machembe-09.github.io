@@ -1,7 +1,7 @@
 {
   "id": "/hub/",
-  "name": "Machembe",
-  "short_name": "Machembe",
+  "name": "Mac-App-Store",
+  "short_name": "Mac-App-Store",
   "description": "App zote za Machembe mahali pamoja",
   "start_url": "./index.html",
   "scope": "./",
