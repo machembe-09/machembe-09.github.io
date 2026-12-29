@@ -1,4 +1,4 @@
-const V='mikopo-v2.20',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','../crop.js','../gate.js'];
+const V='mikopo-v2.21',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','../crop.js','../gate.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 // Futa matoleo ya zamani ya mikopo tu; cache ya Machembe POS haiguswi
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('mikopo-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

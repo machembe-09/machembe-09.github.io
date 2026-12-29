@@ -47,7 +47,7 @@ html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-syste
 .btn.g{background:#1a2535;color:var(--tx)}
 .err{color:var(--rd);font-size:13px;min-height:18px}
 </style></head><body><div id="app"></div>
-<script src="../gate.js" data-app="eco" data-key="eco.ses"></script>
+<script src="../gate.js" data-app="eco" data-key="eco.ses" data-purge="eco.cache"></script>
 <script>
 const SB='https://tajxjovqsagjxdxrdjrm.supabase.co',KEY='sb_publishable_2g_gKeXCe6QpETo6jmi4Uw_ti7vnrTO',EM='@machembe.app';
 const $=id=>document.getElementById(id);
@@ -64,7 +64,7 @@ let SES=jget('eco.ses',null), D={}, period='month', loading=false;
 async function login(email,pw){const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})});const j=await r.json();if(!r.ok||!j.access_token)throw new Error(j.error_description||j.msg||j.error||'Imeshindikana kuingia');SES={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};jset('eco.ses',SES);}
 async function refresh(){if(!SES?.rt)throw new Error('no session');const r=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:SES.rt})});const j=await r.json();if(!r.ok||!j.access_token){SES=null;jset('eco.ses',null);throw new Error('session expired')}SES={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};jset('eco.ses',SES);}
 async function tok(){if(SES&&SES.exp<Date.now()+60000)await refresh();return SES.at}
-function logout(){SES=null;jset('eco.ses',null);D={};render()}
+function logout(){SES=null;jset('eco.ses',null);localStorage.removeItem('eco.cache');D={};render()}
 
 /* ---- Fetch ---- */
 async function page(table,cols,delCol,filt){const out=[];let off=0;const lim=1000;for(let i=0;i<40;i++){const t=await tok();const r=await fetch(`${SB}/rest/v1/${table}?select=${cols}&${delCol}=eq.false${filt?'&'+filt:''}&order=${table==='records'?'collection,id':'c,id'}&limit=${lim}&offset=${off}`,{headers:{apikey:KEY,Authorization:'Bearer '+t}});if(r.status===401){await refresh();i--;continue}if(!r.ok)throw new Error('Imeshindikana kupata data ('+table+')');const a=await r.json();out.push(...a);if(a.length<lim)break;off+=lim;}return out;}

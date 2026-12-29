@@ -137,12 +137,13 @@ async function wxNotifyOn(){const er=m=>{const e=$('wxne');if(e)e.textContent=m}
    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:wb64u(WVAPID)});
    er('Hatua 4: inahifadhi kwenye server…');
    const j=sub.toJSON();
-   const r=await fetch(SB+'/rest/v1/agri_weather_subs?on_conflict=endpoint',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,lat:loc.lat,lon:loc.lon,place:loc.label})});
+   const r=await wxSave(j,loc);
    if(!r.ok){let t='';try{t=await r.text()}catch(e){}return er('HATUA 4 imeshindwa ('+r.status+'): '+t.slice(0,140));}
    localStorage.setItem('agri_wx_push','1');toast('Arifa za hali ya hewa zimewashwa ✅');render()}
   catch(e){er('HITILAFU: '+((e&&((e.name?e.name+': ':'')+(e.message||e.msg)))||e||'haijulikani'))}}
-async function wxNotifyOff(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){const ep=sub.endpoint;try{await fetch(SB+'/rest/v1/agri_weather_subs?endpoint=eq.'+encodeURIComponent(ep),{method:'DELETE',headers:{apikey:KEY}})}catch(e){}}localStorage.removeItem('agri_wx_push')}catch(e){}toast('Arifa zimezimwa');render()}
-async function wxSyncLoc(){if(!wxNotifOk())return;try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(!sub)return;const loc=curLoc();await fetch(SB+'/rest/v1/agri_weather_subs?endpoint=eq.'+encodeURIComponent(sub.endpoint),{method:'PATCH',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({lat:loc.lat,lon:loc.lon,place:loc.label})})}catch(e){}}
+const wxSave=(j,loc)=>fetch(SB+'/rest/v1/rpc/wx_save',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_lat:loc.lat,p_lon:loc.lon,p_place:loc.label})});
+async function wxNotifyOff(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){const ep=sub.endpoint;try{await fetch(SB+'/rest/v1/rpc/wx_off',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_endpoint:ep})})}catch(e){}}localStorage.removeItem('agri_wx_push')}catch(e){}toast('Arifa zimezimwa');render()}
+async function wxSyncLoc(){if(!wxNotifOk())return;try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(!sub)return;const loc=curLoc();await wxSave(sub.toJSON(),loc)}catch(e){}}
 function wxNotifyBtn(){const on=wxNotifOk();return '<button class="btn '+(on?'g':'blue')+'" style="margin-top:14px" onclick="'+(on?'wxNotifyOff()':'wxNotifyOn()')+'">'+(on?'🔕 Zima arifa za hali ya hewa':'🔔 Washa arifa (asubuhi na jioni)')+'</button><div class="sm mut center" id="wxne" style="margin-top:6px"></div>'}
 
 /* ---- render ---- */

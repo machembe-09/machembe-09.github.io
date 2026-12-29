@@ -2,7 +2,7 @@
    <script src="../gate.js" data-app="pesa" data-key="mikopo.ses"></script>
    Data yenyewe inalindwa na seva; hapa ni kumweleza mtu na kufunga skrini. */
 (()=>{
-const S=document.currentScript,APP=S.dataset.app,KEYS=S.dataset.key.split(','),F='gate.'+APP;
+const S=document.currentScript,APP=S.dataset.app,KEYS=S.dataset.key.split(','),F='gate.'+APP,PURGE=(S.dataset.purge||'').split(',').filter(Boolean);
 const U='https://tajxjovqsagjxdxrdjrm.supabase.co/rest/v1/rpc/app_gate',A='sb_publishable_2g_gKeXCe6QpETo6jmi4Uw_ti7vnrTO';
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const ses=()=>{try{return JSON.parse(get(KEYS[0])||'null')}catch(e){return null}};
@@ -21,11 +21,11 @@ svg{width:64px;height:64px;color:#16c955}h1{font-size:22px;line-height:1.25;marg
   dlg.addEventListener('cancel',e=>e.preventDefault());dlg.addEventListener('close',()=>{if(dlg)setTimeout(()=>dlg&&!dlg.open&&dlg.showModal(),0)});
   dlg.append(b);document.body.append(dlg);dlg.showModal()}
 function hide(){if(!dlg)return;const d=dlg;dlg=null;d.remove();location.reload()}
-async function check(force){const s=ses(),t=s&&s.at;if(!t){if(dlg){const d=dlg;dlg=null;d.remove()}last='';return}
-  const u=sub(t);if(get(F)===u&&u)show();
+async function check(force){const s=ses(),t=s&&s.at;if(!t){PURGE.forEach(k=>get(k)!==null&&put(k,null));if(dlg){const d=dlg;dlg=null;d.remove()}last='';return}
+  const u=sub(t);if(get(F)===u&&u){PURGE.forEach(k=>get(k)!==null&&put(k,null));show()}
   if(busy||(!force&&t===last&&Date.now()-at<6e4))return;busy=true;last=t;at=Date.now();
   try{const r=await fetch(U,{method:'POST',headers:{apikey:A,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({p_app:APP})});
-    if((ses()||{}).at!==t)last='';else if(r.ok){const v=await r.json();if(v!=='on'&&typeof v==='string'){put(F,u);show()}else if(typeof v==='string'){put(F,null);hide()}}
+    if((ses()||{}).at!==t)last='';else if(r.ok){const v=await r.json();if(v!=='on'&&typeof v==='string'){put(F,u);PURGE.forEach(k=>put(k,null));show()}else if(typeof v==='string'){put(F,null);hide()}}
     else if(r.status===401)at=Date.now()-5e4}catch(e){}finally{busy=false}}
 const go=()=>{check();setInterval(()=>{if(!document.hidden)check()},700);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check(Date.now()-at>1e4)})};
 document.body?go():addEventListener('DOMContentLoaded',go);

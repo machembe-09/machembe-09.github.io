@@ -98,7 +98,7 @@ async function loadShop(){
   loading=true;render();
   try{
     const owner=isOwner();
-    PROD=await api('duka_products?select=*&'+(owner?'':'active=eq.true&')+'order=sort,name',{auth:owner});
+    PROD=await api('duka_products?select=id,name,category,price,image,images,description,active,pos_id,sort&'+(owner?'':'active=eq.true&')+'order=sort,name',{auth:owner});
     const s=await api('duka_settings?id=eq.main&select=data');SET=(s&&s[0]&&s[0].data)||{};
     if(owner)ORDERS=await api('duka_orders?select=*&order=created_at.desc&limit=300',{auth:true});
   }catch(e){SET._err=e.message}
@@ -277,7 +277,7 @@ async function saveProd(id){const n=$('pn').value.trim();if(!n)return toast('Jaz
 async function delProd(id){if(!confirm('Futa bidhaa hii?'))return;try{await api('duka_products?id=eq.'+id,{m:'DELETE',auth:true,h:{Prefer:'return=minimal'}});cl();toast('Imefutwa');await loadShop()}catch(e){toast(e.message)}}
 async function importPOS(){try{toast('Inachota kutoka POS…');const recs=await api('records?collection=eq.products&deleted=eq.false&select=data&limit=1000',{auth:true});
    const have=new Set(PROD.map(p=>p.pos_id).filter(Boolean));
-   window._pos=recs.map(r=>r.data).filter(d=>d&&d.n).map(d=>({id:d.id,n:d.n,cat:d.cat||'',rj:+d.rj||0,cost:+d.cost||null,have:have.has(d.id)}));
+   window._pos=recs.map(r=>r.data).filter(d=>d&&d.n).map(d=>({id:d.id,n:d.n,cat:d.cat||'',rj:+d.rj||0,have:have.has(d.id)}));
    window._posSel={};importDlg('');
   }catch(e){toast('Imeshindikana: '+e.message)}}
 function importDlg(f){const all=window._pos||[];const list=all.filter(p=>!f||p.n.toLowerCase().includes(f.toLowerCase()));const sel=window._posSel;
@@ -295,7 +295,7 @@ function importDlg(f){const all=window._pos||[];const list=all.filter(p=>!f||p.n
 function importTick(id,v){window._posSel[id]=v;const c=$('icnt');if(c)c.textContent=Object.values(window._posSel).filter(Boolean).length}
 function importAll(v){const avail=(window._pos||[]).filter(p=>!p.have);avail.forEach(p=>window._posSel[p.id]=v);importDlg('')}
 async function doImport(){const sel=window._posSel,all=window._pos||[];const pick=all.filter(p=>!p.have&&sel[p.id]);if(!pick.length)return toast('Hujachagua bidhaa.');
-  try{toast('Inaingiza…');const add=pick.map(p=>({name:p.n,category:p.cat||null,price:p.rj,cost:p.cost,pos_id:p.id,active:true,images:[]}));
+  try{toast('Inaingiza…');const add=pick.map(p=>({name:p.n,category:p.cat||null,price:p.rj,pos_id:p.id,active:true,images:[]}));
    for(let i=0;i<add.length;i+=100)await api('duka_products',{m:'POST',auth:true,b:add.slice(i,i+100),h:{Prefer:'return=minimal'}});
    cl();toast('Zimeingizwa: '+add.length);await loadShop();
   }catch(e){toast('Imeshindikana: '+e.message)}}
