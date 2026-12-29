@@ -156,7 +156,11 @@ document.addEventListener('submit',async e=>{e.preventDefault();const u=$('u').v
  try{const{r,j}=await authq('password',{email:u.includes('@')?u:u+EM,password:p});if(!r.ok||!j.access_token)throw new Error(r.status===400?'Username au password si sahihi.':'Imeshindikana kuingia. Jaribu tena.');setS(j);ME=await rpc('hub_me');if(ME.role!=='ceo'){SS=ME=null;js('hub.ses',null);throw new Error('Ruhusa hupangwa na Mkurugenzi tu. Huhitaji kuingia ili ku-install app.')}js('hub.me',ME);LOG=false;TAB='staff';draw();await load()}catch(x){if($('e')){$('e').textContent=x instanceof TypeError?'Hakuna mtandao. Jaribu tena.':x.message;b.disabled=false;b.textContent='Ingia'}}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('d').open&&!LOG){load();rels()}});
 if(!SS)ME=null;draw();load();rels();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
+/* Ukurasa uliobaki kwenye kumbukumbu ya simu: kama kuna toleo jipya, ufunguliwe upya wenyewe */
+const VER='hub-v3.3';
+async function newest(){try{const t=await(await fetch('./sw.js',{cache:'no-store'})).text(),v=(t.match(/hub-v[\d.]+/)||[])[0];if(v&&v!==VER&&sessionStorage.getItem('hub.v')!==v&&!$('d').open&&!LOG){sessionStorage.setItem('hub.v',v);location.reload()}}catch(e){}}
+addEventListener('pageshow',e=>{if(e.persisted)newest()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)newest()});newest();
 </script>
 </body>
 </html>
