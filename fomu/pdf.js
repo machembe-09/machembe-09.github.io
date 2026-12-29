@@ -15,7 +15,7 @@ window.fomuPDF=async o=>{const d=o.d,L=50,R=545,pg=[],im=[];let c,y;
  const np=()=>{c=[];pg.push(c);y=790},room=h=>{if(y-h<56)np()};
  const pic=async(src,max)=>{const j=await jpg(src,max);im.push(j);j.n=im.length;return j},put=(j,x,yy,w,h)=>c.push(`q ${w.toFixed(1)} 0 0 ${h.toFixed(1)} ${x.toFixed(1)} ${yy.toFixed(1)} cm /I${j.n} Do Q`);
  np();c.push('0 0.184 0.58 rg 0 772 595 70 re f');tx(o.co||'Machembe',L,812,17,1,'1 1 1');tx('Fomu ya usajili wa mfanyakazi',L,790,11,0,'0.85 0.9 1');y=746;
- if(d.img){const j=await pic(d.img,400);put(j,R-86,y-86,86,86)}tx(d.name,L,y-20,19,1);tx('Fomu ilitumwa '+dts(o.at),L,y-38,9.5,0,'0.34 0.38 0.5');y-=100;
+ if(d.img){const j=await pic(d.img,400);const k=86/Math.max(j.w,j.h);put(j,R-j.w*k,y-j.h*k,j.w*k,j.h*k)}tx(d.name,L,y-20,19,1);tx('Fomu ilitumwa '+dts(o.at),L,y-38,9.5,0,'0.34 0.38 0.5');y-=100;
  const sec=(t,rows)=>{rows=rows.filter(r=>r[1]);if(!rows.length)return;room(50);y-=12;tx(t,L,y,12,1,'0 0.184 0.58');y-=7;c.push(`0.83 0.87 0.94 RG 0.8 w ${L} ${y} m ${R} ${y} l S`);y-=15;for(const[a,b]of rows){const w=wrap(b,10.5,0,R-L-160);room(w.length*14+2);tx(a,L,y,10,0,'0.34 0.38 0.5');for(const s of w){tx(s,L+160,y,10.5);y-=14}y-=2}};
  sec('Taarifa binafsi',[['Jina kamili',d.name],['Jinsia',d.sex],['Tarehe ya kuzaliwa',dt(d.dob)],['Simu',d.phone],['Simu ya pili',d.phone2],['Barua pepe',d.email],['Hali ya ndoa',d.mar],['Elimu',d.edu],['Ujuzi na uzoefu',d.exp]]);
  sec('Makazi',[['Mkoa',d.region],['Wilaya',d.dist],['Kata',d.ward],['Mtaa au kijiji',d.street]]);
