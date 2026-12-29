@@ -27,6 +27,11 @@ h2{font-size:17px;margin:20px 4px 10px}h2:first-child{margin-top:4px}
 .in img,.hd img{width:56px;height:56px;border-radius:14px;flex:none}.in span,.hd span{min-width:0}
 .in b,.hd b{display:block;line-height:1.3;overflow-wrap:anywhere}.in small,.hd small{display:block;color:var(--mu);font-size:14px;line-height:1.35}
 .av{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;background:color-mix(in srgb,var(--ac) 28%,var(--card))}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cd{position:relative;display:flex;flex-direction:column;background:var(--card);border-radius:20px;overflow:hidden;border-top:5px solid var(--ac)}
+.cm{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:20px 10px 16px;text-align:center;min-width:0}.cm:active{background:var(--sf)}
+.cm img{width:64px;height:64px;border-radius:16px;margin-bottom:8px}.cm b{font-size:16.5px;line-height:1.25;overflow-wrap:anywhere}.cm small{color:var(--mu);font-size:14px;line-height:1.35}
+.cd .pill{margin:0 12px 14px}.dt{position:absolute;top:0;right:0;width:46px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--mu)}
 .pill{flex:none;border:0;border-radius:99px;min-height:44px;padding:0 18px;font-weight:700;background:var(--pr);color:var(--pt)}.pill.o{background:transparent;color:var(--pr);border:1.5px solid var(--bd)}
 .self{display:flex;align-items:center;gap:12px;background:#002f94;color:#fff;border-radius:20px;padding:14px;margin-bottom:18px}.self img{width:52px;height:52px;border-radius:13px}.self span{flex:1;min-width:0;line-height:1.3}.self b{display:block}.self small{font-size:14px;color:#dbe5fb}.pill.g{background:#16c955;color:#001b57}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:15px;background:var(--pr);color:var(--pt);font-weight:700;padding:10px 16px;margin-top:12px;text-decoration:none}
@@ -54,15 +59,15 @@ const SB='https://tajxjovqsagjxdxrdjrm.supabase.co',KEY='sb_publishable_2g_gKeXC
 /* k ufunguo · u ukurasa · f faili la APK hapa hapa · gh programu za simu zilizo GitHub */
 const APPS=[
  {k:'pos',n:'Mac POS',d:'Mauzo, stoku na wateja wa duka',u:'/',i:'/icon-192.png',f:'Mac-POS',b:'0.5'},
- {k:'pesa',n:'Mac Pesa',d:'Mikopo na marejesho ya wateja',u:'/mikopo/',f:'Mac-Pesa',b:'0.5'},
- {k:'employers',n:'Mac-Employers',d:'Kadi yako, tathmini na mishahara',u:'/employers/',f:'Mac-Employers',b:'0.5'},
- {k:'kazi',n:'Mac-Kazi',d:'Kazi za timu na maendeleo yake',u:'/kazi/',f:'Mac-Kazi',b:'0.5'},
- {k:'hospital',n:'Mac-Hospital',d:'Wagonjwa, dawa na malipo ya kituo cha afya',u:'/hospital/',f:'Mac-Hospital',b:'0.5'},
  {k:'duka',n:'Mac-Duka',d:'Duka la mtandaoni kwa wateja',u:'/duka/',f:'Mac-Duka',b:'0.5',pub:1},
  {k:'agri',n:'Mac-Agri Tech',d:'Soko la nafaka na hali ya hewa',u:'/agri/',f:'Mac-Agri-Tech',b:'0.5',pub:1},
+ {k:'hospital',n:'Mac-Hospital',d:'Wagonjwa, dawa na malipo ya kituo cha afya',u:'/hospital/',f:'Mac-Hospital',b:'0.5'},
+ {k:'kazi',n:'Mac-Kazi',d:'Kazi za timu na maendeleo yake',u:'/kazi/',f:'Mac-Kazi',b:'0.5'},
  {k:'abp',n:'Mac-ABP',d:'Faida ya biashara zote kwa pamoja',u:'/abp/',f:'Mac-ABP',b:'0.5'},
- {k:'eco',n:'Mac-Eco',d:'Ukuaji wa uchumi wa biashara',u:'/eco/',f:'Mac-Eco',b:'0.5'},
  {k:'ofisi',n:'Mac Ofisi',d:'SMS na simu za ofisi',u:'/ofisi/',f:'Mac-Ofisi',b:'0.5'},
+ {k:'pesa',n:'Mac Pesa',d:'Mikopo na marejesho ya wateja',u:'/mikopo/',f:'Mac-Pesa',b:'0.5'},
+ {k:'employers',n:'Mac-Employers',d:'Kadi yako, tathmini na mishahara',u:'/employers/',f:'Mac-Employers',b:'0.5'},
+ {k:'eco',n:'Mac-Eco',d:'Ukuaji wa uchumi wa biashara',u:'/eco/',f:'Mac-Eco',b:'0.5'},
  {k:'sms',n:'Mac-SMS',d:'Meseji za simu yako',i:'i/sms.png',gh:'Mac-SMS',f:'Mac-SMS',t:/^v\d/,b:'4.4'},
  {k:'call',n:'Mac-Call',d:'Kupiga na kupokea simu',i:'i/call.png',gh:'Mac-Call',f:'Mac-Call',t:/^v\d/,b:'2.7'},
  {k:'contacts',n:'Mac-Contacts',d:'Kitabu cha namba za simu',i:'i/contacts.png',gh:'Mac-Call',f:'Mac-Contacts',t:/^mac-contacts-apk$/,b:'2.8'},
@@ -96,11 +101,13 @@ async function rels(){if(Date.now()-(REL.at||0)<36e5)return;try{const G={};for(c
 
 const ceo=()=>!!SS&&ME&&ME.role==='ceo';
 const newer=a=>DL[a.k]&&ver(a)&&DL[a.k]!=='1'&&DL[a.k]!==ver(a);
-function row(a){const n=newer(a),t=a.own||IOS?'open':'get',w=t==='open'?'Fungua':n?'Sasisha':DL[a.k]?'Pakua tena':'Install';
- return `<div class="row"><button class="in" data-a="info" data-k="${a.k}"><img src="${ic(a)}" alt=""><span><b>${a.n}</b><small>${a.d}</small></span></button><button class="pill ${w==='Install'||n?'':'o'}" data-a="${t}" data-k="${a.k}" aria-label="${w} ${a.n}">${w}</button></div>`}
+/* Mkurugenzi: kadi hufungua app hapa hapa; "…" ina Install. Wengine: Install huiweka kwenye simu yao. */
+const here=a=>!!a.u&&(ceo()||IOS||!!a.own);
+function row(a){const n=newer(a),h=here(a),w=n?'Sasisha':DL[a.k]?'Pakua tena':'Install';
+ return `<div class="cd"><button class="cm" data-a="${h?'open':'info'}" data-k="${a.k}"><img src="${ic(a)}" alt=""><b>${a.n}</b><small>${a.d}</small></button>${h?(a.own||IOS?'':`<button class="dt" data-a="info" data-k="${a.k}" aria-label="Install au maelezo ya ${a.n}"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`):`<button class="pill ${w==='Pakua tena'?'o':''}" data-a="get" data-k="${a.k}" aria-label="${w} ${a.n}">${w}</button>`}</div>`}
 function lists(){const q=Q.toLowerCase().trim(),L=APPS.filter(a=>(!IOS||a.u)&&(!q||(a.n+' '+a.d).toLowerCase().includes(q))),w=L.filter(a=>!phone(a)),p=L.filter(phone);
  if(!L.length)return '<p class="no">Hakuna app yenye jina hilo.</p>';
- return (IN||IOS||q?'':`<div class="self"><img src="icon-192.png" alt=""><span><b>Mac-App-Store</b><small>Iweke kwenye simu yako</small></span><button class="pill g" data-a="self">Install</button></div>`)+(w.length?`<h2>App za kazi</h2><div class="list">${w.map(row).join('')}</div>`:'')+(p.length?`<h2>App za simu yako</h2><div class="list">${p.map(row).join('')}</div>`:'')}
+ return (IN||IOS||q?'':`<div class="self"><img src="icon-192.png" alt=""><span><b>Mac-App-Store</b><small>Iweke kwenye simu yako</small></span><button class="pill g" data-a="self">Install</button></div>`)+(w.length?`<h2>App za kazi</h2><div class="grid">${w.map(row).join('')}</div>`:'')+(p.length?`<h2>App za simu yako</h2><div class="grid">${p.map(row).join('')}</div>`:'')}
 function staff(){if(!ST)return '<p class="no">Inapakia wafanyakazi…</p>';if(!ST.length)return '<p class="no">Hakuna mfanyakazi mwenye akaunti bado.</p>';
  return `<h2>Gusa jina kuchagua app anazoruhusiwa kutumia</h2><div class="list">${ST.map(s=>{const n=LOCK.filter(a=>s.apps[a.k]==='on').length;return `<div class="row"><button class="in" data-a="who" data-k="${s.id}"><span class="av">${esc(ini(s.name))}</span><span><b>${esc(s.name)}</b><small>${ROLE[s.role]||esc(s.role)} · ${s.on?(n?'Ameruhusiwa app '+n:'Hana ruhusa yoyote'):'Amesitishwa'}</small></span></button></div>`}).join('')}</div>`}
 function draw(){const A=$('app');if(!ceo())TAB='apps';
@@ -111,7 +118,7 @@ function draw(){const A=$('app');if(!ceo())TAB='apps';
 const dlg=h=>{$('dc').innerHTML=h;if(!$('d').open)$('d').showModal();$('d').scrollTop=0},head=(a,s)=>`<div class="hd"><img src="${ic(a)}" alt=""><span><b>${a.n}</b><small>${s}</small></span></div>`;
 function info(a){const v=ver(a),r=REL[a.k]||{},n=newer(a);
  dlg(head(a,a.d)+(a.own?'<p>Hii haihitaji ku-install. Fungua, kisha kwenye menyu ya Chrome chagua “Add to Home screen” ukitaka ikae kwenye simu.</p>':`<dl>${v?`<dt>Toleo</dt><dd>${v}</dd>`:''}<dt>Ukubwa</dt><dd>MB ${r.b||a.b}</dd>${r.d?`<dt>Imesasishwa</dt><dd>${new Date(r.d).toLocaleDateString('en-GB')}</dd>`:''}<dt>Masasisho</dt><dd>${a.u?'Yenyewe':'Rudi hapa ubonyeze Sasisha'}</dd></dl>`)
-  +(a.own?'':`<button class="btn g" data-a="get" data-k="${a.k}">${n?'Sasisha':DL[a.k]?'Install tena':'Install'}</button>`)+(a.u?`<button class="btn ${a.own?'':'o'}" data-a="open" data-k="${a.k}">${a.own?'Fungua':'Fungua bila ku-install'}</button>`:'')+'<button class="btn o" data-a="x">Funga</button>')}
+  +(a.own?'':`<button class="btn g" data-a="get" data-k="${a.k}">${n?'Sasisha':DL[a.k]?'Install tena':ceo()&&a.u?'Install kwenye simu yangu':'Install'}</button>`)+(a.u?`<button class="btn ${a.own?'':'o'}" data-a="open" data-k="${a.k}">${a.own||ceo()?'Fungua hapa':'Fungua bila ku-install'}</button>`:'')+'<button class="btn o" data-a="x">Funga</button>')}
 function get(a){const l=document.createElement('a');l.href=url(a);if(!a.gh)l.download=a.f+'.apk';document.body.append(l);l.click();l.remove();DL[a.k]=ver(a)||'1';js('hub.dl',DL);draw();
  dlg(head(a,'Inapakuliwa kwenye simu yako')+`<ol><li>Ikimaliza, bonyeza <b>Open</b> au taarifa ya faili <b>${a.f}.apk</b> juu ya skrini.</li><li>Mara ya kwanza simu itaomba ruhusa: washa <b>Allow from this source</b>, kisha rudi nyuma.</li><li>Bonyeza <b>Install</b> (au <b>Update</b>).</li></ol><p>${'Itakaa kwenye simu yako pamoja na app zako nyingine.'+(a.u&&!a.pub?' Ukiifungua, ingia kwa username na password yako.':'')}</p><button class="btn" data-a="x">Sawa</button><button class="btn o" data-a="get" data-k="${a.k}">Pakua tena</button>`)}
 function who(s){const B={base:'Hajapewa kazi huku. Mpe kwanza kwenye Mac-Employers.',ceo:'Ya Mkurugenzi tu',none:'Akaunti imesitishwa'};
