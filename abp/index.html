@@ -84,7 +84,7 @@ async function page(table,cols,delCol,filt){
   const out=[];let off=0;const lim=1000;
   for(let i=0;i<40;i++){
     const t=await tok();
-    const r=await fetch(`${SB}/rest/v1/${table}?select=${cols}&${delCol}=eq.false${filt?'&'+filt:''}&limit=${lim}&offset=${off}`,{headers:{apikey:KEY,Authorization:'Bearer '+t}});
+    const r=await fetch(`${SB}/rest/v1/${table}?select=${cols}&${delCol}=eq.false${filt?'&'+filt:''}&order=${table==='records'?'collection,id':'c,id'}&limit=${lim}&offset=${off}`,{headers:{apikey:KEY,Authorization:'Bearer '+t}});
     if(r.status===401){await refresh();i--;continue}
     if(!r.ok)throw new Error('Imeshindikana kupata data ('+table+')');
     const a=await r.json();out.push(...a);if(a.length<lim)break;off+=lim;
@@ -107,7 +107,7 @@ async function fetchAll(){
 /* ---------- Period ---------- */
 function range(p){
   const now=new Date(),y=now.getFullYear(),m=now.getMonth(),d=now.getDate();
-  const iso=dt=>dt.toISOString().slice(0,10);
+  const iso=isoL;
   if(p==='today')return[iso(new Date(y,m,d)),iso(new Date(y,m,d)),1];
   if(p==='week'){const wd=(now.getDay()+6)%7;const s=new Date(y,m,d-wd);return[iso(s),iso(new Date(y,m,d)),7]}
   if(p==='month')return[iso(new Date(y,m,1)),iso(new Date(y,m+1,0)),new Date(y,m+1,0).getDate()]
@@ -117,22 +117,23 @@ function range(p){
 const inR=(date,a,b)=>date&&date>=a&&date<=b;
 
 /* ---------- Compute ---------- */
+/* ---- Kanuni za pamoja: tarehe za hapa (EAT), mshahara kwa siku zilizopita tu, tangu rekodi zilipoanza ---- */
+const isoL=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),addD=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return isoL(new Date(y,m-1,d+n))},dayN=(a,b)=>{const u=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};return u(b)-u(a)};
+function startD(){let s='';for(const x of (D.pos.sales||[]))if(x.date&&(!s||x.date<s))s=x.date;for(const l of (D.loan.loans||[]))if(l.start&&l.status!=='pending'&&l.status!=='rejected'&&(!s||l.start<s))s=l.start;return s||isoL(new Date());}
+function salR(a,b){const s=startD(),t=isoL(new Date()),ms=monthlySalary();let x=a>s?a:s,e=b<t?b:t,sum=0;while(x<=e){const[y,m]=x.split('-').map(Number),me=isoL(new Date(y,m,0)),z=me<e?me:e;sum+=ms*(dayN(x,z)+1)/new Date(y,m,0).getDate();x=addD(me,1)}return sum;}
+const netR=(a,b)=>computePOS(a,b).net+computePesa(a,b).net;
+
 function monthlySalary(){
   return (D.pos.staffpay||[]).reduce((s,x)=>s+(x.fq==='m'?(+x.sl||0):x.fq==='d'?(+x.sl||0)*26:0),0);
 }
 function computePOS(a,b,sal){
   let rev=0,cogs=0;
   for(const s of (D.pos.sales||[])){if(!inR(s.date,a,b))continue;for(const it of (s.items||[])){const q=+it.q||0;rev+=(+it.pr||0)*q;cogs+=(+it.c||0)*q}}
-  const exp=(D.pos.expenses||[]).filter(e=>inR(e.date,a,b)).reduce((s,e)=>s+(+e.a||0),0);
+  const exp=(D.pos.expenses||[]).filter(e=>inR(e.date,a,b)&&!(e.c==='Mishahara'&&e.ref)).reduce((s,e)=>s+(+e.a||0),0);sal=salR(a,b);
   const gross=rev-cogs;
   return{rev,cogs,gross,exp,sal,net:gross-exp-sal};
 }
-function salCost(p,days){const ms=monthlySalary();if(p==='month')return ms;if(p==='year')return ms*12;if(p==='all')return ms*allMonths();return ms*(days||0)/30.4}
-function allMonths(){ // kwa "Yote": idadi ya miezi tangu mauzo ya kwanza
-  const ds=(D.pos.sales||[]).map(s=>s.date).filter(Boolean).sort();
-  if(!ds.length)return 1;const f=new Date(ds[0]),n=new Date();
-  return Math.max(1,(n.getFullYear()-f.getFullYear())*12+(n.getMonth()-f.getMonth())+1);
-}
+function salCost(){return 0} // mshahara unahesabiwa na salR
 function computePesa(a,b){
   const loans=D.loan.loans||[],pays=D.loan.payments||[];
   const lmap={};for(const l of loans)lmap[l.id]=l;
@@ -143,10 +144,10 @@ function computePesa(a,b){
   return{interest,fees,loss,net:interest+fees-loss};
 }
 function monthlyTrend(){ // miezi 12 iliyopita: faida ya jumla
-  const out=[];const now=new Date();
+  const out=[],now=new Date(),s0=startD();
   for(let k=11;k>=0;k--){
-    const d=new Date(now.getFullYear(),now.getMonth()-k,1),a=d.toISOString().slice(0,10),b=new Date(d.getFullYear(),d.getMonth()+1,0).toISOString().slice(0,10);
-    const pos=computePOS(a,b,monthlySalary()),pesa=computePesa(a,b);
+    const d=new Date(now.getFullYear(),now.getMonth()-k,1),a=isoL(d),b=isoL(new Date(d.getFullYear(),d.getMonth()+1,0));
+    if(b<s0)continue;const pos=computePOS(a,b),pesa=computePesa(a,b);
     out.push({m:d.toLocaleDateString('sw',{month:'short'}),v:pos.net+pesa.net});
   }
   return out;
@@ -192,7 +193,7 @@ function render(){
      <div class="row">Gharama ya bidhaa (COGS)<span class="v neg">−${T(pos.cogs)}</span></div>
      <div class="row">Faida ghafi<span class="v pos">${T(pos.gross)}</span></div>
      <div class="row">Matumizi<span class="v neg">−${T(pos.exp)}</span></div>
-     <div class="row">Mishahara (makisio)<span class="v neg">−${T(pos.sal)}</span></div>
+     <div class="row">Mishahara (makisio, siku zilizopita)<span class="v neg">−${T(pos.sal)}</span></div>
      <div class="row net">Faida halisi<span class="v ${pos.net>=0?'pos':'neg'}">${T(pos.net)}</span></div>
    </div>
 
@@ -204,7 +205,7 @@ function render(){
      <div class="row net">Faida halisi<span class="v ${pesa.net>=0?'pos':'neg'}">${T(pesa.net)}</span></div>
    </div>
 
-   <h2 class="sec">Mwenendo wa faida — miezi 12</h2>
+   <h2 class="sec">Mwenendo wa faida kwa mwezi</h2>
    <div class="card">${barChart(trend)}</div>
 
    <div class="foot">Data ilisasishwa: ${D.at?new Date(D.at).toLocaleString('sw-TZ'):'—'} · <a href="#" onclick="logout();return false" style="color:var(--blue)">Toka</a></div>
