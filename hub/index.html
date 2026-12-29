@@ -55,7 +55,7 @@ dl{margin:14px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font
 .log label{display:block;text-align:left;font-weight:600;margin-bottom:12px}.log input{display:block;width:100%;min-height:52px;border:1.5px solid var(--bd);border-radius:15px;background:var(--card);padding:0 16px;margin-top:5px;font-weight:400}
 .er{color:var(--rd);font-weight:600;min-height:24px}.no{text-align:center;color:var(--mu);padding:44px 20px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.hn{color:var(--mu,#56627f);font-size:14px;margin:0 2px 10px}a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}</style>
+.hn{color:var(--mu,#56627f);font-size:14px;margin:0 2px 10px}a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}.cd .vr{margin-top:4px;font-weight:600}.cd .vr b{display:inline;font-size:inherit;color:#0b7a35}@media(prefers-color-scheme:dark){.cd .vr b{color:#3ddc7f}}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -106,7 +106,8 @@ const tl=a=>{const l=LK[a.k];return l&&l[1]?`<span class="tl" style="--c:${l[0]}
 const ini=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
 const ROLE={ceo:'Mkurugenzi',meneja:'Meneja',muuzaji:'Muuzaji',mfanyakazi:'Mfanyakazi',pending:'Anasubiri idhini'};
 const ver=a=>a.gh?(REL[a.k]||{}).v||'':a.v||'';
-const url=a=>a.gh?(REL[a.k]||{}).u||(a.t.source[1]==='v'?`${GH}${a.gh}/releases/latest/download/${a.f}.apk`:`${GH}${a.gh}/releases/download/${a.t.source.slice(1,-1)}/${a.f}.apk`):`/apk/${a.f}.apk`;
+/* Link hizi hazibadiliki: huleta toleo jipya daima, hata kama taarifa za toleo zimehifadhiwa za zamani */
+const url=a=>a.gh?(a.t.source[1]==='v'?`${GH}${a.gh}/releases/latest/download/${a.f}.apk`:`${GH}${a.gh}/releases/download/${a.t.source.slice(1,-1)}/${a.f}.apk`):`/apk/${a.f}.apk`;
 
 async function authq(q,b){const r=await fetch(SB+'/auth/v1/token?grant_type='+q,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});return{r,j:await r.json().catch(()=>({}))}}
 const setS=j=>{SS={at:j.access_token,rt:j.refresh_token};js('hub.ses',SS)};
@@ -120,8 +121,8 @@ const GIVE=['pos','pesa','hospital','kazi','employers','abp','eco'];
 const setMy=l=>{MY=l.length?l:null;js('hub.my',MY)};
 const fromLink=()=>{const l=location.hash.slice(1).split('.').filter(k=>GIVE.includes(k));if(!l.length)return false;ALL=false;setMy(GIVE.filter(k=>l.includes(k)));history.replaceState(null,'',location.pathname);return true};
 const mine=()=>{if(!ME||!ME.apps)return;if(ME.role==='ceo')return setMy([]);setMy(GIVE.filter(k=>ME.apps[k]==='on'))};
-/* Matoleo ya app za simu: huulizwa GitHub mara moja kwa saa */
-async function rels(){if(Date.now()-(REL.at||0)<36e5)return;try{const G={};for(const g of['Mac-SMS','Mac-Call']){const r=await fetch(`https://api.github.com/repos/machembe-09/${g}/releases?per_page=30`);if(!r.ok)return;G[g]=await r.json()}
+/* Matoleo ya app za simu: huulizwa GitHub kila ukifungua, si zaidi ya mara moja kwa dakika 5 */
+async function rels(){if(Date.now()-(REL.at||0)<3e5)return;try{const G={};for(const g of['Mac-SMS','Mac-Call']){const r=await fetch(`https://api.github.com/repos/machembe-09/${g}/releases?per_page=30`);if(!r.ok)return;G[g]=await r.json()}
  const n={at:Date.now()};for(const a of APPS.filter(a=>a.gh)){const x=G[a.gh].find(x=>a.t.test(x.tag_name)&&x.assets.some(s=>s.name===a.f+'.apk'));if(!x)continue;const s=x.assets.find(s=>s.name===a.f+'.apk');n[a.k]={v:(x.name.match(/v[\d.]+/)||[''])[0],u:s.browser_download_url,d:s.updated_at,b:(s.size/1e6).toFixed(1)}}
  REL=n;js('hub.rel',n);draw()}catch(e){}}
 
@@ -129,8 +130,10 @@ const ceo=()=>!!SS&&ME&&ME.role==='ceo';
 const newer=a=>DL[a.k]&&ver(a)&&DL[a.k]!=='1'&&DL[a.k]!==ver(a);
 /* Mkurugenzi: kadi hufungua app hapa hapa; "…" ina Install. Wengine: Install huiweka kwenye simu yao. */
 const here=a=>!!a.u&&(ceo()||IOS||!!a.own);
+/* Toleo la siku 3 zilizopita huitwa jipya */
+const fresh=a=>{const d=(REL[a.k]||{}).d;return !!d&&Date.now()-new Date(d)<2592e5};
 function row(a){const n=newer(a),h=here(a),w=n?'Sasisha':DL[a.k]?'Pakua tena':'Install';
- return `<div class="cd" style="--c:${LK[a.k][0]}"><button class="cm" data-a="${h?'open':'info'}" data-k="${a.k}">${tl(a)}<b>${a.n}</b><small>${a.d}</small></button>${h?(a.own||IOS?'':`<button class="dt" data-a="info" data-k="${a.k}" aria-label="Install au maelezo ya ${a.n}"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`):w==='Pakua tena'?`<button class="ok" data-a="info" data-k="${a.k}" aria-label="${a.n} imepakuliwa, ona maelezo">✓ Imepakuliwa</button>`:`<button class="pill" data-a="get" data-k="${a.k}" aria-label="${w} ${a.n}">${w}</button>`}</div>`}
+ return `<div class="cd" style="--c:${LK[a.k][0]}"><button class="cm" data-a="${h?'open':'info'}" data-k="${a.k}">${tl(a)}<b>${a.n}</b><small>${a.d}</small>${a.gh&&ver(a)?`<small class="vr">Toleo ${ver(a)}${fresh(a)?' · <b>jipya</b>':''}</small>`:''}</button>${h?(a.own||IOS?'':`<button class="dt" data-a="info" data-k="${a.k}" aria-label="Install au maelezo ya ${a.n}"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`):w==='Pakua tena'?`<button class="ok" data-a="info" data-k="${a.k}" aria-label="${a.n} imepakuliwa, ona maelezo">✓ Imepakuliwa</button>`:`<button class="pill" data-a="get" data-k="${a.k}" aria-label="${w} ${a.n}">${w}</button>`}</div>`}
 function lists(){const q=Q.toLowerCase().trim(),L=APPS.filter(a=>(!IOS||a.u)&&(!q||(a.n+' '+a.d).toLowerCase().includes(q))),w=L.filter(a=>!phone(a)),p=L.filter(phone),my=!ceo()&&MY?w.filter(a=>MY.includes(a.k)):[],ow=my.length?w.filter(a=>!my.includes(a)&&(a.pub||ALL||q)):w;
  if(!L.length)return '<p class="no">Hakuna app yenye jina hilo.</p>';
  return (IN||IOS||q?'':`<div class="self"><img src="icon-192.png" alt=""><span><b>Mac-App-Store</b><small>Iweke kwenye simu yako</small></span><button class="pill g" data-a="self">Install</button></div>`)+(my.length?`<h2>App ulizopewa</h2><p class="hn">Install kila moja, kisha ingia kwa username na password yako.</p><div class="grid">${my.map(row).join('')}</div>`:'')+(ow.length?`<h2>${my.length?'App nyingine':'App za kazi'}</h2><div class="grid">${ow.map(row).join('')}</div>`:'')+(my.length&&!ALL&&!q?'<button class="btn o" data-a="all">Onyesha app zote za kazi</button>':'')+(p.length?`<h2>App za simu yako</h2><div class="grid">${p.map(row).join('')}</div>`:'')}
@@ -141,8 +144,8 @@ function draw(){const A=$('app');
  if(foc&&$('q')){$('q').focus();$('q').setSelectionRange(Q.length,Q.length)}}
 const dlg=h=>{$('dc').innerHTML=h;if(!$('d').open)$('d').showModal();$('d').scrollTop=0},head=(a,s)=>`<div class="hd">${a.k==='self'?`<img class="ti" src="${ic(a)}" alt="">`:tl(a)}<span><b>${a.n}</b><small>${s}</small></span></div>`;
 function info(a){const v=ver(a),r=REL[a.k]||{},n=newer(a);
- dlg(head(a,a.d)+(a.own?'<p>Hii haihitaji ku-install. Fungua, kisha kwenye menyu ya Chrome chagua “Add to Home screen” ukitaka ikae kwenye simu.</p>':`<dl>${v?`<dt>Toleo</dt><dd>${v}</dd>`:''}<dt>Ukubwa</dt><dd>MB ${r.b||a.b}</dd>${r.d?`<dt>Imesasishwa</dt><dd>${new Date(r.d).toLocaleDateString('en-GB')}</dd>`:''}<dt>Masasisho</dt><dd>${a.u?'Yenyewe':'Rudi hapa ubonyeze Sasisha'}</dd></dl>`)
-  +(a.own?'':`<button class="btn g" data-a="get" data-k="${a.k}">${n?'Sasisha':DL[a.k]?'Install tena':ceo()&&a.u?'Install kwenye simu yangu':'Install'}</button>`)+(a.u?`<button class="btn ${a.own?'':'o'}" data-a="open" data-k="${a.k}">${a.own||ceo()?'Fungua hapa':'Fungua bila ku-install'}</button>`:'')+'<button class="btn o" data-a="x">Funga</button>')}
+ dlg(head(a,a.d)+(a.own?'<p>Hii haihitaji ku-install. Fungua, kisha kwenye menyu ya Chrome chagua “Add to Home screen” ukitaka ikae kwenye simu.</p>':`<dl>${v?`<dt>Toleo</dt><dd>${v}</dd>`:''}<dt>Ukubwa</dt><dd>MB ${r.b||a.b}</dd>${r.d?`<dt>Imesasishwa</dt><dd>${new Date(r.d).toLocaleDateString('en-GB')}</dd>`:''}<dt>Masasisho</dt><dd>${a.u?'Yenyewe':'Rudi hapa ubonyeze Sasisha'}</dd></dl>${a.u?'':`<p>Kama tayari unayo kwenye simu, bonyeza kitufe hiki kuisasisha. Data yako haifutiki.</p>`}`)
+  +(a.own?'':`<button class="btn g" data-a="get" data-k="${a.k}">${n?'Sasisha':DL[a.k]?'Install tena':!a.u?'Install au sasisha':ceo()&&a.u?'Install kwenye simu yangu':'Install'}</button>`)+(a.u?`<button class="btn ${a.own?'':'o'}" data-a="open" data-k="${a.k}">${a.own||ceo()?'Fungua hapa':'Fungua bila ku-install'}</button>`:'')+'<button class="btn o" data-a="x">Funga</button>')}
 function get(a){const l=document.createElement('a');l.href=url(a);if(!a.gh)l.download=a.f+'.apk';document.body.append(l);l.click();l.remove();DL[a.k]=ver(a)||'1';js('hub.dl',DL);draw();
  dlg(head(a,'Inapakuliwa kwenye simu yako')+`<ol><li>Ikimaliza, bonyeza <b>Open</b> au taarifa ya faili <b>${a.f}.apk</b> juu ya skrini.</li><li>Mara ya kwanza simu itaomba ruhusa: washa <b>Allow from this source</b>, kisha rudi nyuma.</li><li>Bonyeza <b>Install</b> (au <b>Update</b>).</li></ol><p>${'Itakaa kwenye simu yako pamoja na app zako nyingine.'+(a.u&&!a.pub?' Ukiifungua, ingia kwa username na password yako.':'')}</p><button class="btn" data-a="x">Sawa</button><button class="btn o" data-a="get" data-k="${a.k}">Pakua tena</button>`)}
 const ACT={x:()=>$('d').close(),info:k=>info(app(k)),open:k=>location.href=app(k).u,get:k=>get(app(k)),all:()=>{ALL=true;draw()},
@@ -155,7 +158,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('d').o
 if(!SS)ME=null;fromLink();draw();addEventListener('hashchange',()=>{if(fromLink())draw()});load();rels();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* Ukurasa uliobaki kwenye kumbukumbu ya simu: kama kuna toleo jipya, ufunguliwe upya wenyewe */
-const VER='hub-v3.4';
+const VER='hub-v3.5';
 async function newest(){try{const t=await(await fetch('./sw.js',{cache:'no-store'})).text(),v=(t.match(/hub-v[\d.]+/)||[])[0];if(v&&v!==VER&&sessionStorage.getItem('hub.v')!==v&&!$('d').open&&!LOG){sessionStorage.setItem('hub.v',v);location.reload()}}catch(e){}}
 addEventListener('pageshow',e=>{if(e.persisted)newest()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)newest()});newest();
 </script>
