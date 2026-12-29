@@ -1,6 +1,6 @@
-const V='machembe-v22.3',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./crop.js'];
+const V='machembe-v23.1',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./crop.js','./gate.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('machembe-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 // Ukurasa: mtandao kwanza; usipojibu ndani ya sekunde 4, fungua toleo lililohifadhiwa
 async function nav(e,r){const hit=()=>caches.match('./index.html');
  const net=fetch(r);e.waitUntil(net.then(n=>{if(n.ok&&!n.redirected){const c=n.clone();return caches.open(V).then(x=>x.put('./index.html',c))}}).catch(()=>{}));
