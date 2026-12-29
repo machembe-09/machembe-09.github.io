@@ -55,7 +55,7 @@ dl{margin:14px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font
 .log label{display:block;text-align:left;font-weight:600;margin-bottom:12px}.log input{display:block;width:100%;min-height:52px;border:1.5px solid var(--bd);border-radius:15px;background:var(--card);padding:0 16px;margin-top:5px;font-weight:400}
 .er{color:var(--rd);font-weight:600;min-height:24px}.no{text-align:center;color:var(--mu);padding:44px 20px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+.hn{color:var(--mu,#56627f);font-size:14px;margin:0 2px 10px}a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -82,7 +82,7 @@ const APPS=[
  {k:'wallet',n:'Mac-Wallet',d:'App za pesa mahali pamoja',i:'i/wallet.png',f:'Mac-Wallet',v:'v1.1',b:'0.1'},
  {k:'daftari',n:'Mac Daftari',d:'Kumbukumbu na malengo binafsi',u:'/daftari/',own:1},
 ];
-const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent),IN=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||document.referrer.startsWith('android-app://'),LOCK=APPS.filter(a=>a.u&&!a.own&&!a.pub);
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent),IN=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||document.referrer.startsWith('android-app://');
 /* Kila app ya kazi: rangi yake (familia ya bluu na kijani) na alama ya kazi yake; nembo ya Machembe hukaa pembeni */
 const LK={
  pos:['#0a47c9','<path d="M3 4h2.2l2.3 11.2h9.8L19.5 7.5H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="16.2" cy="19" r="1.5"/>'],
@@ -98,7 +98,7 @@ const LK={
  sms:['#0a47c9'],call:['#1c6fb8'],contacts:['#17803d'],home:['#5046c8'],gallery:['#0083b8'],wallet:['#007a5e'],daftari:['#44597f']};
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const jg=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},js=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let SS=jg('hub.ses'),ME=jg('hub.me'),ST=null,TAB='apps',Q='',REL=jg('hub.rel')||{},DL=jg('hub.dl')||{},rf=null,ER='',LOG=false;
+let SS=jg('hub.ses'),ME=jg('hub.me'),MY=jg('hub.my'),ALL=false,Q='',REL=jg('hub.rel')||{},DL=jg('hub.dl')||{},rf=null,ER='',LOG=false;
 LK.self=['#0a47c9'];
 const SELF={k:'self',n:'Mac-App-Store',d:'',i:'icon-192.png',f:'Mac-App-Store',b:'0.5'};
 const ic=a=>a.i||a.u+'icon-192.png',app=k=>APPS.find(a=>a.k===k),phone=a=>!a.u||a.own;
@@ -110,11 +110,16 @@ const url=a=>a.gh?(REL[a.k]||{}).u||(a.t.source[1]==='v'?`${GH}${a.gh}/releases/
 
 async function authq(q,b){const r=await fetch(SB+'/auth/v1/token?grant_type='+q,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});return{r,j:await r.json().catch(()=>({}))}}
 const setS=j=>{SS={at:j.access_token,rt:j.refresh_token};js('hub.ses',SS)};
-const out=()=>{SS=ME=ST=null;js('hub.ses',null);js('hub.me',null);TAB='apps';Q='';if($('d').open)$('d').close();draw()};
+const out=()=>{SS=ME=null;js('hub.ses',null);js('hub.me',null);Q='';if($('d').open)$('d').close();draw()};
 const refresh=()=>rf||(rf=(async()=>{const{r,j}=await authq('refresh_token',{refresh_token:SS.rt});if(!r.ok||!j.access_token){if(r.status<500){ER='Muda wa kuingia umeisha. Ingia tena.';out();LOG=true;draw()}throw new Error('Muda wa kuingia umeisha. Ingia tena.')}setS(j)})().finally(()=>rf=null));
 async function rpc(f,b={},again){let r;try{r=await fetch(SB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+SS.at,'Content-Type':'application/json'},body:JSON.stringify(b)})}catch(e){throw new Error('Hakuna mtandao. Jaribu tena.')}
  if(r.status===401&&!again){await refresh();return rpc(f,b,1)}const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(j&&j.message||'Imeshindikana. Jaribu tena.');return j}
-async function load(){if(!SS)return;try{ME=await rpc('hub_me');js('hub.me',ME);if(ME.role==='ceo')ST=await rpc('hub_staff')}catch(e){if(!SS)return}draw()}
+async function load(){if(!SS)return;try{ME=await rpc('hub_me');js('hub.me',ME);mine()}catch(e){if(!SS)return}draw()}
+/* App alizopewa mfanyakazi: hutoka kwenye link ya SMS (#pos.kazi), au kwenye akaunti yake akiingia. Ruhusa zenyewe hukaguliwa na seva ndani ya kila app. */
+const GIVE=['pos','pesa','hospital','kazi','employers','abp','eco'];
+const setMy=l=>{MY=l.length?l:null;js('hub.my',MY)};
+const fromLink=()=>{const l=location.hash.slice(1).split('.').filter(k=>GIVE.includes(k));if(!l.length)return false;ALL=false;setMy(GIVE.filter(k=>l.includes(k)));history.replaceState(null,'',location.pathname);return true};
+const mine=()=>{if(!ME||!ME.apps)return;if(ME.role==='ceo')return setMy([]);setMy(GIVE.filter(k=>ME.apps[k]==='on'))};
 /* Matoleo ya app za simu: huulizwa GitHub mara moja kwa saa */
 async function rels(){if(Date.now()-(REL.at||0)<36e5)return;try{const G={};for(const g of['Mac-SMS','Mac-Call']){const r=await fetch(`https://api.github.com/repos/machembe-09/${g}/releases?per_page=30`);if(!r.ok)return;G[g]=await r.json()}
  const n={at:Date.now()};for(const a of APPS.filter(a=>a.gh)){const x=G[a.gh].find(x=>a.t.test(x.tag_name)&&x.assets.some(s=>s.name===a.f+'.apk'));if(!x)continue;const s=x.assets.find(s=>s.name===a.f+'.apk');n[a.k]={v:(x.name.match(/v[\d.]+/)||[''])[0],u:s.browser_download_url,d:s.updated_at,b:(s.size/1e6).toFixed(1)}}
@@ -126,15 +131,13 @@ const newer=a=>DL[a.k]&&ver(a)&&DL[a.k]!=='1'&&DL[a.k]!==ver(a);
 const here=a=>!!a.u&&(ceo()||IOS||!!a.own);
 function row(a){const n=newer(a),h=here(a),w=n?'Sasisha':DL[a.k]?'Pakua tena':'Install';
  return `<div class="cd" style="--c:${LK[a.k][0]}"><button class="cm" data-a="${h?'open':'info'}" data-k="${a.k}">${tl(a)}<b>${a.n}</b><small>${a.d}</small></button>${h?(a.own||IOS?'':`<button class="dt" data-a="info" data-k="${a.k}" aria-label="Install au maelezo ya ${a.n}"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`):w==='Pakua tena'?`<button class="ok" data-a="info" data-k="${a.k}" aria-label="${a.n} imepakuliwa, ona maelezo">✓ Imepakuliwa</button>`:`<button class="pill" data-a="get" data-k="${a.k}" aria-label="${w} ${a.n}">${w}</button>`}</div>`}
-function lists(){const q=Q.toLowerCase().trim(),L=APPS.filter(a=>(!IOS||a.u)&&(!q||(a.n+' '+a.d).toLowerCase().includes(q))),w=L.filter(a=>!phone(a)),p=L.filter(phone);
+function lists(){const q=Q.toLowerCase().trim(),L=APPS.filter(a=>(!IOS||a.u)&&(!q||(a.n+' '+a.d).toLowerCase().includes(q))),w=L.filter(a=>!phone(a)),p=L.filter(phone),my=!ceo()&&MY?w.filter(a=>MY.includes(a.k)):[],ow=my.length?w.filter(a=>!my.includes(a)&&(a.pub||ALL||q)):w;
  if(!L.length)return '<p class="no">Hakuna app yenye jina hilo.</p>';
- return (IN||IOS||q?'':`<div class="self"><img src="icon-192.png" alt=""><span><b>Mac-App-Store</b><small>Iweke kwenye simu yako</small></span><button class="pill g" data-a="self">Install</button></div>`)+(w.length?`<h2>App za kazi</h2><div class="grid">${w.map(row).join('')}</div>`:'')+(p.length?`<h2>App za simu yako</h2><div class="grid">${p.map(row).join('')}</div>`:'')}
-function staff(){if(!ST)return '<p class="no">Inapakia wafanyakazi…</p>';if(!ST.length)return '<p class="no">Hakuna mfanyakazi mwenye akaunti bado.</p>';
- return `<h2>Gusa jina kuchagua app anazoruhusiwa kutumia</h2><div class="list">${ST.map(s=>{const n=LOCK.filter(a=>s.apps[a.k]==='on').length;return `<div class="row"><button class="in" data-a="who" data-k="${s.id}"><span class="av">${esc(ini(s.name))}</span><span><b>${esc(s.name)}</b><small>${ROLE[s.role]||esc(s.role)} · ${s.on?(n?'Ameruhusiwa app '+n:'Hana ruhusa yoyote'):'Amesitishwa'}</small></span></button></div>`}).join('')}</div>`}
-function draw(){const A=$('app');if(!ceo())TAB='apps';
- if(LOG){A.innerHTML=`<form class="log" id="lf"><img src="icon-192.png" alt=""><h1>Ingia kama Mkurugenzi</h1><p>Hapa ndipo unapochagua mfanyakazi yupi anaruhusiwa kutumia app ipi.</p><label>Username<input id="u" autocapitalize="none" autocomplete="username" spellcheck="false"></label><label>Password<input id="p" type="password" autocomplete="current-password"></label><div class="er" id="e" role="alert">${esc(ER)}</div><button class="btn" id="lb">Ingia</button><button class="btn o" type="button" data-a="back">Rudi kwenye app zote</button></form>`;ER='';return}
+ return (IN||IOS||q?'':`<div class="self"><img src="icon-192.png" alt=""><span><b>Mac-App-Store</b><small>Iweke kwenye simu yako</small></span><button class="pill g" data-a="self">Install</button></div>`)+(my.length?`<h2>App ulizopewa</h2><p class="hn">Install kila moja, kisha ingia kwa username na password yako.</p><div class="grid">${my.map(row).join('')}</div>`:'')+(ow.length?`<h2>${my.length?'App nyingine':'App za kazi'}</h2><div class="grid">${ow.map(row).join('')}</div>`:'')+(my.length&&!ALL&&!q?'<button class="btn o" data-a="all">Onyesha app zote za kazi</button>':'')+(p.length?`<h2>App za simu yako</h2><div class="grid">${p.map(row).join('')}</div>`:'')}
+function draw(){const A=$('app');
+ if(LOG){A.innerHTML=`<form class="log" id="lf"><img src="icon-192.png" alt=""><h1>Ingia</h1><p>Tumia username na password uliyopewa kazini. Utaona app ulizoruhusiwa kutumia.</p><label>Username<input id="u" autocapitalize="none" autocomplete="username" spellcheck="false"></label><label>Password<input id="p" type="password" autocomplete="current-password"></label><div class="er" id="e" role="alert">${esc(ER)}</div><button class="btn" id="lb">Ingia</button><button class="btn o" type="button" data-a="back">Rudi kwenye app zote</button></form>`;ER='';return}
  const foc=document.activeElement&&document.activeElement.id==='q';
- A.innerHTML=`<header class="top"><div class="bar"><img src="icon-192.png" alt=""><h1>${TAB==='apps'?'Mac-App-Store':'Ruhusa za wafanyakazi'}</h1><button class="me" data-a="me" aria-label="${ME?'Akaunti yangu':'Ingia kama Mkurugenzi'}">${ME?esc(ini(ME.name)):'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/></svg>'}</button></div>${TAB==='apps'?`<label class="q"><input id="q" type="search" placeholder="Tafuta app" aria-label="Tafuta app" value="${esc(Q)}"></label>`:''}</header><main id="m">${TAB==='apps'?lists():staff()}</main>${ceo()?`<nav class="nav"><button data-a="tab" data-k="apps" class="${TAB==='apps'?'on':''}">App zote</button><button data-a="tab" data-k="staff" class="${TAB==='staff'?'on':''}">Ruhusa</button></nav>`:''}`;
+ A.innerHTML=`<header class="top"><div class="bar"><img src="icon-192.png" alt=""><h1>Mac-App-Store</h1><button class="me" data-a="me" aria-label="${ME?'Akaunti yangu':'Ingia uone app zako'}">${ME?esc(ini(ME.name)):'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/></svg>'}</button></div><label class="q"><input id="q" type="search" placeholder="Tafuta app" aria-label="Tafuta app" value="${esc(Q)}"></label></header><main id="m">${lists()}</main>`;
  if(foc&&$('q')){$('q').focus();$('q').setSelectionRange(Q.length,Q.length)}}
 const dlg=h=>{$('dc').innerHTML=h;if(!$('d').open)$('d').showModal();$('d').scrollTop=0},head=(a,s)=>`<div class="hd">${a.k==='self'?`<img class="ti" src="${ic(a)}" alt="">`:tl(a)}<span><b>${a.n}</b><small>${s}</small></span></div>`;
 function info(a){const v=ver(a),r=REL[a.k]||{},n=newer(a);
@@ -142,23 +145,17 @@ function info(a){const v=ver(a),r=REL[a.k]||{},n=newer(a);
   +(a.own?'':`<button class="btn g" data-a="get" data-k="${a.k}">${n?'Sasisha':DL[a.k]?'Install tena':ceo()&&a.u?'Install kwenye simu yangu':'Install'}</button>`)+(a.u?`<button class="btn ${a.own?'':'o'}" data-a="open" data-k="${a.k}">${a.own||ceo()?'Fungua hapa':'Fungua bila ku-install'}</button>`:'')+'<button class="btn o" data-a="x">Funga</button>')}
 function get(a){const l=document.createElement('a');l.href=url(a);if(!a.gh)l.download=a.f+'.apk';document.body.append(l);l.click();l.remove();DL[a.k]=ver(a)||'1';js('hub.dl',DL);draw();
  dlg(head(a,'Inapakuliwa kwenye simu yako')+`<ol><li>Ikimaliza, bonyeza <b>Open</b> au taarifa ya faili <b>${a.f}.apk</b> juu ya skrini.</li><li>Mara ya kwanza simu itaomba ruhusa: washa <b>Allow from this source</b>, kisha rudi nyuma.</li><li>Bonyeza <b>Install</b> (au <b>Update</b>).</li></ol><p>${'Itakaa kwenye simu yako pamoja na app zako nyingine.'+(a.u&&!a.pub?' Ukiifungua, ingia kwa username na password yako.':'')}</p><button class="btn" data-a="x">Sawa</button><button class="btn o" data-a="get" data-k="${a.k}">Pakua tena</button>`)}
-function who(s){const B={base:'Hajapewa kazi huku. Mpe kwanza kwenye Mac-Employers.',ceo:'Ya Mkurugenzi tu',none:'Akaunti imesitishwa'};
- const r=a=>{const v=s.apps[a.k],c=v==='on'||v==='off';return `<label class="sw">${tl(a)}<span>${a.n}${B[v]?`<small>${v==='base'&&s.role==='pending'?'Akaunti yake bado haijaidhinishwa.':B[v]}</small>`:''}</span><input type="checkbox" role="switch" data-u="${s.id}" data-k="${a.k}" ${v==='on'?'checked':''} ${c?'':'disabled'}></label>`};
- dlg(`<div class="hd"><span class="av">${esc(ini(s.name))}</span><span><b>${esc(s.name)}</b><small>${ROLE[s.role]||''} · ${esc(s.un)}</small></span></div>
- <p>Ukizima, anaweza ku-install app hiyo lakini akiingia inamkatalia.</p>${LOCK.map(r).join('')}
- <div class="er" id="we" role="alert"></div><button class="btn" data-a="x">Nimemaliza</button>`)}
-const ACT={x:()=>$('d').close(),info:k=>info(app(k)),open:k=>location.href=app(k).u,get:k=>get(app(k)),who:k=>who(ST.find(s=>s.id===k)),tab:k=>{TAB=k;draw();scrollTo(0,0);load()},
- me:()=>!SS?(LOG=true,draw(),scrollTo(0,0)):dlg(`<div class="hd"><span class="av">${esc(ini(ME&&ME.name))}</span><span><b>${esc(ME&&ME.name)}</b><small>${ROLE[ME&&ME.role]||''}${ME&&ME.un?' · '+esc(ME.un):''}</small></span></div><button class="btn o" data-a="out">Toka kwenye akaunti</button><button class="btn" data-a="x">Funga</button>`),out,self:()=>get(SELF),back:()=>{LOG=false;draw()}};
+const ACT={x:()=>$('d').close(),info:k=>info(app(k)),open:k=>location.href=app(k).u,get:k=>get(app(k)),all:()=>{ALL=true;draw()},
+ me:()=>!SS?(LOG=true,draw(),scrollTo(0,0)):dlg(`<div class="hd"><span class="av">${esc(ini(ME&&ME.name))}</span><span><b>${esc(ME&&ME.name)}</b><small>${ROLE[ME&&ME.role]||''}${ME&&ME.un?' · '+esc(ME.un):''}</small></span></div>${ceo()?'<a class="btn g" href="/employers/">Ruhusa za wafanyakazi (Mac-Employers)</a>':''}<button class="btn o" data-a="out">Toka kwenye akaunti</button><button class="btn" data-a="x">Funga</button>`),out,self:()=>get(SELF),back:()=>{LOG=false;draw()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)ACT[b.dataset.a](b.dataset.k);else if(e.target===$('d'))$('d').close()});
 document.addEventListener('input',e=>{if(e.target.id==='q'){Q=e.target.value;$('m').innerHTML=lists()}});
-document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.u)return;const v=t.checked,w=$('we');t.disabled=true;w.textContent='';try{const a=await rpc('hub_set',{p_uid:t.dataset.u,p_app:t.dataset.k,p_on:v});const s=ST.find(s=>s.id===t.dataset.u);s.apps=a;draw()}catch(x){t.checked=!v;w.textContent=x.message;w.scrollIntoView({block:'nearest'})}t.disabled=false});
 document.addEventListener('submit',async e=>{e.preventDefault();const u=$('u').value.toLowerCase().replace(/\s/g,''),p=$('p').value,b=$('lb'),er=$('e');if(!u||!p){er.textContent='Weka username na password.';return}b.disabled=true;b.textContent='Inaingia…';er.textContent='';
- try{const{r,j}=await authq('password',{email:u.includes('@')?u:u+EM,password:p});if(!r.ok||!j.access_token)throw new Error(r.status===400?'Username au password si sahihi.':'Imeshindikana kuingia. Jaribu tena.');setS(j);ME=await rpc('hub_me');if(ME.role!=='ceo'){SS=ME=null;js('hub.ses',null);throw new Error('Ruhusa hupangwa na Mkurugenzi tu. Huhitaji kuingia ili ku-install app.')}js('hub.me',ME);LOG=false;TAB='staff';draw();await load()}catch(x){if($('e')){$('e').textContent=x instanceof TypeError?'Hakuna mtandao. Jaribu tena.':x.message;b.disabled=false;b.textContent='Ingia'}}});
+ try{const{r,j}=await authq('password',{email:u.includes('@')?u:u+EM,password:p});if(!r.ok||!j.access_token)throw new Error(r.status===400?'Username au password si sahihi.':'Imeshindikana kuingia. Jaribu tena.');setS(j);ME=await rpc('hub_me');if(ME.role==='pending'){SS=ME=null;js('hub.ses',null);throw new Error('Akaunti yako bado haijapewa ruhusa. Wasiliana na mkurugenzi.')}js('hub.me',ME);mine();ALL=false;LOG=false;draw();scrollTo(0,0)}catch(x){if($('e')){$('e').textContent=x instanceof TypeError?'Hakuna mtandao. Jaribu tena.':x.message;b.disabled=false;b.textContent='Ingia'}}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('d').open&&!LOG){load();rels()}});
-if(!SS)ME=null;draw();load();rels();
+if(!SS)ME=null;fromLink();draw();addEventListener('hashchange',()=>{if(fromLink())draw()});load();rels();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* Ukurasa uliobaki kwenye kumbukumbu ya simu: kama kuna toleo jipya, ufunguliwe upya wenyewe */
-const VER='hub-v3.3';
+const VER='hub-v3.4';
 async function newest(){try{const t=await(await fetch('./sw.js',{cache:'no-store'})).text(),v=(t.match(/hub-v[\d.]+/)||[])[0];if(v&&v!==VER&&sessionStorage.getItem('hub.v')!==v&&!$('d').open&&!LOG){sessionStorage.setItem('hub.v',v);location.reload()}}catch(e){}}
 addEventListener('pageshow',e=>{if(e.persisted)newest()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)newest()});newest();
 </script>
