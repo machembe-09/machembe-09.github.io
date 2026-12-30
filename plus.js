@@ -79,13 +79,13 @@ function ycClose(y){const o=document.createElement('div');o.className='ov ycx';o
 async function ycGo(y){const c=ycCalc(y);await rpc('year_save',{p_y:y,p:c});YS=await rpc('year_get');try{localStorage.setItem('mb_yr'+y,'1')}catch(e){}document.querySelectorAll('.ycx').forEach(o=>o.remove());ycDraw(y);$('wb').scrollTop=0;toast('Mwaka '+y+' umefungwa')}
 const ld=u=>new Promise((y,n)=>{const s=document.createElement('script');s.src=u;s.onload=y;s.onerror=()=>{s.remove();n({msg:'Hakuna mtandao. Jaribu tena.'})};document.head.appendChild(s)});
 function saveB(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
-async function ycPdf(c){if(!window.hatiPDF)await ld('./fomu/pdf.js?2');const f=v=>(v<0?'-':'')+'TSh '+Math.round(Math.abs(v)).toLocaleString('en-US'),r=L=>L.map(x=>[x[0],f(x[1])]);
+async function ycPdf(c){if(!window.sainiD)await ld('./fomu/pdf.js?3');const sg=await sainiD({uid:D.me,name:me().n,t:'Itawekwa kwenye ripoti ya mwaka '+c.y+'.'});if(sg===null)return;const f=v=>(v<0?'-':'')+'TSh '+Math.round(Math.abs(v)).toLocaleString('en-US'),r=L=>L.map(x=>[x[0],f(x[1])]);
  const b=await hatiPDF({co:D.co.n,kind:'Ripoti ya kufunga mwaka '+c.y,title:'Hesabu za mwaka '+c.y,sub:'Zimeandaliwa '+dF(c.d)+(c.fs?'. Mauzo ya kwanza kwenye mfumo: '+dF(c.fs):''),
   secs:[['Faida na hasara',[['Mauzo',f(c.rev)+' (mara '+c.n+')'],['Gharama ya bidhaa',f(-c.cogs)],['Faida ya mauzo',f(c.gp)],['Hasara ya bidhaa',f(-c.ls)],['Matumizi',f(-c.ex)],['Faida halisi',f(c.net)],...(c.pers?[['Matumizi binafsi (nje ya faida)',f(c.pers)]]:[])]],
    ['Mali za biashara',[...r(c.A),['Jumla ya mali',f(c.as)]]],['Madeni ya biashara',[...r(c.L),['Jumla ya madeni',f(c.li)]]],
    ['Kila mwezi',c.mo.map(x=>[x[0],'Mauzo '+f(x[1])+', faida halisi '+f(x[2])])],['Maduka',c.shp.map(x=>[x[0],'Mauzo '+f(x[1])+', faida halisi '+f(x[2])+', stoku '+f(x[3])])],['Matumizi kwa aina',r(c.em)],
    ['Bidhaa zilizoleta faida zaidi',c.top.map(x=>[x[0]+' x '+x[2],f(x[1])])],['Mauzo kwa muuzaji',r(c.us)],['Wateja walionunua zaidi',r(c.cu)],['Wateja wanaodaiwa zaidi',r(c.deb)],['Wasambazaji wanaotudai',r(c.sup)],['Bidhaa ambazo hazijauzwa siku 60',c.dead.map(x=>[x[0]+' x '+x[2],f(x[1])])]],
-  big:['Mtaji wa biashara',f(c.cap)],by:me().n,signline:'Mkurugenzi',foot:'Mac POS. Mtaji hauna majengo, vifaa wala mikopo ya Mac Pesa'});
+  big:['Mtaji wa biashara',f(c.cap)],by:me().n,signline:'Mkurugenzi',dsig:sg,foot:'Mac POS. Mtaji hauna majengo, vifaa wala mikopo ya Mac Pesa'});
  saveB(b,'Ripoti-ya-mwaka-'+c.y+'.pdf');toast('PDF imepakuliwa')}
 const ycBar=()=>{if(me().role!=='ceo')return'';const y=ycY(),t=today();if(t<y+'-12-28'||t>(y+1)+'-01-31')return'';try{if(localStorage.getItem('mb_yr'+y))return''}catch(e){}return `<div class="smx" style="margin:0 0 12px"><div class="smh"><h4 style="margin:0">Funga mwaka ${y}</h4><button class="b" onclick="ycOpen()">Fungua</button></div><small>Faida, mtaji, madeni na malengo ya ${y+1}</small></div>`};
 

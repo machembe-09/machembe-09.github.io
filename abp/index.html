@@ -236,12 +236,13 @@ async function doLogin(){
 function setP(p){period=p;jset('abp.period',p);render()}
 const yrY=()=>{const n=new Date();return n.getFullYear()-(n.getMonth()<2?1:0)};
 async function yrPdf(){const b=$('yb'),y=yrY(),t=b.textContent;b.disabled=true;b.textContent='Inaandaa…';$('ye').textContent='';try{
-  if(!window.hatiPDF)await new Promise((k,n)=>{const s=document.createElement('script');s.src='../fomu/pdf.js?2';s.onload=k;s.onerror=()=>{s.remove();n(new Error('Hakuna mtandao. Jaribu tena.'))};document.head.appendChild(s)});
+  if(!window.sainiD)await new Promise((k,n)=>{const s=document.createElement('script');s.src='../fomu/pdf.js?3';s.onload=k;s.onerror=()=>{s.remove();n(new Error('Hakuna mtandao. Jaribu tena.'))};document.head.appendChild(s)});
+  const sg=await sainiD({uid:'abp',name:'mkurugenzi',t:'Itawekwa kwenye ripoti ya mwaka '+y+'.'});if(sg===null){b.disabled=false;b.textContent=t;return}
   const f=v=>(v<0?'-':'')+'TSh '+Math.round(Math.abs(v)).toLocaleString('en-US'),A=y+'-01-01',B=y+'-12-31',p=computePOS(A,B),q=computePesa(A,B),MN=['Januari','Februari','Machi','Aprili','Mei','Juni','Julai','Agosti','Septemba','Oktoba','Novemba','Desemba'],s0=startD(),t0=isoL(new Date()),mo=[];
   for(let m=1;m<=12;m++){const k=y+'-'+String(m).padStart(2,'0'),a=k+'-01',e=isoL(new Date(y,m,0));if(e<s0||a>t0)continue;const x=computePOS(a,e).net,z=computePesa(a,e).net;mo.push([MN[m-1],f(x+z)+' (POS '+f(x)+', Mac Pesa '+f(z)+')'])}
   const D1=d=>+d.slice(8)+' '+MN[+d.slice(5,7)-1]+' '+d.slice(0,4),bl=await hatiPDF({co:'Machembe',kind:'Faida ya biashara zote, mwaka '+y,title:'Faida ya mwaka '+y,sub:'Zimeandaliwa '+D1(t0)+'. Kumbukumbu zinaanza '+D1(s0),secs:[
    ['Mac POS (maduka)',[['Mauzo',f(p.rev)],['Gharama ya bidhaa',f(-p.cogs)],['Faida ghafi',f(p.gross)],['Matumizi',f(-p.exp)],['Mishahara (makisio)',f(-p.sal)],['Faida halisi',f(p.net)]]],
-   ['Mac Pesa (mikopo)',[['Riba iliyopatikana',f(q.interest)],['Ada na faida ya bidhaa za mkopo',f(q.fees)],['Hasara ya mikopo mibaya',f(-q.loss)],['Faida halisi',f(q.net)]]],['Kila mwezi',mo]],big:['Faida halisi ya jumla',f(p.net+q.net)],signline:'Mkurugenzi',foot:'Mac-ABP'});
+   ['Mac Pesa (mikopo)',[['Riba iliyopatikana',f(q.interest)],['Ada na faida ya bidhaa za mkopo',f(q.fees)],['Hasara ya mikopo mibaya',f(-q.loss)],['Faida halisi',f(q.net)]]],['Kila mwezi',mo]],big:['Faida halisi ya jumla',f(p.net+q.net)],signline:'Mkurugenzi',dsig:sg,foot:'Mac-ABP'});
   const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='Faida-ya-mwaka-'+y+'.pdf';document.body.appendChild(a);a.click();a.remove()}catch(e){$('ye').textContent=e.message}b.disabled=false;b.textContent=t}
 window.yrPdf=yrPdf;window.setP=setP;window.fetchAll=fetchAll;window.logout=logout;window.doLogin=doLogin;
 
