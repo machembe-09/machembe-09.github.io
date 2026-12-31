@@ -1,6 +1,6 @@
 /* Mac-Projects: miradi, hatua, mafundi, vifaa, pesa, shajara, kazi na ripoti. */
 'use strict';
-const SB='https://tajxjovqsagjxdxrdjrm.supabase.co',KEY='sb_publishable_2g_gKeXCe6QpETo6jmi4Uw_ti7vnrTO',EM='@machembe.app',VER='v2.1';
+const SB='https://tajxjovqsagjxdxrdjrm.supabase.co',KEY='sb_publishable_2g_gKeXCe6QpETo6jmi4Uw_ti7vnrTO',EM='@machembe.app',VER='v2.2';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},jset=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const nn=s=>+String(s??'').replace(/[^\d.]/g,'')||0,F=n=>Math.round(+n||0).toLocaleString('en-US'),T=n=>'TSh '+F(n),Q=n=>(Math.round((+n||0)*100)/100).toLocaleString('en-US');
