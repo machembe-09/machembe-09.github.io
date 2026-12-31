@@ -92,7 +92,7 @@ dialog{border:0;padding:0;background:var(--card);color:var(--tx);width:100%;max-
 <script src="../fomu/pdf.js?3"></script>
 <script>
 'use strict';
-const SB='https://tajxjovqsagjxdxrdjrm.supabase.co',KEY='sb_publishable_2g_gKeXCe6QpETo6jmi4Uw_ti7vnrTO',EM='@machembe.app',VER='v3.2';
+const SB='https://tajxjovqsagjxdxrdjrm.supabase.co',KEY='sb_publishable_2g_gKeXCe6QpETo6jmi4Uw_ti7vnrTO',EM='@machembe.app',VER='v3.3';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},jset=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const T=n=>'TSh '+Math.round(+n||0).toLocaleString('en-US'),sk=n=>{n=+n||0;const a=Math.abs(n);return a>=1e6?(n/1e6).toFixed(a>=1e7?1:2).replace(/\.?0+$/,'')+'M':a>=1e4?Math.round(n/1e3)+'K':Math.round(n).toLocaleString('en-US')};
@@ -119,9 +119,9 @@ let rfP=null;const refresh=()=>rfP||(rfP=(async()=>{const{r,j}=await authq('toke
 async function req(path,o={},again){if(!SES)throw new Error('Ingia kwanza.');if(SES.exp<Date.now()+6e4)await refresh();
  const r=await net(SB+path,{method:o.m||'POST',headers:{apikey:KEY,Authorization:'Bearer '+SES.at,...(o.raw?o.h:{'Content-Type':'application/json'})},body:o.raw||(o.b!==undefined?JSON.stringify(o.b):undefined)});
  if(r.status===401&&!again){await refresh();return req(path,o,1)}
- const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch{}if(!r.ok)throw new Error(j?.message||j?.error||'Hitilafu '+r.status);return j}
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch{}if(!r.ok)throw new Error(j?.message||j?.msg||j?.error||'Hitilafu '+r.status);return j}
 const rpc=(f,b={})=>req('/rest/v1/rpc/'+f,{b});
-async function load(){ERR='';try{D=await rpc('emp_data');P={};D.emps.forEach(e=>{e.data=e.data||{};e.priv=e.priv||{};e.pay=D.sx.find(x=>x.id===e.id)||{}});D.inv=[];await Promise.all([rpc('emp_more').then(j=>D.m=j),perf(mo),perf(mAdd(mo,-1)),ceo()?rpc('emp_invites').then(j=>{D.inv=j.list;D.terms=j.terms}):0])}catch(e){ERR=e.message;if(D&&!D.m)D=null}render();if(D)sweep()}
+async function load(){ERR='';try{D=await rpc('emp_data');P={};D.emps.forEach(e=>{e.data=e.data||{};e.priv=e.priv||{};e.pay=D.sx.find(x=>x.id===e.id)||{}});D.inv=[];await Promise.all([rpc('emp_more').then(j=>D.m=j),perf(mo),perf(mAdd(mo,-1)),ceo()?rpc('emp_invites').then(j=>{D.inv=j.list;D.terms=j.terms}):0,ceo()?rpc('acct_list').then(j=>D.acct=j).catch(()=>{}):0])}catch(e){ERR=e.message;if(D&&!D.m)D=null}render();if(D)sweep()}
 async function perf(m){if(!P[m])P[m]=await rpc('emp_perf',{p_mo:m})}
 
 /* ---- hesabu ---- */
@@ -176,7 +176,7 @@ V.home=()=>{const L=live(),W=L.filter(e=>!isC(e)),debt=sum(L,owed),rv=W.filter(e
  L.filter(lost).forEach(e=>al.push(row(e,'<span class="tag r">Hana sehemu</span>','Duka au ofisi yake haipo tena. Mhamishe.')));
  soon.forEach(e=>al.push(row(e,'<span class="tag a">Mkataba</span>',(e.data.cend<today()?'Mkataba uliisha ':'Mkataba unaisha ')+dt(e.data.cend))));
  if(ceo()){const m=W.filter(e=>need(e).length);if(m.length)al.push(`<button class="row" ${A('need')}><div class="av">${m.length}</div><div><b>Taarifa za usajili hazijakamilika</b><small>${esc(m.map(e=>e.name.split(' ')[0]).slice(0,4).join(', '))}${m.length>4?' na wengine':''}</small></div></button>`)}
- al.unshift(...rem());
+ al.unshift(...rem(),...acNews());
  page('Mac-Employers',D.me.name+(wrk()?'':' · Unaona tu'),`<section class="card hero"><div class="k big"><small>Wafanyakazi</small><b>${W.length}</b></div><div class="k"><small>Mishahara inayodaiwa</small><b class="${debt?'r':'g'}">${T(debt)}</b></div><div class="k"><small>Gharama kwa mwezi</small><b>${T(sum(L,cost))}</b></div><div class="k"><small>Waliotathminiwa ${MN[+mNow().slice(5)-1]}</small><b>${rv} kati ya ${W.length}</b></div></section>${leoCard()}
  ${al.length?`<div class="sec"><h2>Yanahitaji hatua</h2></div><div class="list">${al.join('')}</div>`:''}${tiles()}
  <div class="sec"><h2>Maduka na ofisi</h2></div><div class="pls">${PLS().map(p=>{const w=L.filter(e=>direct(e,p.id)),b=L.filter(e=>boss(e,p.id)&&!isC(e)),f=[...w,...b];return`<button class="pl" ${A('go','mahali/'+p.id)}><span class="pi ${p.ty==='ofisi'?'o':''}">${p.ty==='ofisi'?I.off:I.shop}</span><strong>${esc(p.n)}${p.ty==='ofisi'&&p.loc?`<small>${esc(p.loc)}</small>`:''}</strong><span class="ft"><span>${f.length?f.length+(f.length>1?' watu':' mtu'):'Hakuna mtu'}</span><span class="fcs">${f.slice(0,3).map(av).join('')}</span></span></button>`}).join('')}${ceo()?`<button class="pl new" ${A('office')}>+ Ongeza ofisi</button>`:''}</div>`,{fab:1})};
@@ -240,7 +240,8 @@ info:e=>{const d=e.data,p=e.priv,n=need(e),see=ceo()||e.uid===D.me.id;return(see
  +sect('Makazi',kv('Mkoa',d.region)+kv('Wilaya',d.dist)+kv('Kata',d.ward)+kv('Mtaa au kijiji',d.street))
  +sect('Watu wa dharura',kv('Ndugu wa karibu',[d.kin,d.kinRel&&'('+d.kinRel+')'].filter(Boolean).join(' '))+kv('Simu yake',d.kinPhone)+kv('Mdhamini',d.gua)+kv('Simu ya mdhamini',d.guaPhone))
  +(ceo()&&!isC(e)?`<section class="card"><h2 style="font-size:16px;margin-bottom:4px">App na ruhusa</h2>${(z=>z.length?z.map(a=>kv(a[1],a[0]==='pos'?(POSR[e.role]?.[0]||'')+', ruhusa '+(e.perms||[]).length:a[0]==='pesa'?LNR[e.lr]?.[0]||'Ameruhusiwa':a[0]==='hospital'?HSR[e.hr]||'Ameruhusiwa':a[0]==='employers'&&e.acc&&e.acc!=='none'?LV[e.acc][0]:'Ameruhusiwa')).join(''):'<p class="mu">Hajapewa app yoyote.</p>')(AP.filter(a=>e.apps?.[a[0]]==='on'))}${on(e)?`<div class="btns"><button class="btn o" ${A('ruh',e.id)}>Badilisha</button></div>`:''}</section>`:'')
-  +sect('Kazi',kv('Wadhifa',e.job)+kv('Sehemu ya kazi',e.places.map(pN).join(', '))+kv('Mkataba',d.ctype)+kv('Alianza',e.start&&dt(e.start))+kv('Mkataba unaisha',d.cend&&dt(d.cend))+kv('Username ya kuingilia',e.un?'@'+e.un:'Hana akaunti')+kv('Aliondoka',e.status==='left'&&d.end&&dt(d.end))+kv('Sababu',e.status!=='active'&&d.why))
+  +sect('Kazi',kv('Wadhifa',e.job)+kv('Sehemu ya kazi',e.places.map(pN).join(', '))+kv('Mkataba',d.ctype)+kv('Alianza',e.start&&dt(e.start))+kv('Mkataba unaisha',d.cend&&dt(d.cend))+kv('Aliondoka',e.status==='left'&&d.end&&dt(d.end))+kv('Sababu',e.status!=='active'&&d.why))
+ +(ceo()||e.uid===D.me.id?acCard(e):'')
  +(see?sect('Utambulisho',kv(p.idt||'Kitambulisho',p.idno)+kv('TIN',p.tin)+kv('NSSF',p.nssf)+kv('Hulipwa kupitia',p.payVia)+kv('Namba',p.payNo)+kv('Jina la akaunti',p.payName)):'')
  +(ceo()?`<section class="card"><h2 style="font-size:16px">Nyaraka</h2>${(p.docs||[]).map((x,i)=>`<div class="kv"><span style="max-width:62%">${esc(x.t)}<br><small>${dt(x.at)}</small></span><button class="lnk" ${A('doc',e.id,i)}>Fungua</button></div>`).join('')||'<p class="mu sm">Hakuna nyaraka. Pakia nakala ya kitambulisho, mkataba au vyeti.</p>'}<div class="btns"><button class="btn o" ${A('docnew',e.id)}>+ Pakia waraka</button></div></section>`:'')},
 tath:e=>{const s=score(e,mo),x=pm(e,mo),pv=P[mAdd(mo,-1)]?pm(e,mAdd(mo,-1)):null,g=grd(s.v),can=wrk()&&!isC(e)&&e.uid!==D.me.id&&on(e),cr=s.r?CR.map(c=>[c[1],+s.r.s[c[0]]]).sort((a,b)=>b[1]-a[1]):[];
@@ -354,7 +355,7 @@ function slip(id){const x=D.sal.find(z=>z.id===id),e=E(x.u),L=[(D.co?.n||'Machem
 let RT={};
 const X={go:x=>{cl();go(x)},back:()=>{if(MK&&location.hash.startsWith('#kagua')){MK=null;return render()}if(DR&&location.hash.startsWith('#fomu')&&DR.step>0&&!DR.id){keep();DR.step--;return render()}history.length>1?history.back():go('home')},cl,out,
  reload:async()=>{$('app').innerHTML='<div class="spin"></div>';await load()},
- menu:()=>md(`<h2>${esc(D.me.name)}</h2><p class="mu">${{ceo:'Mkurugenzi',meneja:'Meneja'}[D.me.role]||'Mfanyakazi'} · Toleo ${VER}</p><div class="btns w"><a class="btn o" href="/hub/">Mac-App-Store</a>${ceo()?`<button class="btn o" ${A('go','mahset')}>Mipangilio ya mahudhurio</button><button class="btn o" ${A('go','fomuz')}>Fomu za usajili</button><button class="btn o" ${A('terms')}>Masharti ya kazi</button>`:''}<button class="btn dg" ${A('out')}>Toka</button><button class="btn" ${A('cl')}>Funga</button></div>`),
+ menu:()=>md(`<h2>${esc(D.me.name)}</h2><p class="mu">${{ceo:'Mkurugenzi',meneja:'Meneja'}[D.me.role]||'Mfanyakazi'} · Toleo ${VER}</p><div class="btns w"><a class="btn o" href="/hub/">Mac-App-Store</a><button class="btn o" ${A('acme')}>Akaunti yangu</button>${ceo()?`<button class="btn o" ${A('go','mahset')}>Mipangilio ya mahudhurio</button><button class="btn o" ${A('go','fomuz')}>Fomu za usajili</button><button class="btn o" ${A('terms')}>Masharti ya kazi</button>`:''}<button class="btn dg" ${A('out')}>Toka</button><button class="btn" ${A('cl')}>Funga</button></div>`),
  need:()=>{flt='need';go('watu')},flt:x=>{flt=x;render()},pf:x=>{pf=x;render()},etab:x=>{etab=x;render()},all:x=>{E(x)._all=1;render()},
  mo:async x=>{const m=mAdd(mo,+x);if(m>mNow())return;mo=m;try{await Promise.all([perf(m),perf(mAdd(m,-1))])}catch(e){toast(e.message)}render()},
  new:(x,z)=>{if(!z)return md(`<h2>Sajili mfanyakazi</h2><p class="mu sm">Akijaza mwenyewe, anaweka picha na saini yake kwa kidole. Wewe unaweka kazi na mshahara tu.</p><div class="btns" style="flex-direction:column"><button class="btn ac" ${A('inv')}>Mtumie fomu ajaze mwenyewe</button><button class="btn o" ${A('new1',x)}>Nitajaza mimi hapa</button><button class="btn o" ${A('cl')}>Ghairi</button></div>`);X.new1(x,z)},new1:(x,z)=>{cl();draft(null,x,D.fresh.find(f=>f.uid===z));go('fomu')},edit:x=>{draft(E(x));go('fomu')},step:x=>{keep();DR.step=+x;render()},next:()=>{keep();const m=chk(DR.step);if(m)return fe(m);DR.step++;render();scrollTo(0,0)},prev:()=>{keep();DR.step--;render();scrollTo(0,0)},
@@ -399,6 +400,7 @@ addEventListener('hashchange',()=>{cl();render();scrollTo(0,0)});
 function login(){$('app').innerHTML=`<div class="login"><img src="./icon-192.png" alt=""><h1>Mac-Employers</h1><p class="mu">Ingia kwa username na password unayotumia kwenye Mac POS.</p>${fld('u','Username','text','',{x:'autocapitalize="none" autocomplete="username" spellcheck="false"'})}${fld('p','Password','password','',{x:'autocomplete="current-password"'})}<div class="err" id="er" role="alert"></div><button class="btn" style="margin-top:6px" ${A('login')}>Ingia</button></div>`}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
+<script src="./acct.js"></script>
 <script src="./plus.js"></script>
 <!--MACLOCK-->
 <style>
