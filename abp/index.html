@@ -141,7 +141,7 @@ function computePesa(a,b){
   const ratio=l=>{const P=(l.sched||[]).reduce((s,q)=>s+(+q.p||0),0),I=(l.sched||[]).reduce((s,q)=>s+(+q.i||0),0);return (P+I)>0?I/(P+I):0};
   let interest=0,fgl=0;for(const p of pays){if(!inR(p.date,a,b)||p.void)continue;if(p.kind){if(p.kind==='wpri'&&lmap[p.lid]&&lmap[p.lid].status!=='bad')fgl+=+p.amount||0;continue}const l=lmap[p.lid];if(l)interest+=(+p.amount||0)*ratio(l)}
   const fees=loans.filter(l=>inR(l.start,a,b)&&l.status!=='pending'&&l.status!=='rejected').reduce((s,l)=>s+(+l.fee||0)+(l.goods&&l.goods.cost!=null?(+l.amount||0)-(+l.goods.cost||0):0),0)+(D.loan.cash||[]).filter(x=>x.type==='crop'&&inR(x.date,a,b)).reduce((s,x)=>s+(+x.amount||0)-(+x.cost||0),0)+pays.filter(p=>p.got!=null&&!p.void&&inR(p.date,a,b)).reduce((s,p)=>s+p.got-p.amount,0);
-  let loss=fgl;for(const l of loans){if(l.status!=='bad'||!inR(l.start,a,b))continue;const paid=pays.filter(p=>p.lid===l.id&&!p.void).reduce((s,p)=>s+(+p.amount||0),0);const owed=(l.sched||[]).reduce((s,q)=>s+(+q.p||0)+(+q.i||0),0);loss+=Math.max(0,owed-paid)}
+  let loss=fgl+(D.loan.cash||[]).filter(x=>String(x.id||'').startsWith('sal-')&&x.type==='exp'&&x.cat==='Posho'&&inR(x.date,a,b)).reduce((s,x)=>s+(+x.amount||0),0);for(const l of loans){if(l.status!=='bad'||!inR(l.start,a,b))continue;const paid=pays.filter(p=>p.lid===l.id&&!p.void).reduce((s,p)=>s+(+p.amount||0),0);const owed=(l.sched||[]).reduce((s,q)=>s+(+q.p||0)+(+q.i||0),0);loss+=Math.max(0,owed-paid)}
   return{interest,fees,loss,net:interest+fees-loss};
 }
 function monthlyTrend(){ // miezi 12 iliyopita: faida ya jumla
@@ -202,7 +202,7 @@ function render(){
    <div class="card">
      <div class="row">Riba iliyopatikana<span class="v pos">${T(pesa.interest)}</span></div>
      <div class="row">Ada na faida ya bidhaa za mkopo<span class="v pos">${T(pesa.fees)}</span></div>
-     <div class="row">Hasara (mikopo mibaya)<span class="v neg">−${T(pesa.loss)}</span></div>
+     <div class="row">Hasara ya mikopo, na posho<span class="v neg">−${T(pesa.loss)}</span></div>
      <div class="row net">Faida halisi<span class="v ${pesa.net>=0?'pos':'neg'}">${T(pesa.net)}</span></div>
    </div>
 
