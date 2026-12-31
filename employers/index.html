@@ -92,7 +92,7 @@ dialog{border:0;padding:0;background:var(--card);color:var(--tx);width:100%;max-
 <script src="../fomu/pdf.js?3"></script>
 <script>
 'use strict';
-const SB='https://tajxjovqsagjxdxrdjrm.supabase.co',KEY='sb_publishable_2g_gKeXCe6QpETo6jmi4Uw_ti7vnrTO',EM='@machembe.app',VER='v3.3';
+const SB='https://tajxjovqsagjxdxrdjrm.supabase.co',KEY='sb_publishable_2g_gKeXCe6QpETo6jmi4Uw_ti7vnrTO',EM='@machembe.app',VER='v3.4';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},jset=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const T=n=>'TSh '+Math.round(+n||0).toLocaleString('en-US'),sk=n=>{n=+n||0;const a=Math.abs(n);return a>=1e6?(n/1e6).toFixed(a>=1e7?1:2).replace(/\.?0+$/,'')+'M':a>=1e4?Math.round(n/1e3)+'K':Math.round(n).toLocaleString('en-US')};
@@ -146,7 +146,7 @@ const rvw=(e,m)=>D.rev.find(r=>r.emp===e.id&&r.mo===m),Z={n:0,rev:0,gp:0,days:0,
 function score(e,m){const r=rvw(e,m),x=pm(e,m),b=P[m]?.best?.[e.places[0]]||{},o=[];
  if(r)o.push(['Tathmini ya msimamizi',sum(CR,c=>r.s[c[0]])/25*100,50]);
  if(e.places[0]!=='*'){if(x.rev>0&&b.c>1)o.push(['Mauzo ukilinganisha na wenzake',x.rev/b.rev*100,25]);if(x.lna+x.lpa>0&&b.lc>1)o.push(['Mikopo na makusanyo',(x.lna+x.lpa)/b.ln*100,25])}
- if(x.dn+x.od>0)o.push(['Kazi kwa wakati (Mac-Kazi)',(x.dn-x.lt)/(x.dn+x.od)*100,15]);
+ if(x.dn+x.od>0)o.push(['Kazi kwa wakati (Mac-Projects)',(x.dn-x.lt)/(x.dn+x.od)*100,15]);
  {const k=attM(e,m);if(k.tot>=3)o.push(['Mahudhurio',k.pct,20])}
  if(o.length)o.push(['Kutunza mali (bila hasara)',Math.max(0,100-x.loss/Math.max(1,cost(e))*100),10]);
  const w=sum(o,z=>z[2]);return{v:w?Math.round(sum(o,z=>z[1]*z[2])/w):null,o,r}}
@@ -221,7 +221,7 @@ const inP=e=>pf==='all'||direct(e,pf)||boss(e,pf);
 V.tathmini=()=>{const L=live().filter(e=>!isC(e)&&inP(e)).map(e=>({e,s:score(e,mo),x:pm(e,mo),y:P[mAdd(mo,-1)]?pm(e,mAdd(mo,-1)):null})).sort((a,b)=>(b.s.v??-1)-(a.s.v??-1)||b.x.rev-a.x.rev),V_=L.filter(z=>z.s.r),avg=V_.length?Math.round(sum(V_,z=>z.s.v)/V_.length):null,nr=L.filter(z=>!z.s.r&&z.e.uid!==D.me.id);
  page('Tathmini ya kazi','Alama kati ya 100',mbar()+pchips('pf')+`<section class="card" style="display:flex;gap:16px;align-items:center">${ring(avg,'xl')}<div style="flex:1"><b style="font-size:17px">Timu: ${grd(avg)[0]}</b><p class="mu sm">${V_[0]?'Anayeongoza ni '+esc(V_[0].e.name)+'.':'Weka tathmini ya kwanza ya mwezi huu.'}${nr.length?' Wafanyakazi '+nr.length+' bado hawajatathminiwa na msimamizi.':''}</p></div></section>
  <div class="list">${L.map(({e,s,x})=>row(e,ring(s.v,'',s.r),`<span class="${s.r?grd(s.v)[2]:''}">${s.r?grd(s.v)[0]:s.v==null?'Bado hajatathminiwa':'Takwimu tu, msimamizi hajatathmini'}</span><br>${esc([x.rev?'Mauzo '+sk(x.rev):'',x.col?'Madeni '+sk(x.col):'',x.lnn?'Mikopo '+x.lnn:'',x.dn?'Kazi '+x.dn:''].filter(Boolean).join(' · ')||'Hakuna takwimu za mwezi huu')}`)).join('')||'<div class="empty">Hakuna mfanyakazi hapa.</div>'}</div>
- <p class="mu sm" style="padding:0 4px">Alama inachanganya tathmini ya msimamizi, mauzo au mikopo ukilinganisha na wenzake wa sehemu moja, kazi za Mac-Kazi na hasara. Kipengele kisicho na takwimu hakihesabiwi.</p>`)};
+ <p class="mu sm" style="padding:0 4px">Alama inachanganya tathmini ya msimamizi, mauzo au mikopo ukilinganisha na wenzake wa sehemu moja, kazi za Mac-Projects na hasara. Kipengele kisicho na takwimu hakihesabiwi.</p>`)};
 V.mishahara=()=>{const L=D.emps.filter(e=>inP(e)&&(on(e)||owed(e)>0)),c=sum(L,cost),p=sum(D.emps.filter(inP),e=>paidIn(e,mo)),d=sum(L,owed),ms=[-5,-4,-3,-2,-1,0].map(i=>mAdd(mo,i)),mv=ms.map(m=>sum(D.emps.filter(inP),e=>paidIn(e,m))),mx=Math.max(1,...mv);
  const pr=PLS().map(z=>({z,c:sum(live().filter(e=>e.places[0]===z.id),cost),s:P[mo]?.shops?.[z.id]})).filter(z=>z.c>0),pmx=Math.max(1,...pr.map(z=>z.c)),W=L.map(e=>({e,o:owed(e),b:debts(e.id)})).sort((a,b)=>b.o-a.o);
  page('Mishahara na posho','',mbar()+pchips('pf')+`<section class="card hero"><div class="k big"><small>Inadaiwa hadi leo</small><b class="${d?'r':'g'}">${T(d)}</b></div><div class="k"><small>Imelipwa ${MN[+mo.slice(5)-1]}</small><b>${T(p)}</b></div><div class="k"><small>Gharama ya mwezi</small><b>${T(c)}</b></div></section>
@@ -263,7 +263,7 @@ async function busy(b,f){if(b.disabled)return;b.disabled=true;const t=b.innerHTM
 const fld=(k,l,t='text',v='',o={})=>`<div><label class="f" for="f_${k}">${l}${o.req?' <i>*</i>':''}</label>${t==='sel'?`<select class="in" id="f_${k}" data-k="${k}">${o.o.map(z=>{const[a,b]=Array.isArray(z)?z:[z,z];return`<option value="${esc(a)}" ${a===(v??'')?'selected':''}>${esc(b)}</option>`}).join('')}</select>`:t==='area'?`<textarea class="in" id="f_${k}" data-k="${k}" placeholder="${esc(o.ph||'')}">${esc(v)}</textarea>`:`<input class="in" id="f_${k}" data-k="${k}" type="${t}" value="${esc(v)}" placeholder="${esc(o.ph||'')}" ${t==='number'?'inputmode="numeric" min="0"':''} ${o.x||''}>`}${o.h?`<small class="mu">${o.h}</small>`:''}</div>`;
 const val=k=>($('f_'+k)?.value||'').trim();
 /* ---- App, sehemu, wadhifa na ruhusa: kila hatua hufungua inayofuata ---- */
-const AP=[['pos','Mac POS','Mauzo, stoku na wateja wa duka'],['pesa','Mac Pesa','Mikopo na marejesho ya wateja'],['hospital','Mac-Hospital','Wagonjwa, dawa na malipo'],['kazi','Mac-Kazi','Kazi anazopangiwa na maendeleo yake'],['employers','Mac-Employers','Kadi yake, tathmini na mshahara wake'],['abp','Mac-ABP','Inaonyesha faida ya biashara zote'],['eco','Mac-Eco','Inaonyesha ukuaji wa biashara zote']],aN=k=>AP.find(a=>a[0]===k)[1];
+const AP=[['pos','Mac POS','Mauzo, stoku na wateja wa duka'],['pesa','Mac Pesa','Mikopo na marejesho ya wateja'],['hospital','Mac-Hospital','Wagonjwa, dawa na malipo'],['kazi','Mac-Projects','Miradi aliyopewa na kazi zake'],['employers','Mac-Employers','Kadi yake, tathmini na mshahara wake'],['abp','Mac-ABP','Inaonyesha faida ya biashara zote'],['eco','Mac-Eco','Inaonyesha ukuaji wa biashara zote']],aN=k=>AP.find(a=>a[0]===k)[1];
 const POSR={muuzaji:['Muuzaji','Anauza kwenye duka alilopangiwa'],meneja:['Meneja','Anasimamia duka na wauzaji']},LNR={afisa:['Afisa mikopo','Wateja, maombi ya mikopo na malipo'],meneja:['Meneja wa mikopo','Anasimamia mikopo yote']},HSR={admin:'Msimamizi',daktari:'Daktari',muuguzi:'Muuguzi',maabara:'Fundi wa Maabara',mapokezi:'Mapokezi',famasi:'Mfamasia',malipo:'Keshia'};
 const PRM=[['sales','Mauzo'],['expenses','Matumizi'],['customers','Wateja'],['products','Bidhaa','Kuongeza, kuhariri na kurekebisha stoku'],['suppliers','Wasambazaji'],['cashflow','Cashflow','Fedha zilizoingia na kutoka'],['taarifa','Taarifa ya siku'],['request','Kuomba bidhaa duka lingine'],['transfer','Kuhamisha bidhaa moja kwa moja'],['bd','Mauzo ya tarehe za nyuma'],['plan','Business plan'],['staff','Kulipa mishahara na posho'],['acc','Accounts','Pesa iliyoko kwa mhasibu']];
 const DFP={muuzaji:['sales','expenses','customers','cashflow','taarifa','request'],meneja:['sales','expenses','customers','products','cashflow','taarifa','request','transfer','plan']};
