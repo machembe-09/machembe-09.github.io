@@ -1,8 +1,8 @@
 {
   "id": "/kazi/",
-  "name": "Mac-Kazi — Usimamizi wa Kazi",
-  "short_name": "Mac-Kazi",
-  "description": "Panga, gawa na fuatilia kazi za timu ya Machembe",
+  "name": "Mac-Projects",
+  "short_name": "Mac-Projects",
+  "description": "Simamia miradi, mafundi, vifaa na gharama zake",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
