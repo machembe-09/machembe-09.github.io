@@ -94,7 +94,7 @@ async function rpc(fn){const t=await tok();const r=await fetch(SB+'/rest/v1/rpc/
 
 async function boot(){loading=true;render();
   try{ROLE=(await rpc('hosp_role'))||'none';
-   const uid=SES.uid||jwtSub(SES.at);const p=await api('profiles?select=username,name&id=eq.'+uid);ME=(p&&p[0])||ME;jset('hosp.me',ME);
+   const uid=SES.uid||jwtSub(SES.at);const p=await api('profiles?select=username,name,role&id=eq.'+uid);ME=(p&&p[0])||ME;jset('hosp.me',ME);
    if(ROLE==='none'){loading=false;render();return}
    FEES=await api('hosp_services?select=*&order=category,name')||[];
    await loadHome();
@@ -121,6 +121,20 @@ const medsTotal=v=>(v.meds||[]).reduce((s,m)=>s+(+m.price||0)*(+m.qty||0),0);
 const due=v=>chargesTotal(v)+medsTotal(v);
 const paidAmt=v=>(v.payments||[]).reduce((s,p)=>s+(+p.amount||0),0);
 const bal=v=>due(v)-paidAmt(v);
+/* Msamaha wa deni: mstari hasi kwenye ada (cat 'msamaha'). Unapunguza deni, hauongezi malipo. Seva inamruhusu mkurugenzi tu. */
+const fgAmt=v=>-(v.charges||[]).filter(c=>c.cat==='msamaha').reduce((s,c)=>s+(+c.price||0),0),isCEO=()=>ME&&ME.role==='ceo';
+const fgLine=v=>fgAmt(v)>0?`<div class="l"><span>Umesamehewa</span><b>${money(fgAmt(v))}</b></div>`:'';
+const fgBtn=(v,adm)=>isCEO()?(bal(v)>0?`<button class="btn g" onclick="fgDlg('${v.id}',${adm?1:0})">Samehe deni</button>`:'')+(fgAmt(v)>0?`<button class="btn g" onclick="fgUndo('${v.id}',${adm?1:0},this)">Ondoa msamaha (${money(fgAmt(v))})</button>`:''):'';
+const fgRec=(id,adm)=>(adm?ADM:VIS).find(x=>x.id===id),fgShow=(id,adm)=>adm?admDlg(id):visitDlg(id);
+function fgDlg(id,adm){const v=fgRec(id,adm);if(!v||!isCEO())return;if(!adm)stashStation(v);const b=bal(v);
+  md(`<h2>Samehe deni</h2><p class="sm">${esc((v.patients||{}).name||'')} anadaiwa <b>${money(b)}</b>.</p><label>Unasamehe</label><div class="seg"><button id="fg_all" class="on" onclick="fgK(1,${b})">Deni lote</button><button id="fg_part" onclick="fgK(0,${b})">Sehemu ya deni</button></div>
+   <div id="fg_w" hidden><label for="fg_a">Kiasi (TSh)</label><input id="fg_a" type="number" inputmode="numeric" min="1" max="${b}" oninput="fgK(null,${b})"></div><label for="fg_n">Sababu</label><input id="fg_n" maxlength="120" placeholder="mf. hana uwezo wa kulipa"><p class="sm" id="fg_l"></p><p class="sm mut">Kiasi hiki hakihesabiwi kama malipo yaliyopokelewa.</p>
+   <button class="btn" id="fg_ok" onclick="fgSave('${id}',${adm?1:0})">Samehe</button><button class="btn g" onclick="fgShow('${id}',${adm?1:0})">Rudi</button>`);window._fg=1;fgK(1,b)}
+function fgK(k,b){if(k!==null)window._fg=k;$('fg_all').className=window._fg?'on':'';$('fg_part').className=window._fg?'':'on';$('fg_w').hidden=!!window._fg;const a=window._fg?b:+$('fg_a').value||0;$('fg_l').innerHTML='Deni litakalobaki: <b>'+money(Math.max(0,b-a))+'</b>'}
+async function fgPut(v,adm,ch){const o=v.charges;v.charges=ch;try{await api((adm?'hosp_admissions':'visits')+'?id=eq.'+v.id,{m:'PATCH',b:{charges:ch,total:due(v),paid:bal(v)<=0,updated_at:new Date().toISOString()},h:{Prefer:'return=minimal'}})}catch(e){v.charges=o;throw e}}
+async function fgSave(id,adm){const v=fgRec(id,adm),b=bal(v),a=window._fg?b:Math.round(+$('fg_a').value||0),n=$('fg_n').value.trim();if(!(a>0))return toast('Weka kiasi unachosamehe.');if(a>b)return toast('Kiasi kimezidi deni ('+money(b)+').');if(n.length<3)return toast('Andika sababu ya kusamehe.');
+  const k=$('fg_ok');k.disabled=true;try{await fgPut(v,adm,(v.charges||[]).concat({name:'Msamaha wa deni: '+n,price:-a,cat:'msamaha',by:ME.name||ME.username,ts:new Date().toISOString()}));toast('Deni la '+money(a)+' limesamehewa');fgShow(id,adm)}catch(e){toast(e.message);k.disabled=false}}
+async function fgUndo(id,adm,b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Hakika? Rudisha deni';return}const v=fgRec(id,adm);b.disabled=true;try{await fgPut(v,adm,(v.charges||[]).filter(c=>c.cat!=='msamaha'));toast('Msamaha umeondolewa');fgShow(id,adm)}catch(e){toast(e.message);b.disabled=false}}
 
 /* ---- helpers ---- */
 const ageOf=p=>{if(p.age_years)return p.age_years+' miaka';if(p.dob){const y=Math.floor((Date.now()-new Date(p.dob))/3.156e10);return y+' miaka'}return '—'};
@@ -242,8 +256,8 @@ function stashStation(v){
 
 /* ---- bill bar (reusable) ---- */
 function billBar(v){const d=due(v),p=paidAmt(v),b=bal(v);
-  return `<div class="bill"><div class="l"><span>Deni</span><b>${money(d)}</b></div><div class="l"><span>Amelipa</span><b style="color:var(--green)">${money(p)}</b></div><div class="l" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><span class="b">Baki</span><b style="color:${b>0?'var(--red)':'var(--green)'}">${money(b)}</b></div>
-   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn g" style="margin:0;flex:1;padding:9px" onclick="addChargeDlg('${v.id}')">＋ Ada</button><button class="btn" style="margin:0;flex:1;padding:9px" onclick="collectDlg('${v.id}')">Pokea malipo</button></div></div>`}
+  return `<div class="bill"><div class="l"><span>Deni</span><b>${money(d+fgAmt(v))}</b></div>${fgLine(v)}<div class="l"><span>Amelipa</span><b style="color:var(--green)">${money(p)}</b></div><div class="l" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><span class="b">Baki</span><b style="color:${b>0?'var(--red)':'var(--green)'}">${money(b)}</b></div>
+   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn g" style="margin:0;flex:1;padding:9px" onclick="addChargeDlg('${v.id}')">＋ Ada</button><button class="btn" style="margin:0;flex:1;padding:9px" onclick="collectDlg('${v.id}')">Pokea malipo</button></div>${v.status==='malipo'?'':fgBtn(v)}</div>`}
 function addChargeDlg(id){const v=VIS.find(x=>x.id===id);stashStation(v);
   md(`<h2>Ongeza ada / huduma</h2><label>Chagua kutoka orodha</label><select id="ac_sel" onchange="acPick()"><option value="">— au andika mwenyewe —</option>${FEES.filter(f=>f.active).map((f,i)=>`<option value="${i}">${esc(f.name)} — ${money(f.price)}</option>`).join('')}</select>
    <label>Jina la huduma</label><input id="ac_name"><label>Bei (TSh)</label><input id="ac_price" type="number" inputmode="numeric">
@@ -264,9 +278,9 @@ async function doPay(id){const v=VIS.find(x=>x.id===id);const amt=+$('pay_amt').
    if(method==='nhif'||method==='chf')await makeClaim(v,amt,method);
    await smsReceipt(v,amt,method);
    toast('Malipo yamepokelewa · '+money(amt));visitDlg(id)}catch(e){toast(e.message)}}
-async function makeClaim(rec,amt,ins){const p=rec.patients||{};const items=[...(rec.charges||[]),...(rec.meds||[]).map(m=>({name:m.name+' ×'+m.qty,price:(+m.price||0)*(+m.qty||0)}))];
+async function makeClaim(rec,amt,ins){const p=rec.patients||{};const items=[...(rec.charges||[]).filter(c=>c.cat!=='msamaha'),...(rec.meds||[]).map(m=>({name:m.name+' ×'+m.qty,price:(+m.price||0)*(+m.qty||0)}))];
   try{await api('hosp_claims',{m:'POST',b:{patient_id:rec.patient_id,patient_name:p.name||null,visit_id:rec.id,ins_type:ins,ins_card:p.ins_card||null,items,amount:amt,status:'draft',period:today().slice(0,7),created_by:SES.uid},h:{Prefer:'return=minimal'}})}catch(e){}}
-function svcList(rec){const L={usajili:'Usajili',kadi:'Kadi',uchunguzi:'Uchunguzi',maabara:'Vipimo',huduma:'Huduma',kulazwa:'Kulazwa'};const s=[],seen=new Set();(rec.charges||[]).forEach(c=>{const t=L[c.cat]||c.cat||'Huduma';if(!seen.has(t)){seen.add(t);s.push(t)}});if((rec.meds||[]).length&&!seen.has('Dawa'))s.push('Dawa');return s.join(', ');}
+function svcList(rec){const L={usajili:'Usajili',kadi:'Kadi',uchunguzi:'Uchunguzi',maabara:'Vipimo',huduma:'Huduma',kulazwa:'Kulazwa'};const s=[],seen=new Set();(rec.charges||[]).filter(c=>c.cat!=='msamaha').forEach(c=>{const t=L[c.cat]||c.cat||'Huduma';if(!seen.has(t)){seen.add(t);s.push(t)}});if((rec.meds||[]).length&&!seen.has('Dawa'))s.push('Dawa');return s.join(', ');}
 async function smsReceipt(rec,amt,method){const p=rec.patients||{};if(!p.phone)return;const b=Math.max(0,bal(rec));const n=x=>Math.round(x||0).toLocaleString('en-US');const sv=svcList(rec);
   const body=`Habari ${p.name||''}, tumepokea malipo ya TSh ${n(amt)}${PM[method]?' ('+PM[method]+')':''}${sv?' kwa: '+sv:''}. Baki: TSh ${n(b)}. Asante - Mac-Hospital.`;
   try{await api('sms_queue',{m:'POST',b:{to_num:p.phone,body,status:'pending',created_by:SES.uid},h:{Prefer:'return=minimal'}})}catch(e){}}
@@ -391,7 +405,7 @@ function billDlg(id){const v=VIS.find(x=>x.id===id);if(!v)return;const p=v.patie
      <div class="row" style="color:var(--green)"><span>Amelipa</span><b>${money(paidAmt(v))}</b></div>
      <div class="row" style="font-size:18px"><span class="b">BAKI</span><b style="color:${b>0?'var(--red)':'var(--green)'}">${money(b)}</b></div></div>
    ${(v.payments||[]).length?`<div class="sm mut">Malipo: ${v.payments.map(x=>money(x.amount)+' ('+(PM[x.method]||x.method)+')').join(', ')}</div>`:''}
-   ${b>0?`<button class="btn ok" onclick="collectDlg('${id}')">Pokea malipo (${money(b)})</button>`:'<p class="sm center" style="color:var(--green);margin-top:10px">✓ Deni limelipwa kikamilifu</p>'}
+   ${b>0?`<button class="btn ok" onclick="collectDlg('${id}')">Pokea malipo (${money(b)})</button>`:'<p class="sm center" style="color:var(--green);margin-top:10px">'+(fgAmt(v)>0?'✓ Hana deni':'✓ Deni limelipwa kikamilifu')+'</p>'}${fgBtn(v)}
    <button class="btn" id="bb" onclick="closeBill('${id}')" ${b>0?'disabled':''}>Funga mahudhurio</button>
    <button class="btn g" onclick="reroute('${id}','daktari','Ombi limerudishwa kwa daktari')">↩︎ Rudisha kwa daktari</button>
    <button class="btn g" onclick="cl()">Funga dirisha</button>`)}
@@ -463,7 +477,7 @@ async function loadReports(){view='ripoti';REP=null;render();try{
    const vs=await api("visits?select=created_at,status,diagnosis,charges,payments,meds,patient_id&created_at=gte."+td+"T00:00:00&limit=2000")||[];
    const done=vs.filter(v=>v.status==='imekamilika');
    let rev=vs.reduce((s,v)=>s+(v.payments||[]).reduce((a,p)=>a+(+p.amount||0),0),0);
-   const byCat={};vs.forEach(v=>{(v.charges||[]).forEach(c=>{byCat[c.cat||'huduma']=(byCat[c.cat||'huduma']||0)+(+c.price||0)});const mt=(v.meds||[]).reduce((s,m)=>s+(+m.price||0)*(+m.qty||0),0);if(mt)byCat.dawa=(byCat.dawa||0)+mt});
+   const byCat={};vs.forEach(v=>{(v.charges||[]).filter(c=>c.cat!=='msamaha').forEach(c=>{byCat[c.cat||'huduma']=(byCat[c.cat||'huduma']||0)+(+c.price||0)});const mt=(v.meds||[]).reduce((s,m)=>s+(+m.price||0)*(+m.qty||0),0);if(mt)byCat.dawa=(byCat.dawa||0)+mt});
    const ad=await api("hosp_admissions?select=payments&updated_at=gte."+td+"T00:00:00&limit=2000")||[];
    let wardRev=0;ad.forEach(a=>(a.payments||[]).forEach(p=>{if(String(p.ts||'').slice(0,10)===td)wardRev+=(+p.amount||0)}));
    if(wardRev){rev+=wardRev;byCat.kulazwa=(byCat.kulazwa||0)+wardRev;}
@@ -535,8 +549,8 @@ async function doAdmit(id){const v=VIS.find(x=>x.id===id);const w=WARDS[+$('ad_w
    await smsWard(v,w.name);if(ns==='famasi')await smsPharmacy(v);
    Object.assign(v,{diagnosis:dx,status:ns});cl();toast(ns==='famasi'?'Amelazwa '+w.name+' · faili limeenda famasi':'Mgonjwa amelazwa '+w.name);render()}catch(e){toast(e.message)}}
 function admBillBar(a){const d=due(a),p=paidAmt(a),b=bal(a);
-  return `<div class="bill"><div class="l"><span>Deni</span><b>${money(d)}</b></div><div class="l"><span>Amelipa</span><b style="color:var(--green)">${money(p)}</b></div><div class="l" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><span class="b">Baki</span><b style="color:${b>0?'var(--red)':'var(--green)'}">${money(b)}</b></div>
-   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn g" style="margin:0;flex:1;padding:9px" onclick="admChargeDlg('${a.id}')">＋ Ada</button><button class="btn" style="margin:0;flex:1;padding:9px" onclick="admCollectDlg('${a.id}')">Pokea malipo</button></div></div>`}
+  return `<div class="bill"><div class="l"><span>Deni</span><b>${money(d+fgAmt(a))}</b></div>${fgLine(a)}<div class="l"><span>Amelipa</span><b style="color:var(--green)">${money(p)}</b></div><div class="l" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><span class="b">Baki</span><b style="color:${b>0?'var(--red)':'var(--green)'}">${money(b)}</b></div>
+   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn g" style="margin:0;flex:1;padding:9px" onclick="admChargeDlg('${a.id}')">＋ Ada</button><button class="btn" style="margin:0;flex:1;padding:9px" onclick="admCollectDlg('${a.id}')">Pokea malipo</button></div>${fgBtn(a,1)}</div>`}
 function admDlg(id){const a=ADM.find(x=>x.id===id);if(!a)return;const p=a.patients||{};
   md(`<h2 style="margin:0">${esc(p.name)}</h2><div class="sm mut">${esc(p.pno||'')} · ${esc(a.ward_name||'')}${a.bed?' · Kitanda '+esc(a.bed):''} · Siku ${days(a.admit_at)}</div>
    ${a.diagnosis?`<div class="sm" style="margin-top:6px"><b>Utambuzi:</b> ${esc(a.diagnosis)}</div>`:''}
