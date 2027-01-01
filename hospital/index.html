@@ -684,7 +684,7 @@ function renderLogin(){$('app').innerHTML=`<div class="login"><img src="./icon-1
    <input id="lu" type="text" autocapitalize="none" autocomplete="username" placeholder="Jina la mtumiaji">
    <input id="lp" type="password" autocomplete="current-password" placeholder="Nenosiri">
    <div class="err" id="le"></div>
-   <button class="btn" id="lb" onclick="doLogin()">Ingia</button></div>`}
+   <button class="btn" id="lb" onclick="doLogin()">Ingia</button><a href="/usalama/#sahau" style="display:block;text-align:center;padding:14px 0 4px;font-weight:600;color:inherit">Nimesahau password</a></div>`}
 async function doLogin(){const u=$('lu').value.trim().toLowerCase(),p=$('lp').value,b=$('lb');if(!u||!p){$('le').textContent='Jaza vyote.';return}b.disabled=true;b.textContent='Inaingia…';try{await login(u,p);await boot()}catch(e){$('le').textContent=e.message;b.disabled=false;b.textContent='Ingia'}}
 
 Object.assign(window,{render,logout,boot,openSec,acctMenu,newPatientDlg,sxt,saveNewPatient,visitDlg,triageDlg,saveTriage,doctorDlg,orderLabDlg,addLab,rmLab,addMedDlg,mdprice,addMed,rmMed,saveDoctor,labDlg,saveLab,pharmDlg,dispense,billDlg,closeBill,billBar,addChargeDlg,acPick,addCharge,collectDlg,pmt,doPay,patientsView,searchPatients,patientProfile,startVisitExisting,loadDrugs,drugDlg,saveDrug,delDrug,loadFees,feeDlg,saveFee,delFee,loadReports,loadStaff,setRole,doLogin,refreshSec,
