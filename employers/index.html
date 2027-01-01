@@ -87,12 +87,12 @@ dialog{border:0;padding:0;background:var(--card);color:var(--tx);width:100%;max-
 <div id="app"><div class="spin"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="dlg"></dialog>
-<script src="../gate.js?v=3.14" data-app="employers" data-key="empl.ses"></script>
+<script src="../gate.js?v=3.15" data-app="employers" data-key="empl.ses"></script>
 <script src="../crop.js"></script>
 <script src="../fomu/pdf.js?3"></script>
 <script>
 'use strict';
-const SB='https://tajxjovqsagjxdxrdjrm.supabase.co',KEY='sb_publishable_2g_gKeXCe6QpETo6jmi4Uw_ti7vnrTO',EM='@machembe.app',VER='v3.14';
+const SB='https://tajxjovqsagjxdxrdjrm.supabase.co',KEY='sb_publishable_2g_gKeXCe6QpETo6jmi4Uw_ti7vnrTO',EM='@machembe.app',VER='v3.15';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},jset=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const T=n=>'TSh '+Math.round(+n||0).toLocaleString('en-US'),sk=n=>{n=+n||0;const a=Math.abs(n);return a>=1e6?(n/1e6).toFixed(a>=1e7?1:2).replace(/\.?0+$/,'')+'M':a>=1e4?Math.round(n/1e3)+'K':Math.round(n).toLocaleString('en-US')};
@@ -356,7 +356,7 @@ function slip(id){const x=D.sal.find(z=>z.id===id),e=E(x.u),L=[(D.co?.n||'Machem
 let RT={};
 const X={go:x=>{cl();go(x)},back:()=>{if(MK&&location.hash.startsWith('#kagua')){MK=null;return render()}if(DR&&location.hash.startsWith('#fomu')&&DR.step>0&&!DR.id){keep();DR.step--;return render()}history.length>1?history.back():go('home')},cl,out,
  reload:async()=>{$('app').innerHTML='<div class="spin"></div>';await load()},
- menu:()=>md(`<h2>${esc(D.me.name)}</h2><p class="mu">${{ceo:'Mkurugenzi',meneja:'Meneja'}[D.me.role]||'Mfanyakazi'} · Toleo ${VER}</p><div class="btns w"><a class="btn o" href="/hub/">Mac-App-Store</a><button class="btn o" ${A('acme')}>Akaunti yangu</button>${ceo()?`<button class="btn o" ${A('go','smsmuda')}>Muda wa kufunga na SMS</button><button class="btn o" ${A('go','mahset')}>Mipangilio ya mahudhurio</button><button class="btn o" ${A('go','pesaruhusa')}>Ruhusa za Mac Pesa</button><button class="btn o" ${A('go','fomuz')}>Fomu za usajili</button><button class="btn o" ${A('terms')}>Masharti ya kazi</button>`:''}<button class="btn dg" ${A('out')}>Toka</button><button class="btn" ${A('cl')}>Funga</button></div>`),
+ menu:()=>md(`<h2>${esc(D.me.name)}</h2><p class="mu">${{ceo:'Mkurugenzi',meneja:'Meneja'}[D.me.role]||'Mfanyakazi'} · Toleo ${VER}</p><div class="btns w"><a class="btn o" href="/hub/">Mac-App-Store</a><button class="btn o" ${A('acme')}>Akaunti yangu</button>${ceo()?`<button class="btn o" ${A('go','smsmuda')}>Muda wa kufunga na SMS</button><button class="btn o" ${A('go','mahset')}>Mipangilio ya mahudhurio</button><button class="btn o" ${A('go','salamu')}>Salamu za sikukuu</button><button class="btn o" ${A('go','pesaruhusa')}>Ruhusa za Mac Pesa</button><button class="btn o" ${A('go','fomuz')}>Fomu za usajili</button><button class="btn o" ${A('terms')}>Masharti ya kazi</button>`:''}<button class="btn dg" ${A('out')}>Toka</button><button class="btn" ${A('cl')}>Funga</button></div>`),
  need:()=>{flt='need';go('watu')},flt:x=>{flt=x;render()},pf:x=>{pf=x;render()},etab:x=>{etab=x;render()},all:x=>{E(x)._all=1;render()},
  mo:async x=>{const m=mAdd(mo,+x);if(m>mNow())return;mo=m;try{await Promise.all([perf(m),perf(mAdd(m,-1))])}catch(e){toast(e.message)}render()},
  new:(x,z)=>{if(!z)return md(`<h2>Sajili mfanyakazi</h2><p class="mu sm">Akijaza mwenyewe, anaweka picha na saini yake kwa kidole. Wewe unaweka kazi na mshahara tu.</p><div class="btns" style="flex-direction:column"><button class="btn ac" ${A('inv')}>Mtumie fomu ajaze mwenyewe</button><button class="btn o" ${A('new1',x)}>Nitajaza mimi hapa</button><button class="btn o" ${A('cl')}>Ghairi</button></div>`);X.new1(x,z)},new1:(x,z)=>{cl();draft(null,x,D.fresh.find(f=>f.uid===z));go('fomu')},edit:x=>{draft(E(x));go('fomu')},step:x=>{keep();DR.step=+x;render()},next:()=>{keep();const m=chk(DR.step);if(m)return fe(m);DR.step++;render();scrollTo(0,0)},prev:()=>{keep();DR.step--;render();scrollTo(0,0)},
@@ -401,8 +401,8 @@ addEventListener('hashchange',()=>{cl();render();scrollTo(0,0)});
 function login(){$('app').innerHTML=`<div class="login"><img src="./icon-192.png" alt=""><h1>Mac-Employers</h1><p class="mu">Ingia kwa username na password unayotumia kwenye Mac POS.</p>${fld('u','Username','text','',{x:'autocapitalize="none" autocomplete="username" spellcheck="false"'})}${fld('p','Password','password','',{x:'autocomplete="current-password"'})}<div class="err" id="er" role="alert"></div><button class="btn" style="margin-top:6px" ${A('login')}>Ingia</button><a class="btn o" style="margin-top:10px" href="/usalama/#sahau">Nimesahau password</a></div>`}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
-<script src="./acct.js?v=3.14"></script>
-<script src="./plus.js?v=3.14"></script>
+<script src="./acct.js?v=3.15"></script>
+<script src="./plus.js?v=3.15"></script>
 <!--MACLOCK-->
 <style>
 #macLock{position:fixed;inset:0;z-index:2147483600;background:#eef3fc;display:none;align-items:flex-start;justify-content:center;overflow:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
