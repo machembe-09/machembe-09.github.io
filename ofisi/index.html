@@ -18,6 +18,16 @@ button,input{font:inherit;color:inherit}a{color:inherit}:focus-visible{outline:3
 .dev{max-width:900px;margin:auto;font-size:13px;color:#d3ddf0;padding:0 0 10px;display:flex;align-items:center;gap:8px}
 .dot{width:9px;height:9px;border-radius:50%;background:#16c955;flex:none}.dot.off{background:#ff8a80}
 .wrap{max-width:900px;margin:auto;padding:0 16px}
+.dlist{display:flex;flex-direction:column;gap:12px;padding:16px 0 8px}
+.dhint{color:var(--mut);font-size:14px;padding:4px 2px 0}
+.dcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:16px;border:1.5px solid var(--line);border-radius:16px;background:var(--pan);cursor:pointer}
+.dcard:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.dav{width:46px;height:46px;border-radius:23px;flex:none;display:grid;place-items:center;background:var(--bg)}
+.dav svg{width:24px;height:24px;fill:none;stroke:var(--sms);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dcard .dtx{flex:1;min-width:0}.dcard b{display:block;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcard .dsn{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.dcard .dsn .dot{display:inline-block;vertical-align:middle;margin-right:3px}
+.dedit{flex:none;border:0;background:none;color:var(--sms);font-size:18px;min-width:44px;min-height:44px;border-radius:22px;cursor:pointer}
 .tools{position:sticky;top:calc(88px + env(safe-area-inset-top,0px));z-index:4;background:var(--bg);padding:10px 0 4px}
 .find{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:23px;background:var(--pan);padding:0 16px;font-size:16px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px}.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:none;font-weight:600;cursor:pointer}
@@ -96,6 +106,10 @@ const hm=d=>D2(d.getHours())+':'+D2(d.getMinutes());
 const dur=s=>s<60?s+' sek':Math.floor(s/60)+' dak '+(s%60?s%60+' sek':'');
 const what=x=>x.kind=='sms'?(x.dir=='out'?'Wewe: ':'')+x.body:{in:'Simu imepokelewa · '+dur(x.dur),out:(x.dur?'Simu imepigwa · '+dur(x.dur):'Simu imepigwa · haikupokelewa'),missed:'Simu imekosekana',rejected:'Simu ilikataliwa',blocked:'Simu imezuiwa'}[x.dir];
 const who=x=>x.name||x.num||'Namba haijulikani';
+let scope='';
+const devId=x=>{const p=String(x&&x.id||'').split('-');return p.length>=3?p[1]:''};
+const devOf=id=>DEV.find(d=>d.id==id);
+const devName=d=>(d&&(d.nick||d.info&&d.info.model))||(d?'Simu '+String(d.id).slice(0,4):'Simu ya ofisi');
 /* Rekodi ya simu: inaanza simu ikipokelewa, hivyo iko kati ya mwanzo wa simu na dakika 3 baadaye */
 const recOf=x=>{if(x.kind!='call'||!/^(in|out)$/.test(x.dir)||!x.dur||!REC.length)return null;const t=+new Date(x.at);let b=null,bd=1e9;for(const r of REC){const d=+new Date(r.at)-t;if(d>=-20e3&&d<=180e3&&Math.abs(d)<bd){b=r;bd=Math.abs(d)}}return b};
 /* Rekodi ndefu huja kwa vipande (sehemu 1 ya 2, ...): vyote vya simu hiyo kwa mpangilio */
@@ -105,26 +119,32 @@ const MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="
 const pick=x=>flt=='rec'?false:flt=='all'||flt=='sms'&&x.kind=='sms'||flt=='call'&&x.kind=='call'||flt=='miss'&&x.kind=='call'&&/missed|rejected/.test(x.dir);
 const hit=x=>!q||(x.name+' '+x.num+' '+x.body).toLowerCase().includes(q.toLowerCase())||norm(q).length>3&&norm(x.num).includes(norm(q));
 let drawn=false;
-function list(){if(flt=='rec')return recList();const a=L.filter(x=>pick(x)&&hit(x));if(!a.length)return`<div class="empty"><b>${L.length?'Hakuna kinacholingana':'Bado hakuna kumbukumbu'}</b>${L.length?'Badilisha utafutaji au kichujio.':'Washa "Mac Ofisi" ndani ya Mac-SMS kwenye simu ya ofisi. SMS na simu mpya zitaanza kuonekana hapa.'}</div>`;
+function list(){if(flt=='rec')return recList();const a=L.filter(x=>(!scope||devId(x)==scope)&&pick(x)&&hit(x));if(!a.length)return`<div class="empty"><b>${L.length?'Hakuna kinacholingana':'Bado hakuna kumbukumbu'}</b>${L.length?'Badilisha utafutaji au kichujio.':'Washa "Mac Ofisi" ndani ya Mac-SMS kwenye simu ya ofisi. SMS na simu mpya zitaanza kuonekana hapa.'}</div>`;
  let h='',dl='';for(const x of a.slice(0,400)){const d=new Date(x.at),k=day(d);if(k!=dl){h+=`<div class="day">${k}</div>`;dl=k}
   h+=`<button class="it" data-n="${esc(x.num)}">${icon(x)}<span class="tx"><b class="${x.kind=='call'&&/missed|rejected/.test(x.dir)?'miss':''}">${esc(who(x))}</b><span class="sn">${recOf(x)?'🎙 ':''}${esc(what(x))}</span></span><time>${hm(d)}</time></button>`}
  return h+(full?'':'<button class="more" data-a="older">Pakia za zamani zaidi</button>')}
-function recList(){const a=REC.filter(r=>!q||(rname(r)+' '+r.name).toLowerCase().includes(q.toLowerCase()));if(!a.length)return`<div class="empty"><b>Bado hakuna rekodi</b>Washa "Rekodi simu zote kiotomatiki" kwenye Mac-Call ya simu ya ofisi (Mipangilio → Rekodi za simu). Rekodi mpya zitaonekana hapa. Nafasi ya seva ikijaa, za zamani zaidi zinafutwa zenyewe.</div>`;
+function recList(){const a=REC.filter(r=>(!scope||devId(r)==scope)&&(!q||(rname(r)+' '+r.name).toLowerCase().includes(q.toLowerCase())));if(!a.length)return`<div class="empty"><b>Bado hakuna rekodi</b>Washa "Rekodi simu zote kiotomatiki" kwenye Mac-Call ya simu ya ofisi (Mipangilio → Rekodi za simu). Rekodi mpya zitaonekana hapa. Nafasi ya seva ikijaa, za zamani zaidi zinafutwa zenyewe.</div>`;
  let h='',dl='';for(const r of a.slice(0,400)){const d=new Date(r.at),k=day(d);if(k!=dl){h+=`<div class="day">${k}</div>`;dl=k}
   h+=`<button class="it" data-r="${esc(r.id)}"><span class="av in">${MIC}</span><span class="tx"><b>${esc(rname(r))}</b><span class="sn">Rekodi ya simu · ${dur(r.dur||0)}</span></span><time>${hm(d)}</time></button>`}return h}
-function home(){return`<div class="wrap"><div class="tools"><input class="find" id="q" placeholder="Tafuta jina, namba au ujumbe" aria-label="Tafuta" value="${esc(q)}"><div class="chips">${[['all','Zote'],['sms','SMS'],['call','Simu'],['miss','Zilizokosekana'],['rec','Rekodi']].map(([k,t])=>`<button data-f="${k}" class="${flt==k?'on':''}">${t}</button>`).join('')}</div></div><div id="list">${list()}</div></div>`}
-function thread(n){const k=norm(n),a=L.filter(x=>norm(x.num)==k).slice().reverse(),nm=a.find(x=>x.name)?.name;$('#ttl').textContent=nm||n||'Namba haijulikani';
+function devList(){const ph='<span class="dav"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 19h4"/></svg></span>';
+ const card=d=>{const id=d.id,mine=L.filter(x=>devId(x)==id),sms=mine.filter(x=>x.kind=='sms').length,calls=mine.filter(x=>x.kind=='call').length,recs=REC.filter(r=>devId(r)==id).length,late=!d.seen||Date.now()-Date.parse(d.seen)>10*6e4;
+  return`<div class="dcard" data-d="${esc(id)}" role="button" tabindex="0">${ph}<span class="dtx"><b>${esc(devName(d))}</b><span class="dsn"><span class="dot ${late?'off':''}"></span>${late?'Imeonekana '+esc(ago(d.seen)):'Iko hewani'}${d.nick&&d.info&&d.info.model?' · '+esc(d.info.model):''}</span><span class="dsn">${sms} SMS · ${calls} simu${recs?' · '+recs+' rekodi':''}</span></span><button class="dedit" data-e="${esc(id)}" aria-label="Badilisha jina">\u270E</button></div>`};
+ return`<div class="wrap"><div class="dlist">${DEV.map(card).join('')}</div><p class="dhint">Bonyeza simu kuona taarifa zake. Bonyeza \u270E kubadilisha jina.</p></div>`}
+function home(){if(DEV.length>=2&&!scope)return devList();return`<div class="wrap"><div class="tools"><input class="find" id="q" placeholder="Tafuta jina, namba au ujumbe" aria-label="Tafuta" value="${esc(q)}"><div class="chips">${[['all','Zote'],['sms','SMS'],['call','Simu'],['miss','Zilizokosekana'],['rec','Rekodi']].map(([k,t])=>`<button data-f="${k}" class="${flt==k?'on':''}">${t}</button>`).join('')}</div></div><div id="list">${list()}</div></div>`}
+function thread(n){const k=norm(n),a=L.filter(x=>norm(x.num)==k&&(!scope||devId(x)==scope)).slice().reverse(),nm=a.find(x=>x.name)?.name;$('#ttl').textContent=nm||n||'Namba haijulikani';
  let h='',dl='';for(const x of a){const d=new Date(x.at),dd=day(d);if(dd!=dl){h+=`<div class="dd">${dd}</div>`;dl=dd}
   h+=x.kind=='sms'?`<div class="bb ${x.dir=='out'?'out':''}">${esc(x.body)}<small>${hm(d)}</small></div>`:`<div class="cl ${/missed|rejected/.test(x.dir)?'miss':''}">${esc(what(x))} · ${hm(d)}${recsOf(x).map((r,i,a)=>`<button class="pl" data-r="${esc(r.id)}">▶ ${a.length>1?'Sehemu ya '+(i+1):'Sikiliza rekodi'}</button>`).join(' ')}</div>`}
  const t=String(n).replace(/[^\d+]/g,'');return`<div class="wrap">${n?`<div class="acts"><a href="tel:${esc(t)}">Piga ${esc(n)}</a><a href="sms:${esc(t)}">SMS</a></div>`:''}<div class="th">${h||'<div class="empty">Hakuna kumbukumbu</div>'}</div></div>`}
 function settings(){const ok='Notification'in window&&Notification.permission=='granted';return`<div class="wrap sheet"><h2>Arifa</h2><p>Pata arifa kila SMS inapoingia au simu inapoingia kwenye simu ya ofisi.</p><div class="row"><button class="b y" data-a="push">${ok?'Washa upya arifa':'Washa arifa'}</button></div><h2>Simu za ofisi</h2>${DEV.map(d=>`<p>${esc(d.info?.model||d.id)}: imeonekana ${esc(ago(d.seen))}${d.info?.calls===false?'. <span class="err">Haijapewa ruhusa ya kumbukumbu za simu.</span>':''}</p>`).join('')||'<p>Hakuna simu iliyounganishwa bado.</p>'}<h2>Akaunti</h2><div class="row"><button class="b" data-a="out">Toka</button></div><p style="font-size:13px">Kumbukumbu hizi ni za simu ya kampuni na zinaonekana kwa Mkurugenzi tu.</p></div>`}
 const ago=s=>{const m=Math.round((Date.now()-Date.parse(s))/6e4);return m<1?'sasa hivi':m<60?'dakika '+m+' zilizopita':m<1440?'saa '+Math.round(m/60)+' zilizopita':day(new Date(s))}
-function devBar(off){const d=DEV[0],e=$('#dev');if(!d&&!off){e.hidden=true;return}e.hidden=false;const late=!d||Date.now()-Date.parse(d.seen)>10*6e4;$('#dot').classList.toggle('off',late||!!off);
- $('#devt').textContent=off?'Hakuna mtandao. Inaonyesha zilizohifadhiwa.':late?'Simu ya ofisi haijaonekana tangu '+(d?ago(d.seen):'—')+'. Huenda imezimwa au haina mtandao.':'Simu ya ofisi iko hewani ('+ago(d.seen)+')'}
+function devBar(off){const e=$('#dev');if(DEV.length>=2&&!scope){e.hidden=true;return}const d=scope?devOf(scope):DEV[0];if(!d&&!off){e.hidden=true;return}e.hidden=false;const nm=scope?devName(d)+' ':'Simu ya ofisi ';const late=!d||Date.now()-Date.parse(d.seen)>10*6e4;$('#dot').classList.toggle('off',late||!!off);
+ $('#devt').textContent=off?'Hakuna mtandao. Inaonyesha zilizohifadhiwa.':late?nm+'haijaonekana tangu '+(d?ago(d.seen):'—')+'. Huenda imezimwa au haina mtandao.':nm+'iko hewani ('+ago(d.seen)+')'}
 function render(soft){if(!SS)return;const h=location.hash.slice(1),v=$('#view');drawn=true;$('#bell').hidden=false;
  if(h.startsWith('n-')){$('#back').hidden=false;const at=scrollY,bottom=innerHeight+scrollY>=document.body.scrollHeight-40;v.innerHTML=thread(decodeURIComponent(h.slice(2)));if(!soft||bottom)scrollTo(0,document.body.scrollHeight);else scrollTo(0,at);return}
  if(h=='mipangilio'){$('#back').hidden=false;$('#ttl').textContent='Mipangilio';v.innerHTML=settings();return}
- $('#back').hidden=true;$('#ttl').textContent='Mac Ofisi';
+ if(h.startsWith('d-')){scope=h.slice(2);$('#back').hidden=false;$('#ttl').textContent=devName(devOf(scope));devBar();
+  if(soft&&$('#list')){$('#list').innerHTML=list();return}v.innerHTML=home();return}
+ scope='';$('#back').hidden=true;$('#ttl').textContent='Mac Ofisi';devBar();
  if(soft&&$('#list')){$('#list').innerHTML=list();return}v.innerHTML=home()}
 const stop=m=>{$('#view').innerHTML=`<div class="wrap empty"><b>${esc(m)}</b></div>`};
 function login(m){$('#bell').hidden=true;$('#back').hidden=true;$('#dev').hidden=true;$('#ttl').textContent='Mac Ofisi';
@@ -150,8 +170,12 @@ async function play(id){const r=REC.find(x=>x.id==id);if(!r)return;const p=$('#p
  try{const j=await api('/storage/v1/object/sign/office-rec/'+r.path.split('/').map(encodeURIComponent).join('/'),{m:'POST',b:{expiresIn:3600}});au.src=SB+'/storage/v1'+(j.signedURL||j.signedUrl);au.play().catch(()=>{})}catch(e){if(e.status==400||e.status==404){REC=REC.filter(x=>x.id!=id);jset('ofisi.rec',REC);p.hidden=true;render(true);toast('Rekodi hii ilifutwa kwa sababu nafasi ya seva ilijaa')}else toast('Rekodi haikufunguka: '+(e.msg||''))}}
 
 /* ---------- Matukio ---------- */
-document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
- if(t.dataset.n!==undefined)location.hash='n-'+encodeURIComponent(t.dataset.n);
+async function renameDev(id){const d=devOf(id),v=prompt('Jina la simu hii (mf. jina la mtumiaji):',d&&d.nick||'');if(v==null)return;const nick=v.trim().slice(0,40);
+ try{await api('/rest/v1/office_device?id=eq.'+encodeURIComponent(id),{m:'PATCH',h:{Prefer:'return=minimal'},b:{nick:nick||null}});if(d)d.nick=nick||null;jset('ofisi.dev',DEV);render();toast('Jina limehifadhiwa')}catch(e){toast('Jina halikuhifadhiwa: '+(e.msg||''))}}
+document.addEventListener('click',e=>{const t=e.target.closest('button,a,[data-d]');if(!t)return;
+ if(t.dataset.e){renameDev(t.dataset.e);return}
+ else if(t.dataset.d){scope=t.dataset.d;location.hash='d-'+t.dataset.d;}
+ else if(t.dataset.n!==undefined)location.hash='n-'+encodeURIComponent(t.dataset.n);
  else if(t.dataset.r)play(t.dataset.r);
  else if(t.dataset.a=='px'){$('#player').hidden=true;$('#player audio').pause()}
  else if(t.dataset.f){flt=t.dataset.f;render()}
@@ -159,6 +183,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
 document.addEventListener('input',e=>{if(e.target.id=='q'){q=e.target.value;$('#list').innerHTML=list()}});
 $('#back').onclick=()=>history.length>1?history.back():location.hash='';
 $('#bell').onclick=()=>location.hash='mipangilio';
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.classList&&e.target.classList.contains('dcard')){scope=e.target.dataset.d;location.hash='d-'+e.target.dataset.d}});
 addEventListener('hashchange',()=>render());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 setInterval(()=>{if(!document.hidden)pull()},15000);
