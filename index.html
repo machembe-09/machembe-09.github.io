@@ -152,9 +152,13 @@ D.users.forEach(u=>{if(!u.pw){u.un=u.un||(u.role==='ceo'?'admin':u.n.toLowerCase
 const SBU='https://tajxjovqsagjxdxrdjrm.supabase.co',SBK='sb_publishable_2g_gKeXCe6QpETo6jmi4Uw_ti7vnrTO',EM='@machembe.app';
 let SY={},SS=null,syT=0,syB=0,syM='';
 try{SY=JSON.parse(localStorage.getItem(K+'_sy')||'{}');SS=JSON.parse(localStorage.getItem(K+'_ss')||'null')}catch(e){}
-SY.snap=SY.snap||{};/* aina mpya za rekodi: pakua zote upya mara moja */if(SY.cs!==4){SY.cs=4;SY.last=''}if(SY.bad){SY.snap={};SY.last='';delete SY.bad;try{localStorage.setItem(K+'_sy',JSON.stringify(SY))}catch(e){}}if(SY.prof&&SY.prof.id&&Array.isArray(D.users)){const pu=D.users.find(x=>x.id===SY.prof.id);if(pu)Object.assign(pu,SY.prof);else D.users.push({...SY.prof,sl:0,al:0,fq:'m',pd:0})}
-const VER='v37.0',sv=()=>{CDC={};CDS={};try{localStorage.setItem(K,JSON.stringify(D));if(SY.bad){delete SY.bad;ssy()}}catch(e){try{[...D.ann].sort((a,b)=>b.ts-a.ts).forEach((a,i)=>{if(a.m&&i>0){a.m='';a.gone=1}});localStorage.setItem(K,JSON.stringify(D))}catch(e2){SY.bad=1;ssy()}}clearTimeout(syT);syT=setTimeout(sync,1500)},ssy=()=>{try{localStorage.setItem(K+'_sy',JSON.stringify(SY))}catch(e){}},sses=()=>{try{SS?localStorage.setItem(K+'_ss',JSON.stringify(SS)):localStorage.removeItem(K+'_ss')}catch(e){}};
-const COLS=['shops','products','customers','suppliers','sales','orders','expenses','purchases','cp','wd','ln','sp','tr','moves','adj','bad','alerts','reqs','pord','notes','acx','plans','ann','annrd','ecat','acts','aud','led','bcode','pex','sal','staffpay','staffimg'],SPECIAL={staffpay:'sx',staffimg:'si'};
+/* Kumbukumbu ya "kilichokwisha tumwa" ni alama fupi ya kila rekodi, si nakala yake: nakala kamili zilijaza simu, kumbukumbu ikapotea na data yote ikatumwa upya.
+   pf = pakua kwanza kabla ya kutuma (kumbukumbu imepotea au ni ya zamani), ili data ya zamani ya simu isiandike juu ya mpya ya seva */
+const snH=j=>'~'+j.length.toString(36)+'.'+H(j);
+SY.snap=SY.snap||{};{let old=0;Object.values(SY.snap).forEach(m=>{for(const k in m)if(typeof m[k]==='string'&&m[k][0]!=='~'){m[k]=snH(m[k]);old=1}});if(old){SY.pf=1;if(Object.keys(SY.rej||{}).length)SY.last='';try{localStorage.setItem(K+'_sy',JSON.stringify(SY))}catch(e){}}}
+/* aina mpya za rekodi: pakua zote upya mara moja */if(SY.cs!==4){SY.cs=4;SY.last=''}if(SY.bad){SY.snap={};SY.last='';delete SY.bad;try{localStorage.setItem(K+'_sy',JSON.stringify(SY))}catch(e){}}if(SY.prof&&SY.prof.id&&Array.isArray(D.users)){const pu=D.users.find(x=>x.id===SY.prof.id);if(pu)Object.assign(pu,SY.prof);else D.users.push({...SY.prof,sl:0,al:0,fq:'m',pd:0})}
+const VER='v37.0',sv=()=>{CDC={};CDS={};try{localStorage.setItem(K,JSON.stringify(D));if(SY.bad){delete SY.bad;ssy()}}catch(e){try{[...D.ann].sort((a,b)=>b.ts-a.ts).forEach((a,i)=>{if(a.m&&i>0){a.m='';a.gone=1}});localStorage.setItem(K,JSON.stringify(D))}catch(e2){SY.bad=1;ssy()}}clearTimeout(syT);syT=setTimeout(sync,1500)},ssy=()=>{try{localStorage.setItem(K+'_sy',JSON.stringify(SY))}catch(e){try{localStorage.setItem(K+'_sy',JSON.stringify({...SY,snap:{},last:''}))}catch(e2){}}},sses=()=>{try{SS?localStorage.setItem(K+'_ss',JSON.stringify(SS)):localStorage.removeItem(K+'_ss')}catch(e){}};
+const COLS=['shops','products','customers','suppliers','sales','orders','expenses','purchases','cp','wd','ln','sp','tr','moves','adj','bad','alerts','reqs','pord','notes','acx','plans','ann','annrd','ecat','acts','aud','led','bcode','sal','staffpay','staffimg'],SPECIAL={staffpay:'sx',staffimg:'si'};
 const items=c=>c==='co'?[{id:'co',...D.co}]:SPECIAL[c]?Object.values(D[SPECIAL[c]]):D[c],wipe=()=>{COLS.forEach(c=>{if(!SPECIAL[c])D[c]=[]});D.sx={};D.si={}};
 const ser=(c,x)=>{if(c==='products'){const{st,...y}=x;return JSON.stringify(y)}if(c==='co'){const{lang,...y}=x;return JSON.stringify(y)}return JSON.stringify(x)};
 const shopOf=(c,x)=>['shops','products','suppliers','co','sal','staffpay','staffimg','plans','ann','annrd','ecat','led','bcode'].includes(c)?null:['cp','wd','ln'].includes(c)?(gt('customers',x.c).shop||null):c==='tr'||(c==='moves'&&x.t)?null:(x.shop||null);
@@ -193,33 +197,36 @@ const ALT={del_sale:'Mauzo yamefutwa',del_exp:'Matumizi yamefutwa',del_prod:'Bid
 function alrt(t,txt,shop){if(me().role==='ceo')return;D.alerts.push({id:uid(),date:today(),ts:new Date().toISOString(),t,txt,by:D.me,shop:shop||SH,seen:0})}
 function delAlert(c,x){if(c==='shops')alrt('del_shop',x.n+' ('+(x.ty==='stoo'?'Stoo':'Duka')+')',x.id);else if(c==='sal'){const u=gt('users',x.u);alrt('del_sal',(u.n||'')+' · '+(x.k==='bon'?'Bonasi':x.k==='pos'?'Posho':'Mshahara')+' · '+x.d+' · '+fmt(x.a),salShop(u))}else if(c==='sales')alrt('del_sale',x.date+' · '+(x.items||[]).map(i=>nm('products',i.p)+'×'+i.q).join(', ')+' · '+fmt(tot(x.items||[])),x.shop);else if(c==='expenses')alrt('del_exp',x.date+' · '+x.c+(x.n?' – '+x.n:'')+' · '+fmt(x.a),x.shop);else if(c==='products')alrt('del_prod',x.n||'',SH);else if(c==='ln'||c==='wd')alrt(c==='ln'?'del_ln':'del_wd',nm('customers',x.c)+' · '+x.d+' · '+fmt(x.a)+(x.n?' – '+x.n:''),gt('customers',x.c).shop||SH)}
 const alOk=id=>{const w=!!document.querySelector('.ov');gt('alerts',id).seen=1;sv();cl();go();if(w)bell()};
-function ap(x){const c=x.collection,sn=SY.snap[c]=SY.snap[c]||{};
- if(c==='co'){const l=D.co.lang,n={...x.data,lang:l};delete n.id;const j=ser('co',{id:'co',...n});if(sn.co===j)return 0;D.co=n;sn.co=j;return 1}
- if(SPECIAL[c]){const mp=D[SPECIAL[c]]=D[SPECIAL[c]]||{};if(x.deleted){if(!mp[x.id])return 0;delete mp[x.id];delete sn[x.id];return 1}const j=JSON.stringify(x.data);if(sn[x.id]===j)return 0;mp[x.id]=x.data;sn[x.id]=j;return 1}
+function ap(x){const c=x.collection,sn=SY.snap[c]=SY.snap[c]||{};if(SY.rej)delete SY.rej[c+'|'+x.id];
+ if(c==='co'){const l=D.co.lang,n={...x.data,lang:l};delete n.id;const j=snH(ser('co',{id:'co',...n}));if(sn.co===j)return 0;D.co=n;sn.co=j;return 1}
+ if(SPECIAL[c]){const mp=D[SPECIAL[c]]=D[SPECIAL[c]]||{};if(x.deleted){if(!mp[x.id])return 0;delete mp[x.id];delete sn[x.id];return 1}const j=snH(JSON.stringify(x.data));if(sn[x.id]===j)return 0;mp[x.id]=x.data;sn[x.id]=j;return 1}
  const a=D[c];if(!a)return 0;const i=a.findIndex(y=>y.id===x.id);
  if(x.deleted){if(i<0)return 0;a.splice(i,1);delete sn[x.id];return 1}
- const j=ser(c,x.data);if(sn[x.id]===j)return 0;
+ const j=snH(ser(c,x.data));if(sn[x.id]===j)return 0;
  if(c==='products'&&i>=0)x.data.st=a[i].st;if(i>=0)a[i]=x.data;else a.push(x.data);sn[x.id]=j;return 1}
+async function pull(from){let last=from||SY.last||'1970-01-01T00:00:00Z',chg=0;
+  for(let k=0;k<50;k++){const r=await sb('/rest/v1/records?select=*&updated_at=gte.'+encodeURIComponent(last)+'&order=updated_at.asc,collection.asc,id.asc&limit=1000');
+   r.forEach(x=>{chg+=ap(x);if(x.updated_at>last)last=x.updated_at});if(r.length<1000)break}
+  SY.last=last;return chg}
 async function sync(){if(!SES||!SS||syB||!navigator.onLine)return;syB=1;const ms=[];let RS=0;
- try{const m=await profs();if(m.role==='pending'){syB=0;out();return}const ceo=m.role==='ceo',sp=ceo||(m.perms||[]).includes('staff');
+ try{const m=await profs();if(m.role==='pending'){syB=0;out();return}const ceo=m.role==='ceo',sp=ceo||(m.perms||[]).includes('staff');let c0=0;
+  if(!SY.force&&(SY.pf||!Object.values(SY.snap).some(m=>{for(const k in m)return 1}))){SY.pf=1;c0=await pull();delete SY.pf}
   for(const c of [...COLS,'co']){if(['co','shops','staffpay','staffimg'].includes(c)&&!ceo)continue;if(c==='sal'&&!sp)continue;
    const sn=SY.snap[c]=SY.snap[c]||{},cur={},rows=[],RJ=SY.rej=SY.rej||{};
-   items(c).forEach(x=>{const j=ser(c,x);cur[x.id]=1;if(sn[x.id]!==j&&!RJ[c+'|'+x.id])rows.push({k:x.id in sn?'u':'n',r:{collection:c,id:x.id,shop_id:shopOf(c,x),data:JSON.parse(j),deleted:false},j})});
+   items(c).forEach(x=>{const j=ser(c,x),h=snH(j);cur[x.id]=1;if(sn[x.id]!==h&&!RJ[c+'|'+x.id])rows.push({k:x.id in sn?'u':'n',r:{collection:c,id:x.id,shop_id:shopOf(c,x),data:JSON.parse(j),deleted:false},j:h})});
    {const dl=Object.keys(sn).filter(id=>!cur[id]);if(dl.length>=8&&dl.length>=Object.keys(sn).length*.5){SY.snap[c]={};RS=1;ms.push(c+': data ya simu hii imepungua, inarejeshwa kutoka seva');continue}}
    Object.keys(sn).forEach(id=>{if(!cur[id]&&!RJ[c+'|'+id])rows.push({k:'t',r:{collection:c,id,shop_id:null,data:{},deleted:true},j:null})});
    for(let i=0;i<rows.length;i+=200){const ch=rows.slice(i,i+200);
     try{await sb('/rest/v1/records?on_conflict=collection,id',{m:'POST',h:{Prefer:'resolution=merge-duplicates,return=minimal'},b:ch.map(z=>z.r)});ch.forEach(z=>{if(z.j===null)delete sn[z.r.id];else sn[z.r.id]=z.j})}catch(e){if(e.status===403||/row-level security/i.test(e.msg||'')){for(const z of ch){try{await sb('/rest/v1/records?on_conflict=collection,id',{m:'POST',h:{Prefer:'resolution=merge-duplicates,return=minimal'},b:[z.r]});if(z.j===null)delete sn[z.r.id];else sn[z.r.id]=z.j}catch(e2){RJ[c+'|'+z.r.id]={c,id:z.r.id,k:z.k,m:(e2.msg||e2.status)+''}}}}else{ms.push(c+': '+(e.msg||e.status));break}}}}
   {const rl=Object.values(SY.rej||{});if(rl.length){const g={};rl.forEach(z=>g[z.c]=(g[z.c]||0)+1);ms.push('Rekodi '+rl.length+' zimekataliwa na seva ('+Object.entries(g).map(([a,b])=>a+' '+b).join(', ')+'). Bonyeza chip kurekebisha.')}}
-  let last=RS?'1970-01-01T00:00:00Z':(SY.last||'1970-01-01T00:00:00Z'),chg=0;
-  for(let k=0;k<50;k++){const r=await sb('/rest/v1/records?select=*&updated_at=gte.'+encodeURIComponent(last)+'&order=updated_at.asc,collection.asc,id.asc&limit=1000');
-   r.forEach(x=>{chg+=ap(x);if(x.updated_at>last)last=x.updated_at});if(r.length<1000)break}
-  SY.last=last;if(chg){CDC={};CDS={};rbs()}try{localStorage.setItem(K,JSON.stringify(D));if(SY.bad)delete SY.bad}catch(e){SY.bad=1}ssy();
+  delete SY.force;const chg=c0+await pull(RS?'1970-01-01T00:00:00Z':'');
+  if(chg){CDC={};CDS={};rbs()}try{localStorage.setItem(K,JSON.stringify(D));if(SY.bad)delete SY.bad}catch(e){SY.bad=1}ssy();
   syM=ms.join('; ');if(chg&&!document.querySelector('.ov')&&!(tab==='aud'&&document.activeElement&&document.activeElement.tagName==='INPUT'))go()}
  catch(e){syM=(e&&e.msg)||'Hakuna mtandao'}
  syB=0;const y=$('sy');if(y)y.textContent=syM?'⚠':'✓'}
 const syi=()=>md(`<b>Usawazishaji</b><p>${esc(syM||'Data imesawazishwa na seva.')}</p><p class="sub">Toleo la app: ${VER}</p><div class="bar"><button class="b" onclick="cl();sync()">Sawazisha sasa</button><button class="b s fg" onclick="cl()">Funga</button></div>${Object.keys(SY.rej||{}).length?'<div class="bar"><button class="b d" onclick="fixRj()">Rekebisha rekodi zilizokataliwa ('+Object.keys(SY.rej).length+')</button></div><p class="sub">Hii inarudisha kwenye simu hii data kama ilivyo kwenye seva kwa rekodi ambazo seva imezikataa. Rekodi mpya ambazo seva imezikataa zitaondolewa kwenye simu hii.</p>':''}${me().role==='ceo'?'<div class="bar"><button class="b s" onclick="bkOpen(this)">⬇ Backup ya data</button></div><div class="bar"><button class="b s d" onclick="cl();spush()">Rudisha data ya simu hii kwenye seva</button></div>':''}`);
 function fixRj(){Object.values(SY.rej||{}).forEach(z=>{const sn=SY.snap[z.c]=SY.snap[z.c]||{};if(z.k==='n'||z.k==='u'){delete sn[z.id];if(SPECIAL[z.c]){const mp=D[SPECIAL[z.c]];if(mp)delete mp[z.id]}else{const a=D[z.c];if(a){const i=a.findIndex(y=>y.id===z.id);if(i>=0)a.splice(i,1)}}}else delete sn[z.id]});SY.rej={};SY.last='';try{rbs()}catch(e){}try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}ssy();cl();sync()}
-function spush(){md(`<b>Rudisha data kwenye seva</b><p class="sub">Tumia hii TU kwenye simu inayoonyesha data sahihi (mfano madeni yaliyopotea). Data yote ya simu hii itatumwa kwenye seva na itarudisha rekodi zilizofutika. Kama simu hii haina data sahihi, usibonyeze.</p><div class="bar"><button class="b s" onclick="cl()">Ghairi</button><button class="b d" onclick="cl();SY.snap={};ssy();sync()">Ndiyo, tuma data yote</button></div>`)}
+function spush(){md(`<b>Rudisha data kwenye seva</b><p class="sub">Tumia hii TU kwenye simu inayoonyesha data sahihi (mfano madeni yaliyopotea). Data yote ya simu hii itatumwa kwenye seva na itarudisha rekodi zilizofutika. Kama simu hii haina data sahihi, usibonyeze.</p><div class="bar"><button class="b s" onclick="cl()">Ghairi</button><button class="b d" onclick="cl();SY.snap={};SY.force=1;ssy();sync()">Ndiyo, tuma data yote</button></div>`)}
 function init(m){if(SY.uid!==m.id){if(!(m.role==='ceo'&&!SY.uid))wipe();else{D.sales.forEach(x=>{if(x.user==='u1')x.user=m.id});if(!D.moves.length)D.products.forEach(p=>Object.entries(p.st||{}).forEach(([sh,q])=>D.moves.push({id:uid(),p:p.id,shop:sh,q,ref:'base',d:today(),c:p.cost})))}SY={uid:m.id,snap:{},last:''};ssy()}}
 const $=s=>document.getElementById(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>'TSh '+Math.round(+n||0).toLocaleString('en-US'),f2=z=>z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0');
@@ -1335,5 +1342,5 @@ if(window.KCS)kcF(...window.KCS);
 </script>
 <script src="./plus.js?v=37.0"></script>
 <script src="./stoku.js?v=37.0"></script>
-<script src="/ikoni.js?v=1"></script>
+<script src="/ikoni.js?v=2"></script>
 </body></html>
