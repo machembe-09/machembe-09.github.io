@@ -1,4 +1,4 @@
-const V='daftari-v5',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png'];
+const V='daftari-v6',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png'];
 /* Ukurasa huulizwa mtandaoni kila mara, hata ukirudi nyuma; bila hivi simu hutoa toleo la zamani */
 const get=r=>r.mode==='navigate'?fetch(r.url,{cache:'no-cache',credentials:'same-origin'}):fetch(r),fresh=f=>f.map(x=>new Request(x,{cache:'no-cache'}));
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(fresh(FILES))).then(()=>self.skipWaiting())));
