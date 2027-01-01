@@ -38,7 +38,7 @@ button,input{font:inherit;color:inherit}a{color:inherit}:focus-visible{outline:3
 .av svg{width:21px;height:21px;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke:var(--mut)}
 .av.in svg{stroke:var(--g)}.av.miss svg{stroke:var(--r)}.av.sms svg{stroke:var(--sms)}
 
-.it .tx{flex:1}.it b{display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it b.miss{color:var(--r)}
+.it .tx{flex:1}.it b{display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it b.miss{color:var(--r)}.it b .cnt{display:inline-block;margin-left:7px;font-size:12px;font-weight:700;color:var(--sms);background:var(--pan);border-radius:10px;padding:0 7px;vertical-align:middle}
 .it .sn{display:block;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it time{font-size:13px;color:var(--mut);flex:none;align-self:flex-start;padding-top:2px}
 .empty{padding:36px 8px;text-align:center;color:var(--mut)}.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
@@ -119,9 +119,15 @@ const MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="
 const pick=x=>flt=='rec'?false:flt=='all'||flt=='sms'&&x.kind=='sms'||flt=='call'&&x.kind=='call'||flt=='miss'&&x.kind=='call'&&/missed|rejected/.test(x.dir);
 const hit=x=>!q||(x.name+' '+x.num+' '+x.body).toLowerCase().includes(q.toLowerCase())||norm(q).length>3&&norm(x.num).includes(norm(q));
 let drawn=false;
-function list(){if(flt=='rec')return recList();const a=L.filter(x=>(!scope||devId(x)==scope)&&pick(x)&&hit(x));if(!a.length)return`<div class="empty"><b>${L.length?'Hakuna kinacholingana':'Bado hakuna kumbukumbu'}</b>${L.length?'Badilisha utafutaji au kichujio.':'Washa "Mac Ofisi" ndani ya Mac-SMS kwenye simu ya ofisi. SMS na simu mpya zitaanza kuonekana hapa.'}</div>`;
- let h='',dl='';for(const x of a.slice(0,400)){const d=new Date(x.at),k=day(d);if(k!=dl){h+=`<div class="day">${k}</div>`;dl=k}
-  h+=`<button class="it" data-n="${esc(x.num)}">${icon(x)}<span class="tx"><b class="${x.kind=='call'&&/missed|rejected/.test(x.dir)?'miss':''}">${esc(who(x))}</b><span class="sn">${recOf(x)?'🎙 ':''}${esc(what(x))}</span></span><time>${hm(d)}</time></button>`}
+function list(){if(flt=='rec')return recList();
+ /* Kundi moja kwa kila namba/jina: taarifa ya karibuni ndiyo inayoonyeshwa, ndani yake kuna zote */
+ const base=L.filter(x=>(!scope||devId(x)==scope)&&pick(x)),map=new Map();
+ for(const x of base){const k=norm(x.num);let g=map.get(k);if(!g){g={rep:x,nm:'',hitx:null,n:0};map.set(k,g)}g.n++;if(!g.nm&&x.name)g.nm=x.name;if(q&&!g.hitx&&hit(x))g.hitx=x}
+ let groups=[...map.values()];if(q)groups=groups.filter(g=>g.hitx);
+ if(!groups.length)return`<div class="empty"><b>${L.length?'Hakuna kinacholingana':'Bado hakuna kumbukumbu'}</b>${L.length?'Badilisha utafutaji au kichujio.':'Washa "Mac Ofisi" ndani ya Mac-SMS kwenye simu ya ofisi. SMS na simu mpya zitaanza kuonekana hapa.'}</div>`;
+ let h='',dl='';for(const g of groups.slice(0,400)){const x=q?g.hitx:g.rep,d=new Date(x.at),k=day(d);if(k!=dl){h+=`<div class="day">${k}</div>`;dl=k}
+  const miss=x.kind=='call'&&/missed|rejected/.test(x.dir),nm=g.nm||x.num||'Namba haijulikani';
+  h+=`<button class="it" data-n="${esc(x.num)}">${icon(x)}<span class="tx"><b class="${miss?'miss':''}">${esc(nm)}${g.n>1?`<span class="cnt">${g.n}</span>`:''}</b><span class="sn">${recOf(x)?'🎙 ':''}${esc(what(x))}</span></span><time>${hm(d)}</time></button>`}
  return h+(full?'':'<button class="more" data-a="older">Pakia za zamani zaidi</button>')}
 function recList(){const a=REC.filter(r=>(!scope||devId(r)==scope)&&(!q||(rname(r)+' '+r.name).toLowerCase().includes(q.toLowerCase())));if(!a.length)return`<div class="empty"><b>Bado hakuna rekodi</b>Washa "Rekodi simu zote kiotomatiki" kwenye Mac-Call ya simu ya ofisi (Mipangilio → Rekodi za simu). Rekodi mpya zitaonekana hapa. Nafasi ya seva ikijaa, za zamani zaidi zinafutwa zenyewe.</div>`;
  let h='',dl='';for(const r of a.slice(0,400)){const d=new Date(r.at),k=day(d);if(k!=dl){h+=`<div class="day">${k}</div>`;dl=k}
