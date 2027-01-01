@@ -1,6 +1,6 @@
 const V='agri-v1.10',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png'];
 /* Ukurasa huulizwa mtandaoni kila mara, hata ukirudi nyuma; bila hivi simu hutoa toleo la zamani */
-const get=r=>r.mode==='navigate'?fetch(r.url,{cache:'no-cache',credentials:'same-origin'}):fetch(r),fresh=f=>f.map(x=>new Request(x,{cache:'no-cache'}));
+const get=r=>r.mode==='navigate'?fetch(r.url,{cache:'no-cache',credentials:'same-origin'}):/\.js(\?|$)/.test(r.url)?fetch(r,{cache:'no-cache'}):fetch(r),fresh=f=>f.map(x=>new Request(x,{cache:'no-cache'}));
 self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){d={body:e.data?e.data.text():''}}
  e.waitUntil(self.registration.showNotification(d.title||'Mac-Agri Tech',{body:d.body||'Utabiri wa hali ya hewa',icon:'./icon-192.png',badge:'./icon-192.png',tag:d.tag||'agri-weather',renotify:true,data:{u:'./index.html'}}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{for(const c of cs){if(c.url.includes('/agri/')&&'focus'in c)return c.focus()}return self.clients.openWindow('./index.html')}))});
