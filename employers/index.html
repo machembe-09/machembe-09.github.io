@@ -87,7 +87,7 @@ dialog{border:0;padding:0;background:var(--card);color:var(--tx);width:100%;max-
 <div id="app"><div class="spin"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="dlg"></dialog>
-<script src="../gate.js" data-app="employers" data-key="empl.ses"></script>
+<script src="../gate.js?v=4.1" data-app="employers" data-key="empl.ses"></script>
 <script src="../crop.js"></script>
 <script src="../fomu/pdf.js?3"></script>
 <script>
@@ -401,8 +401,8 @@ addEventListener('hashchange',()=>{cl();render();scrollTo(0,0)});
 function login(){$('app').innerHTML=`<div class="login"><img src="./icon-192.png" alt=""><h1>Mac-Employers</h1><p class="mu">Ingia kwa username na password unayotumia kwenye Mac POS.</p>${fld('u','Username','text','',{x:'autocapitalize="none" autocomplete="username" spellcheck="false"'})}${fld('p','Password','password','',{x:'autocomplete="current-password"'})}<div class="err" id="er" role="alert"></div><button class="btn" style="margin-top:6px" ${A('login')}>Ingia</button><a class="btn o" style="margin-top:10px" href="/usalama/#sahau">Nimesahau password</a></div>`}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
-<script src="./acct.js"></script>
-<script src="./plus.js"></script>
+<script src="./acct.js?v=4.1"></script>
+<script src="./plus.js?v=4.1"></script>
 <!--MACLOCK-->
 <style>
 #macLock{position:fixed;inset:0;z-index:2147483600;background:#eef3fc;display:none;align-items:flex-start;justify-content:center;overflow:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
