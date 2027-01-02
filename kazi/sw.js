@@ -1,4 +1,4 @@
-const V='kazi-v3.41',FILES=['./','./index.html','./app.js','./manifest.webmanifest','./icon-192.png','../gate.js','../crop.js','../fomu/pdf.js'];
+const V='kazi-v3.42',FILES=['./','./index.html','./app.js','./manifest.webmanifest','./icon-192.png','../gate.js','../crop.js','../fomu/pdf.js'];
 /* Ukurasa huulizwa mtandaoni kila mara, hata ukirudi nyuma; bila hivi simu hutoa toleo la zamani */
 const get=r=>r.mode==='navigate'?fetch(r.url,{cache:'no-cache',credentials:'same-origin'}):/\.js(\?|$)/.test(r.url)?fetch(r,{cache:'no-cache'}):fetch(r),fresh=f=>f.map(x=>new Request(x,{cache:'no-cache'}));
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(fresh(FILES))).then(()=>self.skipWaiting())));
