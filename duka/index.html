@@ -114,7 +114,7 @@ function setQty(id,q){if(q<=0)delete CART[id];else CART[id]=q;jset('duka.cart',C
 
 /* ---------------- Storefront ---------------- */
 function catList(){const set=new Set();PROD.forEach(p=>p.category&&set.add(p.category));return[...set].sort()}
-function shopFilter(){return PROD.filter(p=>(!cat||p.category===cat)&&(!reg||(p.vendor&&p.vendor.region===reg))&&(!dist||(p.vendor&&(p.vendor.district||'').toLowerCase().includes(dist.toLowerCase())))&&(!q||p.name.toLowerCase().includes(q.toLowerCase())))}
+function shopFilter(){return PROD.filter(p=>p.active&&(p.status||'approved')==='approved'&&(!cat||p.category===cat)&&(!reg||(p.vendor&&p.vendor.region===reg))&&(!dist||(p.vendor&&(p.vendor.district||'').toLowerCase().includes(dist.toLowerCase())))&&(!q||p.name.toLowerCase().includes(q.toLowerCase())))}
 function shopView(){
   const cats=catList(),rgs=regionsOf();
   return `<div class="wrap">
