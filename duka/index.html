@@ -251,9 +251,20 @@ function orderDlg(id){const o=ORDERS.find(x=>x.id===id);if(!o)return;const si=st
    <a class="btn g" style="margin-top:8px" target="_blank" href="https://wa.me/${telN(o.phone)}?text=${encodeURIComponent('Habari '+o.customer+', kuhusu oda yako '+(o.no||'')+' ')}">WhatsApp</a>
    <button class="btn g" style="margin-top:8px" onclick="cl()">Funga</button>`);
 }
+async function posCost(pid,shop,qty){
+  try{await loadPosLink();
+   const mv=await api('records?collection=eq.moves&select=data&data->>p=eq.'+encodeURIComponent(pid)+'&data->>shop=eq.'+encodeURIComponent(shop)+'&limit=5000',{auth:true})||[];
+   const moves=mv.map(x=>x.data).filter(m=>m&&m.q).sort((a,b)=>(a.d||'')<(b.d||'')?-1:(a.d||'')>(b.d||'')?1:String(a.id||'')<String(b.id||'')?-1:1);
+   const prod=POSP.find(x=>x.id===pid)||{},dc=+prod.cost||+prod.c0||0,L=[];
+   for(const m of moves){if(m.q>0)L.push({q:+m.q,c:m.c!=null?+m.c:dc});else{let n=-m.q;while(n>0&&L.length){const fst=L[0],t=Math.min(fst.q,n);fst.q-=t;n-=t;if(fst.q<=1e-9)L.shift()}}}
+   let n=qty,sm=0;for(const fst of L){if(n<=0)break;const u=Math.min(fst.q,n);sm+=u*fst.c;n-=u}
+   if(n>0)sm+=n*(L.length?L[L.length-1].c:dc);
+   return qty>0?sm/qty:dc;
+  }catch(e){return +((POSP.find(x=>x.id===pid)||{}).cost)||0}
+}
 async function fulfillOrder(o){const lk=(o.items||[]).map(it=>{const p=PROD.find(x=>x.id===it.id);return(p&&p.pos_id&&p.shop)?{p,it}:null}).filter(Boolean);if(!lk.length)return null;
   const byShop={};lk.forEach(x=>{(byShop[x.p.shop]=byShop[x.p.shop]||[]).push(x)});const ids=[];const date=new Date().toISOString().slice(0,10);
-  for(const shop in byShop){const saleId='mb'+uid();const its=byShop[shop].map(x=>({p:x.p.pos_id,q:x.it.qty,pr:+x.it.price,c:+x.p.cost||0}));const paid=its.reduce((s,i)=>s+i.pr*i.q,0);
+  for(const shop in byShop){const saleId='mb'+uid();const its=[];for(const x of byShop[shop]){const c=await posCost(x.p.pos_id,shop,x.it.qty);its.push({p:x.p.pos_id,q:x.it.qty,pr:+x.it.price,c})}const paid=its.reduce((s,i)=>s+i.pr*i.q,0);
    const recs=[{collection:'sales',id:saleId,shop_id:shop,data:{id:saleId,date,shop,cust:'',type:'rj',items:its,paid,wal:0,due:'',au:'',user:SES.uid,src:'mb',mbord:o.no||o.id}}];
    byShop[shop].forEach(x=>{const mid='mv'+uid();recs.push({collection:'moves',id:mid,shop_id:shop,data:{id:mid,p:x.p.pos_id,shop,q:-x.it.qty,ref:saleId,d:date,u:SES.uid}})});
    await api('records?on_conflict=collection,id',{m:'POST',auth:true,h:{Prefer:'resolution=merge-duplicates,return=minimal'},b:recs});ids.push(saleId)}
@@ -497,7 +508,7 @@ function render(){
   app.innerHTML=`<div class="hd">${back}<h1>${esc(title2)}</h1>${view==='shop'?`<button class="ic" onclick="view='cart';render()">🛒${cartCount()?`<span class="badge">${cartCount()}</span>`:''}</button>`:'<div style="width:40px"></div>'}</div>${body}`;
 }
 // expose
-Object.assign(window,{dkToggle,dkSearch,dkPick,loadPosLink,vendReg,vdDist,vendSave,vendPost,pt,vendPostSave,drawPimgs2,shopFilter,adminPending,approveProd,rejectProd,loadAgri,repaintAgri,aPostDlg,aPost2,aFields,aPostSave,aDel,loadWx,wxSearch,pickIdx,useGps,setQty,render,renderGrid,placeOrder,ownerEntry,doOwnerLogin,logout,orderDlg,setStatus,prodDlg,drawPimgs,rmPimg,addPimg,prodView,saveProd,delProd,importPOS,importDlg,importTick,importAll,doImport,saveSet,addZone,rmZone,loadShop});
+Object.assign(window,{posCost,dkToggle,dkSearch,dkPick,loadPosLink,vendReg,vdDist,vendSave,vendPost,pt,vendPostSave,drawPimgs2,shopFilter,adminPending,approveProd,rejectProd,loadAgri,repaintAgri,aPostDlg,aPost2,aFields,aPostSave,aDel,loadWx,wxSearch,pickIdx,useGps,setQty,render,renderGrid,placeOrder,ownerEntry,doOwnerLogin,logout,orderDlg,setStatus,prodDlg,drawPimgs,rmPimg,addPimg,prodView,saveProd,delProd,importPOS,importDlg,importTick,importAll,doImport,saveSet,addZone,rmZone,loadShop});
 /* boot */
 render();loadShop();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
