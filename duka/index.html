@@ -251,7 +251,16 @@ function orderDlg(id){const o=ORDERS.find(x=>x.id===id);if(!o)return;const si=st
    <a class="btn g" style="margin-top:8px" target="_blank" href="https://wa.me/${telN(o.phone)}?text=${encodeURIComponent('Habari '+o.customer+', kuhusu oda yako '+(o.no||'')+' ')}">WhatsApp</a>
    <button class="btn g" style="margin-top:8px" onclick="cl()">Funga</button>`);
 }
-async function setStatus(id,s){try{await api('duka_orders?id=eq.'+id,{m:'PATCH',auth:true,b:{status:s,updated_at:new Date().toISOString()},h:{Prefer:'return=minimal'}});const o=ORDERS.find(x=>x.id===id);if(o)o.status=s;cl();toast('Hali imebadilishwa');render()}catch(e){toast(e.message)}}
+async function fulfillOrder(o){const lk=(o.items||[]).map(it=>{const p=PROD.find(x=>x.id===it.id);return(p&&p.pos_id&&p.shop)?{p,it}:null}).filter(Boolean);if(!lk.length)return null;
+  const byShop={};lk.forEach(x=>{(byShop[x.p.shop]=byShop[x.p.shop]||[]).push(x)});const ids=[];const date=new Date().toISOString().slice(0,10);
+  for(const shop in byShop){const saleId='mb'+uid();const its=byShop[shop].map(x=>({p:x.p.pos_id,q:x.it.qty,pr:+x.it.price,c:+x.p.cost||0}));const paid=its.reduce((s,i)=>s+i.pr*i.q,0);
+   const recs=[{collection:'sales',id:saleId,shop_id:shop,data:{id:saleId,date,shop,cust:'',type:'rj',items:its,paid,wal:0,due:'',au:'',user:SES.uid,src:'mb',mbord:o.no||o.id}}];
+   byShop[shop].forEach(x=>{const mid='mv'+uid();recs.push({collection:'moves',id:mid,shop_id:shop,data:{id:mid,p:x.p.pos_id,shop,q:-x.it.qty,ref:saleId,d:date,u:SES.uid}})});
+   await api('records?on_conflict=collection,id',{m:'POST',auth:true,h:{Prefer:'resolution=merge-duplicates,return=minimal'},b:recs});ids.push(saleId)}
+  return ids.join(',')}
+async function setStatus(id,s){const o=ORDERS.find(x=>x.id===id);try{let patch={status:s,updated_at:new Date().toISOString()};
+   if(s==='confirmed'&&o&&!o.pos_sale){const ps=await fulfillOrder(o);if(ps){patch.pos_sale=ps;o.pos_sale=ps}}
+   await api('duka_orders?id=eq.'+id,{m:'PATCH',auth:true,b:patch,h:{Prefer:'return=minimal'}});if(o)o.status=s;cl();toast(patch.pos_sale?'Imethibitishwa · stoku na mauzo yameingia Mac-POS':'Hali imebadilishwa');render()}catch(e){toast(e.message)}}
 
 function adminPending(){const L=PROD.filter(p=>p.status==='pending');
   if(!L.length)return '<div class="empty">Hakuna bidhaa zinazosubiri idhini.</div>';
@@ -270,10 +279,15 @@ function adminProds(){
      <div style="flex:1"><b>${esc(p.name)}</b><div class="sm mut">${esc(p.category||'')} · ${p.active?'<span style="color:var(--green)">Inaonekana</span>':'<span class="mut">Imefichwa</span>'}</div></div>
      <b style="color:var(--blue)">${T(p.price)}</b></div></div>`).join(''):'<div class="empty">Hakuna bidhaa. Bonyeza "Ingiza kutoka POS" au "Bidhaa mpya".</div>'}`;
 }
+let POSLINK=null, POSP=[], POSSHOPS=[];
+async function loadPosLink(){if(POSP.length)return;try{const[recs,shs]=await Promise.all([api('records?collection=eq.products&deleted=eq.false&select=data&limit=2000',{auth:true}),api('records?collection=eq.shops&deleted=eq.false&select=id,data',{auth:true})]);POSP=recs.map(x=>x.data).filter(d=>d&&d.n);POSSHOPS=shs.map(x=>({id:x.id,...x.data}))}catch(e){}}
 function prodDlg(id){const p=id?PROD.find(x=>x.id===id):{name:'',category:'',price:'',active:true};
-  window._pimgs=id?imgsOf(p).slice():[];
+  window._pimgs=id?imgsOf(p).slice():[];POSLINK=p.pos_id?{pos_id:p.pos_id,shop:p.shop,cost:p.cost}:null;
   md(`<h2>${id?'Hariri bidhaa':'Bidhaa mpya'}</h2>
    <div id="pimgs"></div>
+   <div class="card" style="background:#eef3fc;border:0"><label style="margin-top:0">Bidhaa hii iko dukani (Mac-POS)?</label>
+     <div class="seg"><button type="button" id="dk_y" class="${p.pos_id?'on':''}" onclick="dkToggle(1)">Ndiyo, iko dukani</button><button type="button" id="dk_n" class="${p.pos_id?'':'on'}" onclick="dkToggle(0)">Hapana</button></div>
+     <div id="dk_body"></div></div>
    <label>Jina</label><input id="pn" value="${esc(p.name)}">
    <label>Kundi</label><input id="pcat" value="${esc(p.category||'')}" list="catl"><datalist id="catl">${catList().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
    <label>Bei (TSh)</label><input id="ppr" type="number" inputmode="numeric" value="${p.price||''}">
@@ -284,6 +298,15 @@ function prodDlg(id){const p=id?PROD.find(x=>x.id===id):{name:'',category:'',pri
    <button class="btn g" style="margin-top:8px" onclick="cl()">Ghairi</button>`);
   drawPimgs();
 }
+async function dkToggle(on){$('dk_y').className=on?'on':'';$('dk_n').className=on?'':'on';if(!on){POSLINK=null;$('dk_body').innerHTML='';return}
+  $('dk_body').innerHTML='<div class="sm mut" style="margin-top:8px">Inapakia bidhaa za POS…</div>';await loadPosLink();
+  $('dk_body').innerHTML=`<label>Duka / stoo husika</label><select id="dk_shop" onchange="POSLINK=POSLINK||{};POSLINK.shop=this.value">${'<option value="">— Chagua duka —</option>'+POSSHOPS.map(x=>`<option value="${x.id}" ${POSLINK&&POSLINK.shop===x.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select>
+   <label>Bidhaa ya POS</label><input id="dk_q" placeholder="Tafuta bidhaa…" oninput="dkSearch(this.value)" value="${POSLINK&&POSLINK.pos_id?esc((POSP.find(x=>x.id===POSLINK.pos_id)||{}).n||''):''}"><div id="dk_res"></div>
+   <p class="sm mut" style="margin:6px 0 0">Ikiuzwa hapa, stoku itapungua Mac-POS na mauzo yataandikwa (jina: Mac-Business).</p>`;
+  if(POSLINK&&POSLINK.shop)$('dk_shop').value=POSLINK.shop}
+function dkSearch(v){const el=$('dk_res');if(!el)return;if(!v||v.length<2){el.innerHTML='';return}const list=POSP.filter(x=>x.n.toLowerCase().includes(v.toLowerCase())).slice(0,8);
+  el.innerHTML=list.map(x=>`<div style="padding:9px 11px;border:1px solid var(--line);border-radius:9px;margin-top:5px;cursor:pointer" onclick="dkPick('${x.id}')">${esc(x.n)} · ${T(x.rj||0)}</div>`).join('')||'<div class="sm mut" style="padding:5px">Haikupatikana.</div>'}
+function dkPick(pid){const x=POSP.find(p=>p.id===pid);if(!x)return;POSLINK={pos_id:pid,shop:(POSLINK&&POSLINK.shop)||'',cost:+x.cost||+x.c0||0};$('dk_q').value=x.n;$('dk_res').innerHTML='';if(!$('pn').value)$('pn').value=x.n;if(!$('ppr').value)$('ppr').value=x.rj||'';if(!$('pcat').value&&x.cat)$('pcat').value=x.cat}
 function drawPimgs(){const el=$('pimgs');if(!el)return;const a=window._pimgs||[];
   el.innerHTML=`<div class="sm mut" style="margin:4px 0">Picha ${a.length}/8${a.length?' · ya kwanza ndiyo picha kuu':''}</div><div style="display:flex;flex-wrap:wrap;gap:8px">
    ${a.map((im,k)=>`<div style="position:relative"><img src="${esc(pubImg(im))}" style="width:66px;height:66px;object-fit:cover;border-radius:10px;border:${k===0?'2px solid var(--blue)':'1px solid var(--line)'}">
@@ -292,7 +315,7 @@ function drawPimgs(){const el=$('pimgs');if(!el)return;const a=window._pimgs||[]
 }
 function rmPimg(k){window._pimgs.splice(k,1);drawPimgs()}
 function addPimg(){const a=window._pimgs||[];if(a.length>=8)return toast('Picha 8 ndio kikomo.');const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{let f=i.files[0];if(f&&window.MacCrop)f=await MacCrop(f);if(!f)return;const im=new Image();im.onload=async()=>{const mx=900,s=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const data=c.toDataURL('image/jpeg',0.72);try{toast('Inapakia picha…');const path='p/'+uid()+'.jpg',blob=await(await fetch(data)).blob();const t=isOwner()?await tok():null;const path2=isOwner()?path:('v/'+uid()+'.jpg');const r=await fetch(SB+'/storage/v1/object/duka/'+(isOwner()?path:path2),{method:'POST',headers:{...(t?{Authorization:'Bearer '+t}:{apikey:KEY}),'x-upsert':'true','Content-Type':'image/jpeg'},body:blob});if(!r.ok)throw 0;window._pimgs.push(isOwner()?path:path2);drawPimgs();toast('Picha imewekwa')}catch(e){toast('Picha haikupakuliwa')}};im.src=URL.createObjectURL(f)};i.click()}
-async function saveProd(id){const n=$('pn').value.trim();if(!n)return toast('Jaza jina.');const imgs=window._pimgs||[];const body={name:n,category:$('pcat').value.trim()||null,price:+$('ppr').value||0,active:$('pac').checked,images:imgs,image:imgs[0]||null,description:$('pds').value.trim()||null};
+async function saveProd(id){const n=$('pn').value.trim();if(!n)return toast('Jaza jina.');const imgs=window._pimgs||[];if(POSLINK&&POSLINK.pos_id&&!POSLINK.shop){toast('Chagua duka husika.');return}const body={name:n,category:$('pcat').value.trim()||null,price:+$('ppr').value||0,active:$('pac').checked,images:imgs,image:imgs[0]||null,description:$('pds').value.trim()||null,pos_id:POSLINK?POSLINK.pos_id:null,shop:POSLINK?POSLINK.shop:null,cost:POSLINK?(+POSLINK.cost||0):null};
   try{if(id)await api('duka_products?id=eq.'+id,{m:'PATCH',auth:true,b:{...body,updated_at:new Date().toISOString()},h:{Prefer:'return=minimal'}});else await api('duka_products',{m:'POST',auth:true,b:body,h:{Prefer:'return=minimal'}});cl();toast('Imehifadhiwa');await loadShop()}catch(e){toast(e.message)}}
 async function delProd(id){if(!confirm('Futa bidhaa hii?'))return;try{await api('duka_products?id=eq.'+id,{m:'DELETE',auth:true,h:{Prefer:'return=minimal'}});cl();toast('Imefutwa');await loadShop()}catch(e){toast(e.message)}}
 async function importPOS(){try{toast('Inachota kutoka POS…');const recs=await api('records?collection=eq.products&deleted=eq.false&select=data&limit=1000',{auth:true});
@@ -474,7 +497,7 @@ function render(){
   app.innerHTML=`<div class="hd">${back}<h1>${esc(title2)}</h1>${view==='shop'?`<button class="ic" onclick="view='cart';render()">🛒${cartCount()?`<span class="badge">${cartCount()}</span>`:''}</button>`:'<div style="width:40px"></div>'}</div>${body}`;
 }
 // expose
-Object.assign(window,{vendReg,vdDist,vendSave,vendPost,pt,vendPostSave,drawPimgs2,shopFilter,adminPending,approveProd,rejectProd,loadAgri,repaintAgri,aPostDlg,aPost2,aFields,aPostSave,aDel,loadWx,wxSearch,pickIdx,useGps,setQty,render,renderGrid,placeOrder,ownerEntry,doOwnerLogin,logout,orderDlg,setStatus,prodDlg,drawPimgs,rmPimg,addPimg,prodView,saveProd,delProd,importPOS,importDlg,importTick,importAll,doImport,saveSet,addZone,rmZone,loadShop});
+Object.assign(window,{dkToggle,dkSearch,dkPick,loadPosLink,vendReg,vdDist,vendSave,vendPost,pt,vendPostSave,drawPimgs2,shopFilter,adminPending,approveProd,rejectProd,loadAgri,repaintAgri,aPostDlg,aPost2,aFields,aPostSave,aDel,loadWx,wxSearch,pickIdx,useGps,setQty,render,renderGrid,placeOrder,ownerEntry,doOwnerLogin,logout,orderDlg,setStatus,prodDlg,drawPimgs,rmPimg,addPimg,prodView,saveProd,delProd,importPOS,importDlg,importTick,importAll,doImport,saveSet,addZone,rmZone,loadShop});
 /* boot */
 render();loadShop();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});

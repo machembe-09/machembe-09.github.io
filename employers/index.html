@@ -88,11 +88,13 @@ dialog{border:0;padding:0;background:var(--card);color:var(--tx);width:100%;max-
 <div class="toast" id="toast" role="status"></div>
 <dialog id="dlg"></dialog>
 <script src="../gate.js?v=4.1" data-app="employers" data-key="empl.ses"></script>
+
 <script src="../crop.js"></script>
 <script src="../fomu/pdf.js?3"></script>
 <script>
 'use strict';
 const SB='https://tajxjovqsagjxdxrdjrm.supabase.co',KEY='sb_publishable_2g_gKeXCe6QpETo6jmi4Uw_ti7vnrTO',EM='@machembe.app',VER='v4.1';
+
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},jset=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const T=n=>'TSh '+Math.round(+n||0).toLocaleString('en-US'),sk=n=>{n=+n||0;const a=Math.abs(n);return a>=1e6?(n/1e6).toFixed(a>=1e7?1:2).replace(/\.?0+$/,'')+'M':a>=1e4?Math.round(n/1e3)+'K':Math.round(n).toLocaleString('en-US')};
@@ -126,7 +128,7 @@ async function perf(m){if(!P[m])P[m]=await rpc('emp_perf',{p_mo:m})}
 
 /* ---- hesabu ---- */
 const ceo=()=>D.me.role==='ceo',mgr=()=>D.me.staff,wrk=()=>ceo()||D.me.lvl==='work',E=id=>D.emps.find(e=>e.id===id),isOff=p=>D.offices.some(o=>o.id===p);
-const PLS=()=>[...D.shops.map(s=>({id:s.id,n:s.n||'Duka',loc:s.loc||'',ty:s.ty==='stoo'?'stoo':'duka'})),...D.offices.map(o=>({id:o.id,n:o.name,loc:o.loc,ty:'ofisi',app:o.app}))];
+const PLS=()=>[...D.shops.map(s=>({id:s.id,n:s.n||'Duka',loc:s.loc||'',ty:s.ty==='stoo'?'stoo':'duka'})),...D.offices.map(o=>({id:o.id,n:o.name,loc:o.loc,ty:'ofisi',app:o.app})),{id:'mb',n:'Mac-Business (duka la mtandaoni)',loc:'',ty:'online'}];
 const pN=p=>p==='*'?'Maduka yote':(PLS().find(x=>x.id===p)||{}).n||'Sehemu nyingine',direct=(e,p)=>e.places.includes(p),boss=(e,p)=>e.places.includes('*')&&D.shops.some(s=>s.id===p)&&!direct(e,p);
 const isC=e=>e.role==='ceo',on=e=>e.status!=='left',payr=()=>!!D.me.pay,cutS=e=>{const c=e.data.cut;return c&&PLS().some(p=>p.id===c)?c:e.places[0]!=='*'?e.places[0]:''},live=()=>D.emps.filter(on);
 const lost=e=>on(e)&&!e.places.some(p=>p==='*'||PLS().some(x=>x.id===p));
@@ -403,6 +405,7 @@ if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch
 </script>
 <script src="./acct.js?v=4.1"></script>
 <script src="./plus.js?v=4.1"></script>
+
 <!--MACLOCK-->
 <style>
 #macLock{position:fixed;inset:0;z-index:2147483600;background:#eef3fc;display:none;align-items:flex-start;justify-content:center;overflow:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
