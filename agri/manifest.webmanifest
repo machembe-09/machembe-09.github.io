@@ -1,8 +1,8 @@
 {
   "id": "/agri/",
-  "name": "Mac-Agri Tech — Masoko ya Nafaka",
-  "short_name": "Mac-Agri Tech",
-  "description": "Jukwaa la wakulima na wafanyabiashara wa nafaka — tafuta masoko, uza nafaka, na pata utabiri wa hali ya hewa",
+  "name": "Mac-Documents — Mikataba na Kumbukumbu",
+  "short_name": "Mac-Documents",
+  "description": "Mikataba ya biashara (pango, viwanja na mengineyo), documents, picha na daftari la kumbukumbu, watu na malengo",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
