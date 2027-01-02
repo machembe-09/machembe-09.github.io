@@ -1,4 +1,4 @@
-const V='agri-v1.11',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png'];
+const V='docs-v1.0',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png'];
 /* Ukurasa huulizwa mtandaoni kila mara, hata ukirudi nyuma; bila hivi simu hutoa toleo la zamani */
 const get=r=>r.mode==='navigate'?fetch(r.url,{cache:'no-cache',credentials:'same-origin'}):/\.js(\?|$)/.test(r.url)?fetch(r,{cache:'no-cache'}):fetch(r),fresh=f=>f.map(x=>new Request(x,{cache:'no-cache'}));
 self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){d={body:e.data?e.data.text():''}}

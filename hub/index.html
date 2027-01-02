@@ -65,8 +65,8 @@ const SB='https://tajxjovqsagjxdxrdjrm.supabase.co',KEY='sb_publishable_2g_gKeXC
 /* k ufunguo · u ukurasa · f faili la APK hapa hapa · gh programu za simu zilizo GitHub */
 const APPS=[
  {k:'pos',n:'Mac POS',d:'Mauzo, stoku na wateja wa duka',u:'/',i:'/icon-192.png',f:'Mac-POS',b:'0.5'},
- {k:'duka',n:'Mac-Duka',d:'Duka la mtandaoni kwa wateja',u:'/duka/',f:'Mac-Duka',b:'0.5',pub:1},
- {k:'agri',n:'Mac-Agri Tech',d:'Soko la nafaka na hali ya hewa',u:'/agri/',f:'Mac-Agri-Tech',b:'0.5',pub:1},
+ {k:'duka',n:'Mac-Business',d:'Duka, soko la nafaka na hali ya hewa',u:'/duka/',f:'Mac-Duka',b:'0.5',pub:1},
+ {k:'agri',n:'Mac-Documents',d:'Mikataba, documents na daftari',u:'/agri/',f:'Mac-Agri-Tech',b:'0.5',pub:1},
  {k:'hospital',n:'Mac-Hospital',d:'Wagonjwa, dawa na malipo ya kituo cha afya',u:'/hospital/',f:'Mac-Hospital',b:'0.5'},
  {k:'kazi',n:'Mac-Projects',d:'Miradi, mafundi, vifaa na gharama',u:'/kazi/',f:'Mac-Projects',b:'0.5'},
  {k:'abp',n:'Mac-ABP',d:'Faida ya biashara zote kwa pamoja',u:'/abp/',f:'Mac-ABP',b:'0.5'},
@@ -80,14 +80,13 @@ const APPS=[
  {k:'home',n:'Mac Home',d:'Skrini ya mwanzo ya simu',i:'i/home.png',pk:'tz.mac.home',gh:'Mac-Call',f:'Mac-Home',t:/^mac-home-apk$/,b:'0.1'},
  {k:'gallery',n:'Mac Gallery',d:'Picha, kamera, muziki na video',i:'i/gallery.png',f:'Mac-Gallery',v:'v1.14',b:'6.8'},
  {k:'wallet',n:'Mac-Wallet',d:'App za pesa mahali pamoja',i:'i/wallet.png',f:'Mac-Wallet',v:'v1.1',b:'0.1'},
- {k:'daftari',n:'Mac Daftari',d:'Kumbukumbu na malengo binafsi',u:'/daftari/',own:1},
 ];
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent),IN=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||document.referrer.startsWith('android-app://');
 /* Kila app ya kazi: rangi yake (familia ya bluu na kijani) na alama ya kazi yake; nembo ya Machembe hukaa pembeni */
 const LK={
  pos:['#0a47c9','<path d="M3 4h2.2l2.3 11.2h9.8L19.5 7.5H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="16.2" cy="19" r="1.5"/>'],
- duka:['#0b8043','<path d="M4 10v9.5h16V10M3 9.5l1.6-5h14.8l1.6 5c0 1.4-1 2.3-2.250 2.3S16.5 10.9 16.5 9.5c0 1.4-1 2.3-2.250 2.3S12 10.9 12 9.5c0 1.4-1 2.3-2.250 2.3S7.5 10.9 7.5 9.5c0 1.4-1 2.3-2.250 2.3S3 10.9 3 9.5zM10 19.5v-4.3h4v4.3"/>'],
- agri:['#5a7d0c','<path d="M12 21V9M12 9c0-2.5 1-4.5 0-6-1 1.5 0 3.5 0 6zM12 13c-3.5 0-5.3-1.6-5.5-4.8C9.8 8.4 12 10 12 13zM12 13c3.5 0 5.3-1.6 5.5-4.8C14.2 8.4 12 10 12 13zM12 18.5c-3.5 0-5.3-1.6-5.5-4.8 3.3.2 5.5 1.8 5.5 4.8zM12 18.5c3.5 0 5.3-1.6 5.5-4.8-3.3.2-5.5 1.8-5.5 4.8z"/>'],
+ duka:['#0b8043','<path d="M4 10v9.5h16V10M3 9.5l1.6-5h14.8l1.6 5c0 1.4-1 2.3-2.250 2.3S16.5 10.9 16.5 9.5c0 1.4-1 2.3-2.250 2.3S12 10.9 12 9.5c0 1.4-1 2.3-2.250 2.3S7.5 10.9 7.5 9.5c0 1.4-1 2.3-2.250 2.3S3 10.9 3 9.5zM10 19.5v-4.3h4v4.4"/>'],
+ agri:['#0a47c9','<path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4"/><path d="M9 12h6M9 15h6M9 18h4"/>'],
  hospital:['#00808f','<path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z"/>'],
  kazi:['#5046c8','<path d="M3 20.5h18M5 20.5V10l6-4.500 6 4.500v10.500M9 20.500v-6h4v6M17 13h3v7.500"/>'],
  abp:['#1c6fb8','<path d="M12 3.5V12l6 6A8.5 8.5 0 1 1 12 3.5zM15.5 3.9a8.5 8.5 0 0 1 4.7 6.6l-4.7 1z"/>'],
@@ -185,7 +184,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('d').o
 if(!SS)ME=null;fromLink();draw();lost();addEventListener('hashchange',()=>{if(!lost()&&fromLink())draw()});load();rels();uses();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* Ukurasa uliobaki kwenye kumbukumbu ya simu: kama kuna toleo jipya, ufunguliwe upya wenyewe */
-const VER='hub-v4.3';
+const VER='hub-v4.4';
 async function newest(){try{const t=await(await fetch('./sw.js',{cache:'no-store'})).text(),v=(t.match(/hub-v[\d.]+/)||[])[0];if(v&&v!==VER&&sessionStorage.getItem('hub.v')!==v&&!$('d').open&&!LOG){sessionStorage.setItem('hub.v',v);location.reload()}}catch(e){}}
 addEventListener('pageshow',e=>{if(e.persisted)newest()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)newest()});newest();
 </script>

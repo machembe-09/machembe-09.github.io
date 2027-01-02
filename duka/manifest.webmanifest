@@ -1,7 +1,7 @@
 {
   "id": "/duka/",
-  "name": "Mac-Duka — Duka la Mtandaoni",
-  "short_name": "Mac-Duka",
+  "name": "Mac-Business — Duka, Soko la Nafaka na Hali ya Hewa",
+  "short_name": "Mac-Business",
   "description": "Duka la mtandaoni la Machembe — nunua na upate usafirishaji",
   "start_url": "./index.html",
   "scope": "./",
